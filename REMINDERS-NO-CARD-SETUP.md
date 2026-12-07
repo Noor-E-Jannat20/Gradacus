@@ -63,17 +63,18 @@ Repo -> Settings -> Secrets and variables -> Actions:
 
 Then Actions tab -> "Send deadline reminders" -> Run workflow, and read the log line starting `deadline reminders {...}`.
 
-## 4. Reliable timing (recommended)
-GitHub's own cron can start 5-30+ minutes late, and public repos pause scheduled workflows after 60 days without
-repo activity. So also trigger it from a free external scheduler such as cron-job.org, every 5 minutes:
+## 4. Reliable timing (no external scheduler needed)
+The workflow now keeps itself running: each run stays alive ~5 hours and checks Firestore every 60 seconds, and it
+queues its own successor at the start (GitHub holds it until the current run finishes, so there is no gap).
+The `*/15` schedule is only a safety net that restarts the chain if it ever breaks. **cron-job.org and the personal
+token are no longer needed - delete that job and revoke the token.**
 
-* Create a fine-grained GitHub token: only this repo, permission **Actions: Read and write**.
-* cron-job.org job: `POST https://api.github.com/repos/OWNER/REPO/actions/workflows/reminders.yml/dispatches`
-  * Headers: `Authorization: Bearer <token>`, `Accept: application/vnd.github+json`, `X-GitHub-Api-Version: 2022-11-28`
-  * Body: `{"ref":"main"}` (use your default branch name). Success is HTTP 204.
-
-The workflow's concurrency group stops overlapping runs, and the per-reminder claim logs prevent duplicates, so
-extra triggers are harmless.
+* Needs `Settings -> Actions -> General -> Workflow permissions` to allow the workflow's own `actions: write` (the
+  workflow declares it; "Read repository contents" default is fine).
+* Start it once: Actions -> "Send deadline reminders" -> Run workflow (leave test email empty).
+* Optional variables: `LOOP_MINUTES` (default 320), `POLL_SECONDS` (default 60).
+* **Public repo recommended:** a continuously running job uses ~43,000 Actions minutes/month, free only on public repos.
+* To send a test email while the loop is running, cancel the running run first, otherwise the test waits in the queue.
 
 ## Limits to know
 * **Daily cap:** when `DAILY_EMAIL_CAP` is reached, remaining reminders wait; any that fall outside the 45-minute

@@ -1456,3 +1456,13 @@ footer{margin-top:var(--s5)!important;padding-bottom:var(--s3)!important}
 /* long custom course names must not blow out the semester cards */
 .rm-code{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rm-codes{min-width:0}
+
+/* ---- step-by-step deadline form ---- */
+.dl-stepbar{display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 34px 10px 0; flex-wrap:wrap;}
+.dl-stepno{font-size:0.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--text-dim);}
+.dl-dots{display:inline-flex; gap:6px;}
+.dl-dot{width:22px; height:4px; border-radius:4px; background:var(--line);}
+.dl-dot.done{background:var(--accent, var(--cyan)); opacity:.55;}
+.dl-dot.cur{background:var(--accent, var(--cyan));}
+.dl-stepsub{margin:0 0 16px;}
+.dl-stepnav{margin-top:18px; justify-content:flex-end; align-items:center; gap:8px; flex-wrap:wrap;}

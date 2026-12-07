@@ -11,11 +11,13 @@
  *                 DEFAULT_TIMEZONE (default Asia/Dhaka)   DAILY_EMAIL_CAP (default 280)
  *                 CONCURRENCY (default 6)                 RUN_BUDGET_MS (default 240000)
  *                 TEST_EMAIL (optional email address to send an instant test reminder to)
+ *                 LOOP_MINUTES (default 0 = single pass). When > 0 the runner stays alive that long and re-checks
+ *                 every POLL_SECONDS (default 60), so reminders no longer depend on an external trigger firing.
  */
 const admin = require('firebase-admin');
 const nodemailer = require('nodemailer');
 const { processUser } = require('./lib/process');
-const { makeQuota } = require('./lib/quota');
+const { makeQuota, dayKey } = require('./lib/quota');
 
 const env = (k, d = '') => (process.env[k] && String(process.env[k]).trim()) || d;
 const need = k => { const v = env(k); if (!v) throw new Error(`Missing required environment variable ${k}`); return v; };
@@ -46,7 +48,8 @@ async function main() {
   });
   const from = need('MAIL_FROM');
 
-  const quota = await makeQuota({ db, FieldValue, cap }).load();
+  let quota = await makeQuota({ db, FieldValue, cap }).load();
+  let quotaDay = dayKey(Date.now());
   console.log(`email quota today: ${quota.used()}/${cap} used`);
 
   // Optional: instant test email verification if TEST_EMAIL is set
@@ -78,31 +81,45 @@ async function main() {
     refundEmail: () => quota.release()
   };
 
-  const seen = new Set();
   const totals = { users: 0, reminders: 0, emails: 0, skipped: 0, failed: 0, deferred: 0 };
-  const timeLeft = () => Date.now() - started < budget;
+  const loopMs = Math.max(0, parseInt(env('LOOP_MINUTES', '0'), 10)) * 60 * 1000;
+  const pollMs = Math.max(15, parseInt(env('POLL_SECONDS', '60'), 10)) * 1000;
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-  while (timeLeft() && quota.remaining() > 0) {
-    // only users that have a reminder due, oldest first
-    const snap = await db.collection('users').where('nextReminderAt', '<=', Date.now()).orderBy('nextReminderAt').limit(300).get();
-    const fresh = snap.docs.filter(d => !seen.has(d.id));
-    if (!fresh.length) break;                       // nothing new (users with failing sends stay due; don't loop on them)
-    fresh.forEach(d => seen.add(d.id));
+  // One pass = send everything that is due right now.
+  async function pass() {
+    if (dayKey(Date.now()) !== quotaDay) {            // UTC midnight passed during a long loop: start the new day's counter
+      await quota.flush();
+      quota = await makeQuota({ db, FieldValue, cap }).load();
+      quotaDay = dayKey(Date.now());
+    }
+    const passStart = Date.now();
+    const seen = new Set();
+    const timeLeft = () => Date.now() - passStart < budget;
 
-    await pool(fresh, concurrency, async doc => {
-      if (!timeLeft() || quota.remaining() <= 0) return;      // left for the next run
-      try {
-        const r = await processUser(deps, doc.id, doc.ref, Date.now());
-        totals.users++; totals.reminders += r.sent; totals.emails += r.emails;
-        totals.skipped += r.skipped; totals.failed += r.failed; totals.deferred += r.deferred;
-      } catch (e) {
-        totals.failed++;
-        console.error('reminder run failed for user', doc.id, e);
-      }
-    });
+    while (timeLeft() && quota.remaining() > 0) {
+      // only users that have a reminder due, oldest first
+      const snap = await db.collection('users').where('nextReminderAt', '<=', Date.now()).orderBy('nextReminderAt').limit(300).get();
+      const fresh = snap.docs.filter(d => !seen.has(d.id));
+      if (!fresh.length) break;                       // nothing new (users with failing sends stay due; don't loop on them)
+      fresh.forEach(d => seen.add(d.id));
+
+      await pool(fresh, concurrency, async doc => {
+        if (!timeLeft() || quota.remaining() <= 0) return;      // left for the next pass
+        try {
+          const r = await processUser(deps, doc.id, doc.ref, Date.now());
+          totals.users++; totals.reminders += r.sent; totals.emails += r.emails;
+          totals.skipped += r.skipped; totals.failed += r.failed; totals.deferred += r.deferred;
+        } catch (e) {
+          totals.failed++;
+          console.error('reminder run failed for user', doc.id, e);
+        }
+      });
+    }
   }
 
-  if (totals.users === 0) {
+  async function diagnose() {
+    if (totals.users !== 0) return;
     console.log(`[Diagnostic] No users had nextReminderAt <= ${Date.now()} (${new Date().toISOString()}). Checking Firestore collection...`);
     try {
       const allUsers = await db.collection('users').limit(10).get();
@@ -148,6 +165,21 @@ async function main() {
       console.warn('[Diagnostic] Could not check users:', e && e.message);
     }
   }
+
+
+  let passes = 0;
+  do {
+    passes++;
+    try { await pass(); }
+    catch (e) {                                       // a transient Firestore/network error must not kill a long-lived loop
+      if (!loopMs) throw e;
+      console.error(`pass ${passes} failed, will retry:`, e && e.message);
+    }
+    if (passes === 1) await diagnose();               // show Firestore state right away, not hours later
+    else if (passes % 10 === 0) console.log(`[heartbeat] pass ${passes}, ${new Date().toISOString()}, totals ${JSON.stringify(totals)}`);
+    if (loopMs && Date.now() - started + pollMs < loopMs) await sleep(pollMs); else break;
+  } while (true);
+  console.log(`completed ${passes} pass(es) in ${Math.round((Date.now() - started) / 1000)}s`);
 
   await quota.flush();
   transporter.close();

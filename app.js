@@ -1994,77 +1994,149 @@ function remWidget(id, list, onChange){
   paint();
 }
 
-/* ---------- add / edit form ---------- */
+/* ---------- add / edit form (step-by-step: one small popup after another) ---------- */
 function openForm(it, pre){
   pre = pre || {}; const x = it || {};
   const d0 = x.due ? new Date(x.due) : null;
-  const v = { title: x.title != null ? x.title : (pre.title || ''), courseId: x.courseId || pre.courseId || '', type: x.type || pre.type || 'Assignment',
-    date: d0 ? dstr(d0) : (pre.date || ''), time: d0 ? tstr(d0) : (pre.time || '23:59'), prio: x.priority || pre.priority || 'medium', notes: x.notes || '', prog: x.progress || 0 };
+  const nc = pre.newCourse;
+  // Everything the user types lives here, so it survives moving between steps.
+  const v = { title: x.title != null ? x.title : (pre.title || ''), courseId: nc ? '__new' : (x.courseId || pre.courseId || ''), type: x.type || pre.type || 'Assignment',
+    newCode: nc ? nc.code : '', newName: nc ? nc.name : '', newType: '',
+    date: d0 ? dstr(d0) : (pre.date || ''), time: d0 ? tstr(d0) : (pre.time || '23:59'), prio: x.priority || pre.priority || 'medium',
+    prog: x.progress || 0, notes: x.notes || '', series: false };
   const subs = (x.subtasks || []).map(s => Object.assign({}, s));
   const rem = (x.reminders || D().prefs.defRem).slice();
-  const nc = pre.newCourse;
-  const b = openModal(`${pre.note ? `<div class="dl-note">${pre.note}</div>` : ''}<h2>${it ? 'Edit deadline' : 'Add deadline'}</h2>
-    <div class="field"><label>Title</label><input type="text" id="f_title" value="${esc(v.title)}" placeholder="e.g. Assignment 2"></div>
-    <div class="field-row"><div class="field"><label>Course</label><select id="f_course"><option value="">No course</option>${D().courses.map(c => `<option value="${c.id}" ${v.courseId === c.id ? 'selected' : ''}>${esc(c.code)}${c.name ? ' — ' + esc(c.name) : ''}</option>`).join('')}<option value="__new" ${nc ? 'selected' : ''}>+ New course…</option></select></div>
-      <div class="field"><label>Type</label><select id="f_type">${types().map(t => `<option ${v.type === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}<option value="__new">+ New type…</option></select></div></div>
-    <div class="field-row" id="f_newc" style="display:${nc ? 'flex' : 'none'}"><div class="field"><label>New course code</label><input type="text" id="f_ccode" value="${esc(nc ? nc.code : '')}" placeholder="CSE422"></div><div class="field"><label>Course name</label><input type="text" id="f_cname" value="${esc(nc ? nc.name : '')}" placeholder="Artificial Intelligence"></div></div>
-    <div class="field" id="f_newt" style="display:none"><label>New type name</label><input type="text" id="f_tnew" placeholder="e.g. Lab report"></div>
-    <div class="field-row"><div class="field"><label>Due date</label><input type="date" id="f_date" value="${v.date}"></div><div class="field"><label>Due time</label><input type="time" id="f_time" value="${v.time}"></div>
-      <div class="field"><label>Priority</label><select id="f_prio">${Object.keys(PRIO).map(k => `<option value="${k}" ${v.prio === k ? 'selected' : ''}>${PRIO[k].l}</option>`).join('')}</select></div></div>
-    ${it ? `<div class="field"><label>Progress: <span id="f_pv">${v.prog}%</span></label><input type="range" id="f_prog" min="0" max="100" step="5" value="${v.prog}"><div class="hint" id="f_ph"></div></div>` : '<div class="hint" style="margin:-6px 0 14px">Progress is calculated from your subtasks. Add some below to track it.</div>'}
-    <div class="field"><label>Subtasks</label><div id="f_subs"></div><div style="display:flex;gap:8px;margin-top:8px"><input type="text" id="f_subin" placeholder="Add a subtask…"><button class="btn small" id="f_subadd" type="button">Add</button></div></div>
-    <div class="field"><label>Reminders</label><div id="f_rem"></div><div class="hint">${reminderHint()}</div></div>
-    <div class="field"><label>Notes</label><textarea id="f_notes" placeholder="Optional notes">${esc(v.notes)}</textarea></div>
-    ${it && it.seriesId ? `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="f_series"> Apply title, course, type, priority, time, notes &amp; reminders to later items in this series</label>` : ''}
-    <div class="row-actions" style="justify-content:flex-end;margin-top:8px"><button class="btn ghost" id="f_cancel" type="button">Cancel</button><button class="btn" id="f_save" type="button">Save</button></div>`);
-  const paintSubs = () => {
+  const STEPS = [
+    { t: 'What is it for?',        s: 'Give it a name and tell us where it belongs.' },
+    { t: 'When is it due?',        s: 'Pick the date, time and how important it is.' },
+    { t: 'Break it into steps',    s: 'Optional. Subtasks track your progress automatically.' },
+    { t: 'Reminders & notes',      s: 'Choose when to be reminded. Notes are optional.' }
+  ];
+  const LAST = STEPS.length - 1;
+  let step = 0;
+
+  /* read the fields of the step currently on screen into v */
+  function grab(){
+    if (step === 0){
+      v.title = $('f_title').value; v.courseId = $('f_course').value; v.type = $('f_type').value;
+      v.newCode = $('f_ccode').value; v.newName = $('f_cname').value; v.newType = $('f_tnew').value;
+    } else if (step === 1){
+      v.date = $('f_date').value; v.time = $('f_time').value; v.prio = $('f_prio').value;
+    } else if (step === 2){
+      if ($('f_prog')) v.prog = +$('f_prog').value;
+      const pending = $('f_subin').value.trim();                    // a subtask typed but not yet added is not lost
+      if (pending){ subs.push({ id: uid(), text: pending, done: false }); $('f_subin').value = ''; }
+    } else {
+      v.notes = $('f_notes').value; if ($('f_series')) v.series = $('f_series').checked;
+    }
+  }
+  /* first problem in the data collected so far: [stepIndex, message] or null */
+  function problem(){
+    if (!v.title.trim()) return [0, 'Please enter a title'];
+    if (v.courseId === '__new' && !v.newCode.trim()) return [0, 'Enter a course code'];
+    if (v.type === '__new' && !v.newType.trim()) return [0, 'Enter a type name'];
+    if (!v.date) return [1, 'Please enter a due date'];
+    return null;
+  }
+  function go(n){ step = n; paint(); }
+  function next(){
+    grab(); const p = problem();
+    if (p && p[0] <= step){ showToast(p[1]); return; }
+    go(Math.min(LAST, step + 1));
+  }
+
+  function bodyHtml(){
+    if (step === 0) return `
+      <div class="field"><label>Title</label><input type="text" id="f_title" value="${esc(v.title)}" placeholder="e.g. Assignment 2"></div>
+      <div class="field-row"><div class="field"><label>Course</label><select id="f_course"><option value="">No course</option>${D().courses.map(c => `<option value="${c.id}" ${v.courseId === c.id ? 'selected' : ''}>${esc(c.code)}${c.name ? ' — ' + esc(c.name) : ''}</option>`).join('')}<option value="__new" ${v.courseId === '__new' ? 'selected' : ''}>+ New course…</option></select></div>
+        <div class="field"><label>Type</label><select id="f_type">${types().map(t => `<option ${v.type === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}<option value="__new" ${v.type === '__new' ? 'selected' : ''}>+ New type…</option></select></div></div>
+      <div class="field-row" id="f_newc" style="display:${v.courseId === '__new' ? 'flex' : 'none'}"><div class="field"><label>New course code</label><input type="text" id="f_ccode" value="${esc(v.newCode)}" placeholder="CSE422"></div><div class="field"><label>Course name</label><input type="text" id="f_cname" value="${esc(v.newName)}" placeholder="Artificial Intelligence"></div></div>
+      <div class="field" id="f_newt" style="display:${v.type === '__new' ? 'block' : 'none'}"><label>New type name</label><input type="text" id="f_tnew" value="${esc(v.newType)}" placeholder="e.g. Lab report"></div>`;
+    if (step === 1) return `
+      <div class="field-row"><div class="field"><label>Due date</label><input type="date" id="f_date" value="${v.date}"></div><div class="field"><label>Due time</label><input type="time" id="f_time" value="${v.time}"></div></div>
+      <div class="field"><label>Priority</label><select id="f_prio">${Object.keys(PRIO).map(k => `<option value="${k}" ${v.prio === k ? 'selected' : ''}>${PRIO[k].l}</option>`).join('')}</select></div>`;
+    if (step === 2) return `
+      ${it ? `<div class="field"><label>Progress: <span id="f_pv">${v.prog}%</span></label><input type="range" id="f_prog" min="0" max="100" step="5" value="${v.prog}"><div class="hint" id="f_ph"></div></div>` : '<div class="hint" style="margin:0 0 14px">Progress is calculated from your subtasks. Add some below, or skip this step.</div>'}
+      <div class="field"><label>Subtasks</label><div id="f_subs"></div><div style="display:flex;gap:8px;margin-top:8px"><input type="text" id="f_subin" placeholder="Add a subtask…"><button class="btn small" id="f_subadd" type="button">Add</button></div></div>`;
+    return `
+      <div class="field"><label>Reminders</label><div id="f_rem"></div><div class="hint">${reminderHint()}</div></div>
+      <div class="field"><label>Notes</label><textarea id="f_notes" placeholder="Optional notes">${esc(v.notes)}</textarea></div>
+      ${it && it.seriesId ? `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="f_series" ${v.series ? 'checked' : ''}> Apply title, course, type, priority, time, notes &amp; reminders to later items in this series</label>` : ''}`;
+  }
+
+  function paintSubs(){
     $('f_subs').innerHTML = subs.map((s, i) => `<div class="dl-sub ${s.done ? 'done' : ''}"><input type="checkbox" data-sub="${i}" ${s.done ? 'checked' : ''}><input type="text" data-st="${i}" value="${esc(s.text)}"><button class="icon-btn" data-sx="${i}" type="button">✕</button></div>`).join('');
     if ($('f_prog')){
       $('f_prog').disabled = subs.length > 0;
       $('f_ph').textContent = subs.length ? `Calculated from subtasks: ${Math.round(subs.filter(s => s.done).length / subs.length * 100)}%` : 'Drag to set progress, or add subtasks to calculate it automatically.';
     }
-  };
-  const addSub = () => { const i = $('f_subin'), t = i.value.trim(); if (!t) return; subs.push({ id: uid(), text: t, done: false }); i.value = ''; paintSubs(); i.focus(); };
-  remWidget('f_rem', rem); paintSubs();
-  b.onchange = e => {
-    if (e.target.id === 'f_course') $('f_newc').style.display = e.target.value === '__new' ? 'flex' : 'none';
-    if (e.target.id === 'f_type') $('f_newt').style.display = e.target.value === '__new' ? 'block' : 'none';
-    if (e.target.dataset.sub !== undefined){ subs[+e.target.dataset.sub].done = e.target.checked; paintSubs(); }
-  };
-  b.oninput = e => {
-    if (e.target.id === 'f_prog') $('f_pv').textContent = e.target.value + '%';
-    if (e.target.dataset.st !== undefined) subs[+e.target.dataset.st].text = e.target.value;
-  };
-  b.onkeydown = e => { if (e.key === 'Enter' && e.target.id === 'f_subin'){ e.preventDefault(); addSub(); } };
-  b.onclick = e => {
-    const btn = e.target.closest('button'); if (!btn) return;
-    if (btn.id === 'f_cancel') closeModal();
-    else if (btn.id === 'f_subadd') addSub();
-    else if (btn.dataset.sx !== undefined){ subs.splice(+btn.dataset.sx, 1); paintSubs(); }
-    else if (btn.id === 'f_save') save();
-  };
+  }
+  function addSub(){ const i = $('f_subin'), t = i.value.trim(); if (!t) return; subs.push({ id: uid(), text: t, done: false }); i.value = ''; paintSubs(); i.focus(); }
+
+  function paint(){
+    const S = STEPS[step];
+    const dots = STEPS.map((_, i) => `<span class="dl-dot ${i === step ? 'cur' : i < step ? 'done' : ''}"></span>`).join('');
+    const b = openModal(`${step === 0 && pre.note ? `<div class="dl-note">${pre.note}</div>` : ''}
+      <div class="dl-stepbar"><span class="dl-stepno">${it ? 'Edit deadline' : 'Add deadline'} · Step ${step + 1} of ${STEPS.length}</span><span class="dl-dots">${dots}</span></div>
+      <h2>${S.t}</h2><div class="hint dl-stepsub">${S.s}</div>
+      ${bodyHtml()}
+      <div class="row-actions dl-stepnav">
+        <button class="btn ghost" id="f_back" type="button">${step === 0 ? 'Cancel' : '← Back'}</button>
+        <span style="flex:1"></span>
+        ${it && step < LAST ? '<button class="btn ghost" id="f_save" type="button">Save</button>' : ''}
+        ${step < LAST ? '<button class="btn" id="f_next" type="button">Next →</button>' : `<button class="btn" id="f_save" type="button">${it ? 'Save' : 'Add deadline'}</button>`}
+      </div>`);
+    if (step === 2){ paintSubs(); }
+    if (step === 3){ remWidget('f_rem', rem); }
+    b.onchange = e => {
+      if (e.target.id === 'f_course') $('f_newc').style.display = e.target.value === '__new' ? 'flex' : 'none';
+      if (e.target.id === 'f_type') $('f_newt').style.display = e.target.value === '__new' ? 'block' : 'none';
+      if (e.target.dataset.sub !== undefined){ subs[+e.target.dataset.sub].done = e.target.checked; paintSubs(); }
+    };
+    b.oninput = e => {
+      if (e.target.id === 'f_prog') $('f_pv').textContent = e.target.value + '%';
+      if (e.target.dataset.st !== undefined) subs[+e.target.dataset.st].text = e.target.value;
+    };
+    b.onkeydown = e => {
+      if (e.key !== 'Enter') return;
+      if (e.target.id === 'f_subin'){ e.preventDefault(); addSub(); }
+      else if (e.target.tagName === 'INPUT' && e.target.type !== 'checkbox' && e.target.dataset.rn === undefined && step < LAST){ e.preventDefault(); next(); }
+    };
+    b.onclick = e => {
+      const btn = e.target.closest('button'); if (!btn) return;
+      if (btn.id === 'f_back'){ if (step === 0) closeModal(); else { grab(); go(step - 1); } }
+      else if (btn.id === 'f_next') next();
+      else if (btn.id === 'f_subadd') addSub();
+      else if (btn.dataset.sx !== undefined){ subs.splice(+btn.dataset.sx, 1); paintSubs(); }
+      else if (btn.id === 'f_save') save();
+    };
+    const first = $('f_title') || $('f_date') || $('f_subin') || null;
+    if (first) setTimeout(() => first.focus(), 30);
+  }
+
   function save(){
-    const title = $('f_title').value.trim(), date = $('f_date').value, time = $('f_time').value || '23:59';
-    if (!title || !date){ showToast('Please enter a title and a due date'); return; }
-    let courseId = $('f_course').value;
+    grab(); const p = problem();
+    if (p){ showToast(p[1]); if (p[0] !== step) go(p[0]); return; }
+    const title = v.title.trim(), date = v.date, time = v.time || '23:59';
+    let courseId = v.courseId;
     if (courseId === '__new'){
-      const code = $('f_ccode').value.trim().toUpperCase(); if (!code){ showToast('Enter a course code'); return; }
+      const code = v.newCode.trim().toUpperCase();
       let c = D().courses.find(c => c.code === code);
-      if (!c){ c = { id: uid(), code, name: $('f_cname').value.trim(), color: COLORS[D().courses.length % COLORS.length] }; D().courses.push(c); }
+      if (!c){ c = { id: uid(), code, name: v.newName.trim(), color: COLORS[D().courses.length % COLORS.length] }; D().courses.push(c); }
       courseId = c.id;
     }
-    let type = $('f_type').value;
+    let type = v.type;
     if (type === '__new'){
-      type = $('f_tnew').value.trim(); if (!type){ showToast('Enter a type name'); return; }
+      type = v.newType.trim();
       const ex = types().find(t => t.toLowerCase() === type.toLowerCase());
       if (ex) type = ex; else D().customTypes.push(type);
     }
     const dueStr = `${date}T${time}`;
-    const base = { title, courseId: courseId || null, type, priority: $('f_prio').value, notes: $('f_notes').value.trim(), reminders: rem.slice().sort((a,b) => b-a),
-      subtasks: subs.filter(s => s.text.trim()).map(s => ({ id: s.id || uid(), text: s.text.trim(), done: !!s.done })), progress: $('f_prog') ? +$('f_prog').value : (it ? it.progress || 0 : 0) };
+    const base = { title, courseId: courseId || null, type, priority: v.prio, notes: v.notes.trim(), reminders: rem.slice().sort((a,b) => b-a),
+      subtasks: subs.filter(s => s.text.trim()).map(s => ({ id: s.id || uid(), text: s.text.trim(), done: !!s.done })), progress: it ? v.prog : 0 };
     if (it){
       Object.assign(it, base, { due: dueStr });
-      if ($('f_series') && $('f_series').checked) D().items.forEach(o => {
+      if (v.series) D().items.forEach(o => {
         if (o !== it && o.seriesId === it.seriesId && !o.completedAt && +due(o) > +due(it)){
           Object.assign(o, { title, courseId: base.courseId, type, priority: base.priority, notes: base.notes, reminders: base.reminders.slice() });
           o.due = dstr(due(o)) + 'T' + time;
@@ -2077,7 +2149,8 @@ function openForm(it, pre){
     }
     commit(); closeModal(); showToast(it ? 'Deadline updated' : 'Deadline added');
   }
-  setTimeout(() => $('f_title').focus(), 30);
+
+  paint();
 }
 
 /* ---------- details ---------- */
