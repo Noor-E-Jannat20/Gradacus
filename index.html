@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f4f3ef">
+<meta name="theme-color" content="#fcf7a9">
 <title>Gradacus — Academic Planning</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-<link rel="stylesheet" href="styles.css?v=swiss-20261208">
+<link rel="stylesheet" href="styles.css?v=swiss-editorial-20261209">
 </head>
 <body>
 <div id="bgGrainient" class="bg-grainient" aria-hidden="true"></div>
@@ -110,9 +110,9 @@
 
   <header class="hero">
     <div class="titleblock">
-      <span class="badge">✦ Your academic control panel</span>
+      <span class="badge">ACADEMIC WORKSPACE</span>
       <h1>Gradacus</h1>
-      <p>Plan the degree you have. Build the degree you want.</p>
+      <p>A sharper way to plan your degree.</p>
       <div class="user-bar">
         <span id="userBarLabel">Signed in as</span>
         <span class="email" id="userEmail"></span>
@@ -140,44 +140,49 @@
   </nav>
 
   <div id="page-dashboard" class="page-section active">
-    <div class="db-hero panel">
-      <div class="db-dial" id="dbDial"></div>
+    <div class="editorial-pagehead">
+      <div><span class="eyebrow">01 / Overview · Academic year 2026</span><h2>Your degree, in focus.</h2></div>
+      <p>A clear view of your academic progress, current priorities and what comes next.</p>
+    </div>
+    <section class="db-hero editorial-overview" aria-label="Academic progress">
+      <div class="db-dial" id="dbDial" aria-hidden="true"></div>
       <div class="db-hero-main">
-        <div class="label">cumulative CGPA</div>
+        <div class="label">Cumulative CGPA</div>
         <div class="db-cgpa" id="dbCgpa">--</div>
         <div class="db-sub" id="dbCgpaNote"></div>
-        <div class="db-prog-top"><span id="dbCredits">0 / 0 credits</span></div>
+      </div>
+      <div class="db-progress-block">
+        <div class="db-prog-top"><span>Degree progress</span><strong id="dbCredits">0 / 0 credits</strong></div>
+        <div class="progress-track"><div class="progress-fill" id="dbProgressFill" style="width:0%"></div></div>
         <div class="progress-caption"><span id="dbProgram"></span><span id="dbLeft"></span></div>
       </div>
-    </div>
-
-    <div class="db-tiles" id="dbTiles"></div>
-
-    <div class="db-grid">
-      <div class="panel">
-        <h2><span class="dot"></span>Upcoming deadlines</h2>
+      <div class="db-overview-mark">G<span>.</span></div>
+    </section>
+    <div class="db-tiles editorial-metrics" id="dbTiles"></div>
+    <div class="editorial-section-label"><span>02 / What needs your attention</span><span>Live from your planner</span></div>
+    <div class="db-grid editorial-columns">
+      <section class="editorial-list-section">
+        <div class="section-heading"><h3>Upcoming deadlines</h3><button class="text-link" data-goto="page-deadlines" type="button">View all <span>↗</span></button></div>
         <div id="dbDeadlines"></div>
-        <button class="btn ghost small" data-goto="page-deadlines" type="button">Open Deadline Tracker →</button>
-      </div>
-      <div class="panel">
-        <h2><span class="dot"></span>Next semester</h2>
+      </section>
+      <section class="editorial-list-section">
+        <div class="section-heading"><h3>Next semester</h3><button class="text-link" data-goto="page-planner" type="button">Open planner <span>↗</span></button></div>
         <div id="dbSemester"></div>
-        <button class="btn ghost small" data-goto="page-planner" type="button">Open Planner →</button>
-      </div>
-      <div class="panel">
-        <h2><span class="dot"></span>Grade snapshot</h2>
+      </section>
+    </div>
+    <div class="editorial-bottom-columns">
+      <section class="editorial-list-section">
+        <div class="section-heading"><h3>Grade snapshot</h3><button class="text-link" data-goto="page-cgpa" type="button">Manage grades <span>↗</span></button></div>
         <div id="dbGrades"></div>
-        <button class="btn ghost small" data-goto="page-cgpa" type="button">Open CGPA Calculator →</button>
-      </div>
-      <div class="panel">
-        <h2><span class="dot"></span>Quick links</h2>
+      </section>
+      <section class="editorial-list-section quick-actions-section">
+        <div class="section-heading"><h3>Quick actions</h3><span class="eyebrow">Shortcuts</span></div>
         <div class="db-actions">
-          <button class="btn" data-goto="page-deadlines" data-quick="add" type="button">+ Add deadline</button>
-          <button class="btn ghost" data-goto="page-planner" type="button">Plan courses</button>
-          <button class="btn ghost" data-goto="page-links" type="button">Official sites</button>
+          <button class="quick-action" data-goto="page-deadlines" data-quick="add" type="button"><span>01</span> Add a deadline <b>↗</b></button>
+          <button class="quick-action" data-goto="page-planner" type="button"><span>02</span> Plan courses <b>↗</b></button>
+          <button class="quick-action" data-goto="page-links" type="button"><span>03</span> Official sites <b>↗</b></button>
         </div>
-        <p class="hint" style="margin-top:14px">Figures here are read from your CGPA table, planner and deadlines — nothing to enter on this page.</p>
-      </div>
+      </section>
     </div>
   </div>
 
@@ -203,9 +208,11 @@
   </div>
 
   <div id="page-cgpa" class="page-section">
-    <div class="grid">
-      <!-- LEFT COLUMN -->
-      <div>
+    <div class="editorial-pagehead">
+      <div><span class="eyebrow">02 / Gradebook</span><h2>Know where you stand.</h2></div>
+      <p>Manage your course history, test grade scenarios and keep your degree progress up to date.</p>
+    </div>
+    <div class="cgpa-settings-row">
         <div class="panel">
           <h2><span class="dot"></span>Program</h2>
           <div class="field">
@@ -226,29 +233,14 @@
           </div>
           <div class="hint">Enter credits already earned toward your degree. Leave both blank if you want to build your CGPA from scratch using only the course table.</div>
         </div>
-
-        <div class="panel">
+      <div class="panel cgpa-progress-panel">
           <h2><span class="dot"></span>Path to graduation</h2>
-          <div class="stat" style="margin-bottom:12px;">
-            <div class="label">credits earned</div>
-            <div class="val" id="creditsEarned">0</div>
-          </div>
-          <div class="progress-track"><div class="progress-fill" id="gradFill" style="width:0%"></div></div>
-          <div class="progress-caption">
-            <span id="gradPct">0%</span>
-            <span id="gradRemainText">-- credits left</span>
-          </div>
-          <div class="stat" style="margin-top:16px;">
-            <div class="label">≈ courses remaining <span class="mono" style="font-size:0.7rem;">(3 credits avg.)</span></div>
-            <div class="val warn" id="coursesLeft">--</div>
-          </div>
-        </div>
+          <div class="progress-summary-line"><div><div class="label">Credits earned</div><div class="val" id="creditsEarned">0</div></div><div class="progress-track"><div class="progress-fill" id="gradFill" style="width:0%"></div></div><div class="progress-caption"><span id="gradPct">0%</span><span id="gradRemainText">-- credits left</span></div></div>
+          <div class="stat-inline"><span>Approx. courses remaining <small>(3 credits avg.)</small></span><strong id="coursesLeft">--</strong></div>
       </div>
-
-      <!-- RIGHT COLUMN -->
-      <div>
-        <div class="panel">
-          <h2><span class="dot"></span>Courses</h2>
+    </div>
+    <div class="panel course-table-panel">
+          <div class="section-heading"><h2><span class="dot"></span>Course records</h2><span class="eyebrow">Gradebook / Live calculations</span></div>
           <table id="courseTable">
             <thead>
               <tr>
@@ -291,12 +283,14 @@
             </div>
           </div>
         </div>
-      </div>
-    </div>
   </div>
 
   <div id="page-planner" class="page-section">
-    <div class="panel">
+    <div class="editorial-pagehead">
+      <div><span class="eyebrow">03 / Course planning</span><h2>Build your semester roadmap.</h2></div>
+      <p>Arrange courses across semesters with prerequisites, credit loads and progress in view.</p>
+    </div>
+    <div class="panel planner-main-panel">
       <h2><span class="dot"></span>Semester Roadmap</h2>
       <p class="planner-note">Plan which courses you intend to take in each upcoming semester (up to 5 per semester). Course lists are sourced from BRAC University's CSE department. Curricula are occasionally revised, so confirm against the official pages (Official Sites tab) and your own advising sheet before registering.</p>
       <div class="source-links"><span>Official sources:</span> <a href="#" data-goto="page-links">see the Official Sites page ↗</a></div>
@@ -341,6 +335,10 @@
   </div>
 
   <div id="page-deadlines" class="page-section">
+    <div class="editorial-pagehead">
+      <div><span class="eyebrow">04 / Time & priorities</span><h2>Make time for what matters.</h2></div>
+      <p>Keep assignments, exams and important dates visible—then move through them one at a time.</p>
+    </div>
     <div class="dl-top">
       <div class="dl-quick">
         <input type="text" id="dlQuick" placeholder='Quick add: "CSE422 assignment due Friday at 11:59 PM"'>
@@ -374,6 +372,6 @@
 <script src="comet-dial.js?v=066576af"></script>
 <script src="stroke-text.js?v=7bd61e23"></script>
 <script src="curriculum-data.js?v=42ff7f24"></script>
-<script src="app.js?v=b11f2028"></script>
+<script src="app.js?v=swiss-editorial-20261209"></script>
 </body>
 </html>

@@ -2296,6 +2296,8 @@ function dbRender(){
     ? 'Add grades on the CGPA tab to see your CGPA.'
     : graded + ' graded course' + (graded === 1 ? '' : 's') + ' counted';
   el('dbCredits').textContent = round1(st.earnedCredits) + ' / ' + required + ' credits';
+  const progressFill = el('dbProgressFill');
+  if (progressFill) progressFill.style.width = pct + '%';
   if (!window.dashDial && typeof window.CometDial === 'function'){
     window.dashDial = window.CometDial(el('dbDial'), {
       defaultValue: 0, min: 0, max: 100, step: 1, unit: '%', label: 'Degree completion',

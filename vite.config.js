@@ -34,8 +34,8 @@ export default defineConfig({
         name: 'Academic Console',
         short_name: 'Gradacus',
         description: 'CGPA planning, course mapping, and deadlines for BRACU CSE & CS.',
-        theme_color: '#0b0e1c',
-        background_color: '#05060d',
+        theme_color: '#fcf7a9',
+        background_color: '#fffefa',
         display: 'standalone',
         start_url: '/',
         icons: [
