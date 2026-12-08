@@ -1457,12 +1457,101 @@ footer{margin-top:var(--s5)!important;padding-bottom:var(--s3)!important}
 .rm-code{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rm-codes{min-width:0}
 
-/* ---- step-by-step deadline form ---- */
-.dl-stepbar{display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 34px 10px 0; flex-wrap:wrap;}
-.dl-stepno{font-size:0.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--text-dim);}
-.dl-dots{display:inline-flex; gap:6px;}
-.dl-dot{width:22px; height:4px; border-radius:4px; background:var(--line);}
-.dl-dot.done{background:var(--accent, var(--cyan)); opacity:.55;}
-.dl-dot.cur{background:var(--accent, var(--cyan));}
-.dl-stepsub{margin:0 0 16px;}
-.dl-stepnav{margin-top:18px; justify-content:flex-end; align-items:center; gap:8px; flex-wrap:wrap;}
+/* =========================================================
+   SWISS INTERNATIONAL STYLE — editorial grid, neutral paper,
+   disciplined typography, hairline rules and signal red.
+   Visual-only layer; existing layout and interactions remain.
+   ========================================================= */
+:root{
+  --void:#f4f3ef;
+  --midnight:#ffffff;
+  --indigo:#e9e8e3;
+  --lilac:#171717;
+  --ash:#55534f;
+  --fog:#77746e;
+  --steel:#a8a59e;
+  --accent:#e12b25;
+  --iris:#e12b25;
+  --cosmic:#e12b25;
+  --glow:none;
+  --glow-2:none;
+  --glow-badge:none;
+  --rim:#d7d5ce;
+  --bg-0:#f4f3ef;
+  --bg-1:#ffffff;
+  --panel:#ffffff;
+  --panel-2:#ffffff;
+  --line:#d7d5ce;
+  --text:#171717;
+  --text-dim:#77746e;
+  --cyan:#e12b25;
+  --magenta:#e12b25;
+  --violet:#e12b25;
+  --green:#28684b;
+  --amber:#94631d;
+  --red:#e12b25;
+  --font-head:Arial,Helvetica,sans-serif;
+  --font-body:Arial,Helvetica,sans-serif;
+  --gutter:clamp(16px,3vw,48px);
+}
+html,body{background:#f4f3ef!important;color:#171717;font-family:Arial,Helvetica,sans-serif}
+body{background:#f4f3ef!important;font-size:15px;line-height:1.55;letter-spacing:0; font-feature-settings:normal}
+#bgGrainient,.bg-grainient,.starfield,.skyline{display:none!important}
+.wrap{max-width:1440px;padding-top:clamp(22px,4vw,56px)}
+header.hero{border-bottom:2px solid #171717;padding:0 0 22px;margin-bottom:18px;gap:24px}
+.titleblock h1,.landing-intro h1,.landing-title{font-family:Arial,Helvetica,sans-serif;font-weight:800;letter-spacing:-.065em;text-transform:none}
+.titleblock h1{font-size:clamp(2.3rem,5vw,4.5rem);line-height:.95}
+.titleblock p{color:#55534f;font-size:.95rem}
+.badge,.eyebrow{background:transparent!important;color:#e12b25!important;border:0!important;border-radius:0!important;padding:0!important;font-size:.7rem!important;font-weight:700!important;letter-spacing:.12em!important;text-transform:uppercase!important}
+.cgpa-display .value,.db-cgpa{color:#e12b25!important;font-family:Arial,Helvetica,sans-serif;font-weight:800;letter-spacing:-.07em}
+.nav-tabs{gap:0;border-bottom:1px solid #171717;padding-bottom:0}
+.nav-tab{border:0!important;border-radius:0!important;border-bottom:3px solid transparent!important;background:transparent!important;color:#77746e!important;padding:12px 18px!important;font-weight:700;letter-spacing:.01em}
+.nav-tab:hover,.nav-tab.active{color:#171717!important;border-bottom-color:#e12b25!important;background:transparent!important}
+.panel,.feature-panel,.feature-card,.auth-card,.stat,.db-tile,.dl-tile,.rm-card,.semester-card{
+ background:#fff!important;border:1px solid #d7d5ce!important;border-radius:2px!important;box-shadow:none!important
+}
+.panel{padding:clamp(16px,2vw,26px)}
+.panel h2{font-weight:800;letter-spacing:-.025em;color:#171717}
+.panel h2 .dot{width:8px;height:8px;border-radius:0;background:#e12b25}
+input[type=number],input[type=text],input[type=password],select,textarea{
+ background:#fff!important;color:#171717!important;border:1px solid #bdbab2!important;border-radius:2px!important;box-shadow:none!important;font-family:Arial,Helvetica,sans-serif!important
+}
+input:focus,select:focus,textarea:focus{border-color:#e12b25!important;box-shadow:0 0 0 2px rgba(225,43,37,.12)!important;outline:none}
+.btn{background:#e12b25!important;border:1px solid #e12b25!important;color:#fff!important;border-radius:2px!important;font-weight:700!important;box-shadow:none!important}
+.btn:hover{background:#b91f1a!important;border-color:#b91f1a!important}
+.btn.ghost{background:transparent!important;color:#171717!important;border-color:#bdbab2!important}
+.btn.ghost:hover{background:#f0efeb!important;border-color:#171717!important}
+.btn.magenta{background:#e12b25!important;color:#fff!important}
+.icon-btn{border-radius:2px!important;background:#fff!important;color:#55534f!important;border-color:#d7d5ce!important}
+.icon-btn:hover{color:#e12b25!important;border-color:#e12b25!important}
+table{border-collapse:collapse!important}
+thead th{color:#77746e!important;border-bottom:2px solid #171717!important;font-size:.7rem!important;font-weight:700!important;letter-spacing:.08em!important;text-transform:uppercase}
+tbody td{border-bottom:1px solid #e3e1db!important}
+tbody tr:hover td{background:#f7f6f2!important}
+.grade-pill{border-radius:2px!important;background:#f0efeb!important;color:#171717!important}
+.progress-track{background:#e9e8e3!important;border:0!important;border-radius:0!important}
+.progress-fill{background:#e12b25!important;border-radius:0!important}
+.toast{background:#171717!important;color:#fff!important;border:1px solid #171717!important;border-radius:2px!important}
+#authOverlay{background:#f4f3ef!important}
+.landing-wrap{max-width:1280px}
+.landing-intro h1{font-size:clamp(3.4rem,9vw,7.5rem);line-height:.86;letter-spacing:-.085em}
+.landing-tagline{color:#55534f;max-width:42ch}
+.feature-grid{gap:0;border-top:1px solid #171717;border-bottom:1px solid #171717}
+.feature-card{border:0!important;border-right:1px solid #d7d5ce!important;background:transparent!important}
+.feature-card:last-child{border-right:0!important}
+.feature-icon{border-radius:0!important;color:#e12b25!important;border-color:#e12b25!important}
+.auth-card{border-top:3px solid #e12b25!important;padding:clamp(22px,3vw,36px)!important}
+.auth-card h1{font-weight:800;letter-spacing:-.05em}
+.auth-card .sub,.guest-note,.landing-tagline{color:#77746e!important}
+.db-hero{border-top:3px solid #e12b25!important}
+.db-tiles>*{border-radius:2px!important;box-shadow:none!important}
+@media(max-width:720px){
+ .wrap{padding-inline:16px}
+ header.hero{align-items:flex-start;flex-wrap:wrap}
+ .titleblock h1{font-size:2.6rem}
+ .nav-tabs{overflow-x:auto;white-space:nowrap}
+ .nav-tab{padding-inline:12px!important}
+ .feature-grid{grid-template-columns:1fr!important}
+ .feature-card{border-right:0!important;border-bottom:1px solid #d7d5ce!important;height:auto!important;min-height:110px}
+ .feature-card:last-child{border-bottom:0!important}
+}
