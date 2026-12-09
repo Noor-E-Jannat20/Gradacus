@@ -2188,3 +2188,14 @@ footer a{color:var(--sb)!important}
 .links-panel .editorial-pagehead{margin-bottom:12px!important}
 .links-group{border:0!important;border-bottom:0!important;letter-spacing:0!important;text-transform:none!important;color:var(--ink)!important}
 .links-grid{border:0!important}
+
+
+/* ---------- deadline tracker cleanup: sort popover ---------- */
+#dlViz,#dlSummary{display:none!important}
+.grid.dl-single{display:block!important}
+.dl-views{align-items:center;position:relative}
+.dl-sortwrap{position:relative;margin-left:auto}
+.dl-sortpop{position:absolute;right:0;top:calc(100% + 6px);z-index:20;width:min(260px,86vw);display:flex;flex-direction:column;gap:10px;padding:14px;background:var(--card-2);border:1px solid var(--rule);border-radius:8px;box-shadow:0 8px 24px rgba(60,36,22,.25)}
+.dl-sortpop[hidden]{display:none}
+.dl-sortpop label{display:flex;flex-direction:column;gap:4px;font:600 .7rem var(--sans);color:var(--muted)}
+.dl-sortpop select{width:100%}

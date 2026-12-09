@@ -1776,7 +1776,8 @@ function items(){
 }
 
 /* ---------- rendering ---------- */
-function render(){ if (!state.deadlines) return; ensure(); renderViz(); renderSummary(); renderToolbar(); renderContent(); }
+let sortOpen = false;
+function render(){ if (!state.deadlines) return; ensure(); if (D().prefs.view === 'timeline') D().prefs.view = 'list'; renderToolbar(); renderContent(); }
 
 /* ---------- visual insights ---------- */
 function renderViz(){
@@ -1882,18 +1883,21 @@ function renderToolbar(){
   const act = ['over','today','tomorrow','week','later'].reduce((s,k) => s + (cnt[k] || 0), 0);
   const sel = (k, opts, cur) => `<select data-f="${k}">${opts.map(o => `<option value="${esc(o[0])}" ${cur === o[0] ? 'selected' : ''}>${esc(o[1])}</option>`).join('')}</select>`;
   const tabs = [['active','Active',act]].concat(['today','tomorrow','week','later','over','done'].map(k => [k, BK[k], cnt[k] || 0]));
+  const nFilters = [F.course, F.type, F.prio, F.status].filter(Boolean).length + (F.sort && F.sort !== 'due' ? 1 : 0);
   $('dlToolbar').innerHTML =
-    `<div class="dl-views">${[['list','☰ List'],['timeline','⏱ Timeline'],['calendar','▦ Calendar']].map(x => `<button class="btn small ${v === x[0] ? 'on' : ''}" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>` +
-    (v === 'list' ? `<div class="dl-tabs">${tabs.map(t => `<button class="btn small ${F.bucket === t[0] ? 'on' : ''}" data-b="${t[0]}">${t[1]} (${t[2]})</button>`).join('')}</div>` : '') +
-    `<div class="dl-filters">
-      ${sel('course', [['','All courses']].concat(D().courses.map(c => [c.id, c.code])), F.course)}
-      ${sel('type', [['','All types']].concat(types().map(t => [t, t])), F.type)}
-      ${sel('prio', [['','Any priority'],['high','High'],['medium','Medium'],['low','Low']], F.prio)}
-      ${sel('status', [['','Any status'],['none','Not started'],['part','In progress'],['done','Completed']], F.status)}
-      ${sel('sort', [['due','Sort: soonest'],['dueDesc','Sort: latest'],['prio','Sort: priority'],['course','Sort: course'],['type','Sort: type'],['progress','Sort: progress']], F.sort)}
-      ${v === 'timeline' ? sel('period', [['7','Next 7 days'],['14','Next 14 days'],['30','Next 30 days'],['60','Next 60 days']], String(P.period)) : ''}
-      ${v !== 'list' ? `<label><input type="checkbox" data-sd ${F.showDone ? 'checked' : ''}> show completed</label>` : ''}
-    </div>`;
+    `<div class="dl-views">${[['list','☰ List'],['calendar','▦ Calendar']].map(x => `<button class="btn small ${v === x[0] ? 'on' : ''}" data-v="${x[0]}">${x[1]}</button>`).join('')}
+      <div class="dl-sortwrap">
+        <button type="button" class="btn small ghost dl-sortbtn" data-sortbtn aria-haspopup="true" aria-expanded="${sortOpen}">Sort by${nFilters ? ` (${nFilters})` : ''} ▾</button>
+        <div class="dl-sortpop" role="dialog" aria-label="Sort and filter" ${sortOpen ? '' : 'hidden'}>
+          <label>Course ${sel('course', [['','All courses']].concat(D().courses.map(c => [c.id, c.code])), F.course)}</label>
+          <label>Order ${sel('sort', [['due','Soonest'],['dueDesc','Latest'],['prio','Priority'],['course','Course'],['type','Type'],['progress','Progress']], F.sort)}</label>
+          <label>Priority ${sel('prio', [['','Any priority'],['high','High'],['medium','Medium'],['low','Low']], F.prio)}</label>
+          <label>Type ${sel('type', [['','All types']].concat(types().map(t => [t, t])), F.type)}</label>
+          <label>Status ${sel('status', [['','Any status'],['none','Not started'],['part','In progress'],['done','Completed']], F.status)}</label>
+        </div>
+      </div>
+    </div>` +
+    (v !== 'list' ? `<div class="dl-filters"><label><input type="checkbox" data-sd ${F.showDone ? 'checked' : ''}> show completed</label></div>` : '');
 }
 
 function card(it){
@@ -2243,6 +2247,7 @@ function init(){
   $('dlSummary').onclick = e => { const n = e.target.closest('[data-id]'); if (n) openDetails(n.dataset.id); };
   $('dlToolbar').onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
+    if (b.hasAttribute('data-sortbtn')){ sortOpen = !sortOpen; renderToolbar(); return; }
     if (b.dataset.v){ D().prefs.view = b.dataset.v; saveState(); render(); }
     else if (b.dataset.b){ F.bucket = b.dataset.b; if (F.status === 'done' && b.dataset.b !== 'done') F.status = ''; render(); }
   };
@@ -2253,6 +2258,8 @@ function init(){
     else if (t.dataset.f){ F[t.dataset.f] = t.value; if (t.dataset.f === 'status') F.bucket = t.value === 'done' ? 'done' : (F.bucket === 'done' ? 'active' : F.bucket); }
     render();
   };
+  document.addEventListener('click', e => { if (sortOpen && !e.target.closest('.dl-sortwrap')){ sortOpen = false; if (state.deadlines) renderToolbar(); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && sortOpen){ sortOpen = false; renderToolbar(); } });
   $('dlViz').onclick = e => {
     const c = e.target.closest('[data-vday]'); if (!c) return;
     calSel = c.dataset.vday; calMonth = new Date(calSel + 'T00:00'); calMonth.setDate(1);
