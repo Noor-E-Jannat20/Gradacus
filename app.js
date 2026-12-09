@@ -63,45 +63,9 @@ document.addEventListener('click', e => {
   if (g.dataset.quick === 'add') setTimeout(() => { const b = document.getElementById('dlAddBtn'); if (b) b.click(); }, 60);
 });
 
-// Landing-page title: React Bits <StrokeText /> (vanilla port in stroke-text.js).
-(function(){
-  const host = document.getElementById('landingStroke');
-  if (!host || typeof window.StrokeText !== 'function') return;
-  window.StrokeText(host, {
-    text: 'Gradacus',
-    strokeColor: '#9382ff',
-    fillColor: '#f4f0ff',
-    strokeWidth: 1.4,
-    drawDuration: 1.6,
-    fillDelay: 0.2,
-    stagger: 0.05,
-    ease: 'power2.out',
-    trigger: 'mount',
-    fillMode: 'wipe',
-    fontSize: 128,
-    fontWeight: 500,
-    letterSpacing: -4,
-    className: 'landing-stroke'
-  });
-})();
+// Landing wordmark is plain serif text now (the StrokeText animation was retired with the parchment theme).
 
-// Animated page background: React Bits <Grainient /> (vanilla WebGL2 port in grainient.js).
-// The CSS gradient on .bg-grainient is the fallback if WebGL2 is unavailable.
-(function(){
-  const host = document.getElementById('bgGrainient');
-  if (!host || typeof window.Grainient !== 'function') return;
-  try {
-    window.Grainient(host, {
-      color1: '#7b2fbf', color2: '#3d0f6e', color3: '#0a0016',
-      timeSpeed: 0.12, colorBalance: 0.0,
-      warpStrength: 1.0, warpFrequency: 5.0, warpSpeed: 2.0, warpAmplitude: 50.0,
-      blendAngle: 0.0, blendSoftness: 0.05, rotationAmount: 500.0, noiseScale: 2.0,
-      grainAmount: 0.08, grainScale: 2.0, grainAnimated: false,
-      contrast: 1.2, gamma: 1.0, saturation: 1.0,
-      centerX: 0.0, centerY: 0.0, zoom: 0.9
-    });
-  } catch (err) { console.warn('Grainient background disabled:', err); }
-})();
+// The animated Grainient background was retired with the parchment theme (see styles.css).
 
 // Main navigation: React Bits <RubberSegment /> (vanilla port in rubber-segment.js).
 // The original .nav-tab buttons stay in the DOM (hidden) and keep driving page switching,
@@ -386,9 +350,47 @@ function computeAndDisplay(){
   document.getElementById('gradRemainText').textContent = `${round1(remaining)} credits left`;
   document.getElementById('coursesLeft').textContent = remaining <= 0 ? '0 🎓' : Math.ceil(remaining / 3);
 
+  // degree-progress ring (concept board)
+  const ring = document.getElementById('cgpaRing');
+  if (ring){
+    ring.style.setProperty('--p', pct);
+    document.getElementById('cgpaRingPct').textContent = pct + '%';
+    document.getElementById('cgpaRingCap').textContent = `${round1(earnedCredits)} / ${required} credits`;
+  }
+  fillWhatIf();
+
   // keep the planner tab in sync on every edit, not only on full re-renders
   renderPlannerSummary();
 }
+
+// ---- What-if scenario: swap one course's grade and compare the resulting CGPA ----
+function fillWhatIf(){
+  const cs = document.getElementById('wiCourse'), gs = document.getElementById('wiGrade');
+  if (!cs || !gs) return;
+  if (!gs.options.length){
+    gs.innerHTML = GRADE_SCALE.filter(g => g.point !== null && g.point !== undefined).map(g => `<option value="${g.letter}">${g.letter}</option>`).join('');
+  }
+  const keep = cs.value;
+  const rows = state.courses.filter(c => c.included && !c.replaced && gradeFromLetter(c.grade));
+  cs.innerHTML = rows.length
+    ? rows.map(c => `<option value="${c.id}">${rmEsc(c.code || 'Course')} (${rmEsc(c.grade)})</option>`).join('')
+    : '<option value="">No graded courses yet</option>';
+  if (keep && rows.some(c => String(c.id) === keep)) cs.value = keep;
+}
+function runWhatIf(){
+  const out = document.getElementById('wiResult');
+  const id = document.getElementById('wiCourse').value, letter = document.getElementById('wiGrade').value;
+  const base = computeStats().cgpa;
+  const target = state.courses.find(c => String(c.id) === id);
+  if (!target || base === null){ out.textContent = 'Add graded courses on the table first.'; return; }
+  const original = target.grade;
+  target.grade = letter;                       // temporary: nothing is saved or re-rendered
+  const next = computeStats().cgpa;
+  target.grade = original;
+  const diff = next - base;
+  out.innerHTML = `<b>${next.toFixed(2)}</b> <span class="${diff >= 0 ? 'up' : 'down'}">${diff >= 0 ? '▲' : '▼'} ${Math.abs(diff).toFixed(2)}</span><small>CGPA if ${rmEsc(target.code || 'this course')} were ${rmEsc(letter)} (now ${base.toFixed(2)})</small>`;
+}
+document.addEventListener('click', e => { if (e.target.closest('#wiBtn')) runWhatIf(); });
 
 function round1(n){ return Math.round(n*10)/10; }
 
@@ -1689,7 +1691,7 @@ if (auth){
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const BASE = ['Assignment','Quiz','Exam','Project','Presentation','Other'];
-const PRIO = { low:{l:'Low',c:'var(--text-dim)',w:0}, medium:{l:'Medium',c:'var(--ash)',w:1}, high:{l:'High',c:'var(--text)',w:2} };
+const PRIO = { low:{l:'Low',c:'#8a7b70',w:0}, medium:{l:'Med',c:'#b8651f',w:1}, high:{l:'High',c:'#b5483c',w:2} };
 const COLORS = ['#9382ff','#e59cff','#9cb2ff','#ba9cff','#cdccd0','#7d62ff','#c4b5fd','#a8a6b7'];
 const PRESETS = [10080,4320,1440,720,60];
 const WD = ['sun','mon','tue','wed','thu','fri','sat'];
@@ -1901,7 +1903,7 @@ function card(it){
     <div class="dl-main">
       <div class="dl-course">${c ? esc(c.code) + (c.name ? ' — ' + esc(c.name) : '') : 'No course'}</div>
       <div class="dl-title">${esc(it.title)}</div>
-      <div class="dl-meta"><span class="dl-tag">${esc(it.type)}</span><span class="dl-tag" style="color:${pr.c}">${pr.l}</span>${it.seriesId ? '<span class="dl-tag">🔁 repeats</span>' : ''}</div>
+      <div class="dl-meta"><span class="dl-tag">${esc(it.type)}</span><span class="dl-tag dl-prio" style="color:${pr.c};background:${pr.c}1f;border-color:${pr.c}66">${pr.l}</span>${it.seriesId ? '<span class="dl-tag">🔁 repeats</span>' : ''}</div>
       <div class="dl-time">${cdHtml(it)} · Due ${fmtDate(d)} · ${fmtTime(d)}</div>
       <div class="dl-bar"><i style="width:${p}%"></i></div><div class="dl-pct">Progress: ${p}%</div>
     </div>
@@ -2298,28 +2300,33 @@ function dbRender(){
   el('dbCredits').textContent = round1(st.earnedCredits) + ' / ' + required + ' credits';
   const progressFill = el('dbProgressFill');
   if (progressFill) progressFill.style.width = pct + '%';
-  if (!window.dashDial && typeof window.CometDial === 'function'){
-    window.dashDial = window.CometDial(el('dbDial'), {
-      defaultValue: 0, min: 0, max: 100, step: 1, unit: '%', label: 'Degree completion',
-      caption: 'complete', readOnly: true, accent: '#ba9cff', ink: '#f4f0ff',
-      size: 240, sweep: 320, thickness: 5, speed: 30, tapBounce: 0.15, cometReach: 180, cometWidth: 12
-    });
-  }
-  if (window.dashDial) window.dashDial.setValue(pct);
+  el('dbPct').textContent = pct + '%';
   el('dbProgram').textContent = required === 136 ? 'CSE degree' : 'CS degree';
-  el('dbLeft').textContent = round1(Math.max(required - st.earnedCredits, 0)) + ' credits left';
 
-  // tiles
-  const now = Date.now();
-  const open = D().items.filter(i => !i.completedAt);
-  const overdue = open.filter(i => +due(i) < now).length;
-  const week = open.filter(i => +due(i) >= now && +due(i) < now + 7 * DAY).length;
-  const done = D().items.length - open.length;
+  // tiles: completed / remaining credits, courses this semester, CGPA
+  const sems0 = (state.planner.semesters || []).slice().sort((x, y) => (x.number || 0) - (y.number || 0));
+  const sem0 = sems0.find(x => x.codes.length) || sems0[0];
+  const semCount = sem0 ? sem0.codes.length : 0;
+  const ti = d => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   el('dbTiles').innerHTML = [
-    [week, 'due in 7 days'], [overdue, 'overdue'], [done, 'completed'], [state.courses.length, 'courses on CGPA table']
-  ].map(t => `<div class="stat"><div class="label">${t[1]}</div><div class="val">${t[0]}</div></div>`).join('');
+    [ti('<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/>'), round1(st.earnedCredits), 'Completed'],
+    [ti('<path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/>'), round1(Math.max(required - st.earnedCredits, 0)), 'Remaining'],
+    [ti('<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>'), semCount, 'This semester'],
+    [ti('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'), st.cgpa === null ? '--' : st.cgpa.toFixed(2), 'CGPA']
+  ].map(t => `<div class="stat">${t[0]}<div class="val">${t[1]}</div><div class="label">${t[2]}</div></div>`).join('');
+
+  // completion streak (consecutive days with at least one deadline completed)
+  const dn = d => Math.round(+sod(d) / DAY);
+  const doneDays = new Set(D().items.filter(i => i.completedAt).map(i => dn(new Date(i.completedAt))));
+  const t0 = dn(new Date());
+  let streak = 0;
+  for (let k = doneDays.has(t0) ? t0 : t0 - 1; doneDays.has(k); k--) streak++;
+  el('dbStreakN').textContent = streak + ' day streak!';
+  el('dbStreakNote').textContent = streak ? 'Keep going!' : 'Complete a deadline to start one.';
+  el('dbStreak').classList.toggle('on', streak > 0);
 
   // upcoming deadlines
+  const open = D().items.filter(i => !i.completedAt);
   const next = open.slice().sort((a, b) => due(a) - due(b)).slice(0, 5);
   el('dbDeadlines').innerHTML = next.length ? next.map(it => {
     const c = course(it.courseId), d = due(it);
