@@ -592,8 +592,8 @@ const GUEST_KEY = 'gradacus-guest-state';
 let isGuest = false;
 let cloudWasNew = false;
 function writeGuest(){
-  try { localStorage.setItem(GUEST_KEY, JSON.stringify(state)); setSyncStatus('Saved on this device', 'saved'); }
-  catch(err){ console.error('Guest save failed:', err); setSyncStatus('Not saved', 'error'); showToast('Could not save to this device — browser storage may be full or blocked'); }
+  try { localStorage.setItem(GUEST_KEY, JSON.stringify(state)); setSyncStatus('Saved locally', 'saved'); }
+  catch(err){ console.error('Guest save failed:', err); setSyncStatus('Changes could not be saved', 'error'); showToast('Changes could not be saved to this device. Browser storage may be full or blocked.'); }
 }
 function readGuest(){
   try {
@@ -614,7 +614,7 @@ function saveState(){
   if (!currentUser || !stateLoaded) return;
   clearTimeout(saveTimer);
   pendingSaveUid = currentUser.uid;
-  setSyncStatus('Saving…', 'saving');
+  setSyncStatus('Saving changes...', 'saving');
   saveTimer = setTimeout(flushSave, 500);
 }
 
@@ -658,11 +658,11 @@ async function flushSave(){
         nextReminderAt: nextReminderAt === null ? firebase.firestore.FieldValue.delete() : nextReminderAt },
       { merge: true }
     );
-    setSyncStatus('Saved ✓', 'saved');
+    setSyncStatus('All changes saved', 'saved');
   } catch(err){
     console.error('Save failed:', err);
-    setSyncStatus('Not saved', 'error');
-    showToast('Could not save — check your connection');
+    setSyncStatus('Changes could not be saved', 'error');
+    showToast('Changes could not be saved. Check your connection and try again.');
   }
 }
 
@@ -1461,9 +1461,10 @@ function setAuthMessage(msg, ok){
 function setAuthMode(mode){
   authMode = mode;
   document.getElementById('authSubmit').textContent = mode === 'login' ? 'Log in' : 'Sign up';
+  document.getElementById('authHeading').textContent = mode === 'login' ? 'Welcome back.' : 'Begin your academic journey.';
   document.getElementById('authSub').textContent = mode === 'login'
-    ? 'Log in to load your saved data.'
-    : 'Create an account to save your CGPA data to the cloud.';
+    ? 'Continue where your academic journey left off.'
+    : 'Create an account to organise and sync your academic records.';
   document.getElementById('authSwitchText').textContent = mode === 'login'
     ? "Don't have an account?"
     : 'Already have an account?';
@@ -1598,7 +1599,7 @@ function enterGuest(){
   document.getElementById('appRoot').style.display = 'block';
   document.getElementById('loadBanner').style.display = 'none';
   setUserBar('guest');
-  setSyncStatus('Saved on this device', 'saved');
+  setSyncStatus('Saved locally', 'saved');
   render();
   renderPlanner();
   if (window.dlRender) dlRender();
@@ -1629,6 +1630,7 @@ async function enterApp(user){
   const seq = ++authSeq;
   currentUser = user;
   stateLoaded = false;
+  setSyncStatus('Syncing your records...', 'saving');
   const ok = await loadState();
   if (seq !== authSeq || currentUser !== user) return;   // user changed while loading
   stateLoaded = ok;
@@ -1645,9 +1647,9 @@ async function enterApp(user){
   document.getElementById('userEmail').textContent = user.email;
   setUserBar('user');
   if (ok && !adopted) saveState();     // refreshes the server-side reminder index (nextReminderAt) and saved time zone
-  if (adopted){ saveState(); clearGuest(); showToast('Your guest data was moved into your new account'); }
+  if (adopted){ saveState(); clearGuest(); showToast('Your local records were moved into your new account'); }
   document.getElementById('loadBanner').style.display = ok ? 'none' : 'flex';
-  setSyncStatus(ok ? 'Saved ✓' : 'Not saved', ok ? 'saved' : 'error');
+  setSyncStatus(ok ? 'All changes saved' : 'Changes could not be saved', ok ? 'saved' : 'error');
   setAuthMessage('');
   document.getElementById('authEmail').value = '';
   document.getElementById('authPassword').value = '';
@@ -1719,7 +1721,7 @@ const plural = (t, n) => n > 1 ? (/quiz$/i.test(t) ? t + 'zes' : t + 's') : t;
 const reminderHint = () => isGuest
   ? 'Reminders are sent by email to your account address. Sign in to receive them.'
   : (D().prefs.emailRem === false
-    ? 'Deadline email reminders are turned off. Turn them on in Courses &amp; settings to be emailed.'
+    ? 'Deadline email reminders are turned off. Turn them on in Course &amp; Reminder Settings to be emailed.'
     : `Reminders are emailed to ${currentUser && currentUser.email ? esc(currentUser.email) : 'your account address'}, even when this page is closed.`);
 const remLabel = m => m % 1440 === 0 ? `${m/1440} day${m/1440>1?'s':''}` : m % 60 === 0 ? `${m/60} hour${m/60>1?'s':''}` : `${m} min`;
 
@@ -1828,7 +1830,7 @@ function renderViz(){
       <text x="50" y="${nd > 2 ? 83 : 86}" text-anchor="middle" class="vz-fire-n" style="font-size:${nd > 2 ? 30 : nd > 1 ? 38 : 46}px">${streak}</text></svg>`;
   const streakHtml = `<div class="vz-streak">${flame}
       <div class="vz-streak-lbl">day streak</div>
-      <div class="vz-best">Best streak <b>${best} day${best === 1 ? '' : 's'}</b></div></div>`;
+      <div class="vz-best">Longest streak <b>${best} day${best === 1 ? '' : 's'}</b></div></div>`;
 
   /* 3. status breakdown */
   const done = items.filter(i => i.completedAt);
@@ -1859,7 +1861,7 @@ function renderSummary(){
   const urg = up.filter(i => +due(i) < now + P.urgentH*36e5).length;
   const avg = act.length ? Math.round(act.reduce((s,i) => s + prog(i), 0) / act.length) : 0;
   const n = up[0], nc = n && course(n.courseId);
-  $('dlSummary').innerHTML = `<h2><span class="dot"></span>Workload</h2>
+  $('dlSummary').innerHTML = `<h2><span class="dot"></span>Upcoming Workload</h2>
     <div style="font-size:0.75rem;color:var(--text-dim)">Next 7 days</div>
     <div class="dl-big">${w.length} deadline${w.length === 1 ? '' : 's'}</div>
     <div style="font-size:0.82rem;margin-top:6px">${br}</div>
@@ -1923,7 +1925,7 @@ function listView(){
   const g = {}; items().forEach(i => (g[bucket(i)] = g[bucket(i)] || []).push(i));
   const order = F.bucket === 'active' ? ['over','today','tomorrow','week','later'] : [F.bucket];
   const html = order.filter(k => g[k]).map(k => `<div class="dl-group"><h3 class="${k}">${BK[k]} <span>${g[k].length}</span></h3>${g[k].map(card).join('')}</div>`).join('');
-  return html || `<div class="dl-empty">${D().items.length ? 'No deadlines match these filters.' : 'No deadlines yet. Use <b>Quick Add</b> or <b>+ Add Deadline</b> to create your first one.'}</div>`;
+  return html || `<div class="dl-empty">${D().items.length ? 'No deadlines match these filters.' : 'Your schedule is clear. Add your first academic deadline to get started.'}</div>`;
 }
 
 function timelineView(){
@@ -2102,6 +2104,7 @@ function openDetails(id){
       ${it.subtasks.map(s => `<div class="dl-sub ${s.done ? 'done' : ''}"><input type="checkbox" data-tg="${s.id}" ${s.done ? 'checked' : ''}><span class="t">${esc(s.text)}</span><button class="icon-btn" data-rs="${s.id}">✕</button></div>`).join('') || '<div class="hint">No subtasks yet — break this deadline into smaller steps to track progress automatically.</div>'}
       <div style="display:flex;gap:8px;margin-top:8px"><input type="text" id="d_sub" placeholder="Add a subtask…"><button class="btn small" data-addsub>Add</button></div></div>
     ${it.notes ? `<div class="field"><label>Notes</label><div style="white-space:pre-wrap;font-size:0.88rem">${esc(it.notes)}</div></div>` : ''}
+    ${it.completedAt ? '<div class="hint">This deadline has been completed.</div>' : ''}
     ${it.reminders.length ? `<div class="hint">Reminders: ${it.reminders.map(remLabel).join(', ')} before</div>` : ''}
     <div class="row-actions" style="justify-content:flex-end;margin-top:16px;flex-wrap:wrap">
       <button class="btn small ghost" data-edit>Edit</button>
@@ -2132,7 +2135,7 @@ function toggleDone(id){
 /* ---------- courses / types / preferences ---------- */
 function openSettings(){
   const P = D().prefs, cs = D().courses;
-  const b = openModal(`<h2>Courses &amp; settings</h2>
+  const b = openModal(`<h2>Course &amp; Reminder Settings</h2>
     <div class="field" style="margin-top:14px"><label>Your courses</label>
       ${cs.map(c => `<div class="dl-sub"><span style="width:12px;height:12px;border-radius:50%;background:${c.color};flex-shrink:0"></span><input type="text" data-cc="${c.id}" value="${esc(c.code)}" style="width:110px"><input type="text" data-cn="${c.id}" value="${esc(c.name)}" placeholder="Course name"><button class="icon-btn danger" data-dc="${c.id}" title="Delete course">✕</button></div>`).join('') || '<div class="hint">No courses yet.</div>'}
       <div style="display:flex;gap:8px;margin-top:8px"><input type="text" id="s_code" placeholder="Code" style="width:110px"><input type="text" id="s_name" placeholder="Course name"><button class="btn small" data-addc>Add</button></div>
@@ -2328,8 +2331,8 @@ function dbRender(){
   const t0 = dn(new Date());
   let streak = 0;
   for (let k = doneDays.has(t0) ? t0 : t0 - 1; doneDays.has(k); k--) streak++;
-  el('dbStreakN').textContent = streak + ' day streak!';
-  el('dbStreakNote').textContent = streak ? 'Keep going!' : 'Complete a deadline to start one.';
+  el('dbStreakN').textContent = streak + ' day streak';
+  el('dbStreakNote').textContent = streak ? 'Consecutive days with a completed deadline.' : 'Complete a deadline to begin a streak.';
   el('dbStreak').classList.toggle('on', streak > 0);
 
   // upcoming deadlines
@@ -2341,13 +2344,13 @@ function dbRender(){
       <div class="db-row-main"><div class="db-row-title">${esc(it.title)}</div>
       <div class="db-row-meta">${c ? esc(c.code) + ' · ' : ''}${esc(it.type || '')} · ${fmtDate(d)}, ${fmtTime(d)}</div></div>
       <div class="db-row-side">${cdHtml(it)}</div></div>`;
-  }).join('') : '<div class="dl-empty">Nothing pending. Add a deadline to see it here.</div>';
+  }).join('') : '<div class="dl-empty">No upcoming deadlines. You\'re all caught up.</div>';
 
   // current semester
   const sems = (state.planner.semesters || []).slice().sort((x, y) => (x.number || 0) - (y.number || 0));
   const sem = sems.find(x => x.codes.length) || sems[0];       // first roadmap block that has courses
   if (!sem){
-    el('dbSemester').innerHTML = '<div class="dl-empty">No semester planned yet.</div>';
+    el('dbSemester').innerHTML = '<div class="dl-empty">No semester planned yet. Add one in the Degree Roadmap.</div>';
   } else {
     let total = 0;
     const rows = sem.codes.map(code => {
@@ -2367,7 +2370,7 @@ function dbRender(){
   const max = Math.max(1, ...letters.map(l => counts[l]));
   el('dbGrades').innerHTML = letters.length ? letters.map(l =>
     `<div class="db-bar"><span class="db-bar-l">${l}</span><div class="db-bar-t"><i style="width:${Math.round(counts[l] / max * 100)}%"></i></div><span class="db-bar-n">${counts[l]}</span></div>`
-  ).join('') : '<div class="dl-empty">No grades entered yet.</div>';
+  ).join('') : '<div class="dl-empty">Your progress will appear here as you enter course grades.</div>';
 }
 document.body.dataset.page = 'page-dashboard';
 document.querySelectorAll('.nav-tab').forEach(t => t.addEventListener('click', () => { document.body.dataset.page = t.dataset.page; if (t.dataset.page === 'page-dashboard'){ dbRender(); if (window.dashDial) window.dashDial.replay(); } }));

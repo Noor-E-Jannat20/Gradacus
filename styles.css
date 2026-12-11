@@ -483,7 +483,7 @@
 
 
 /* =========================================================
-   GRADACUS — STARLIT VIOLET (Reflect Notes style reference)
+   GRADACUS — LEGACY BASE LAYER (superseded: the dark violet tokens below are overridden by the parchment theme at the end of this file)
    Dark observatory canvas, one lavender accent, inset rim-light
    glass surfaces, medium-weight headings, 5/16/32/999 radii.
    ========================================================= */
@@ -1459,7 +1459,7 @@ footer{margin-top:var(--s5)!important;padding-bottom:var(--s3)!important}
 .rm-codes{min-width:0}
 
 /* =========================================================
-   SWISS INTERNATIONAL STYLE — editorial grid, neutral paper,
+   LEGACY LAYER (superseded by the parchment theme at the end of this file) — editorial grid, neutral paper,
    disciplined typography, hairline rules and signal red.
    Visual-only layer; existing layout and interactions remain.
    ========================================================= */
@@ -1558,7 +1558,7 @@ tbody tr:hover td{background:#f7f6f2!important}
 }
 
 /* ======================================================================
-   GRADACUS — SWISS EDITORIAL SYSTEM / DEC 2026
+   GRADACUS — LEGACY STRUCTURAL LAYER (superseded by the parchment theme at the end of this file)
    Structural overrides: typography, open layouts, rules, and clear hierarchy.
    ====================================================================== */
 :root{
@@ -1847,7 +1847,7 @@ footer{border-top:1px solid var(--rule);padding-top:18px!important;margin-top:38
 
 
 /* ======================================================================
-   GRADACUS — CONCEPT BOARD THEME (parchment + brown sidebar)
+   GRADACUS — PARCHMENT & ANTIQUE-BROWN THEME (authoritative)
    Final layer. Matches "Academic Dashboard Concept Board": brown rail
    navigation, parchment canvas, serif headings, typewriter accents.
    ====================================================================== */
@@ -2285,3 +2285,11 @@ footer a{color:var(--sb)!important}
 .lf-frame span{width:10px;height:10px;border-radius:50%;background:#fef9e8;opacity:.55}
 .lf-shot img{display:block;width:100%;height:auto;border:1.5px solid #6b4430;border-top:0;box-shadow:0 18px 40px rgba(80,50,30,.22);background:#efe2d0}
 .lf-shot figcaption{margin-top:12px;text-align:center;font-family:'Courier Prime','Courier New',monospace;font-size:.82rem;opacity:.8}
+
+/* ---------- dashboard: streak is secondary to CGPA, credits and deadlines ---------- */
+.db-top{align-items:flex-start}
+.db-streak{min-width:min(260px,100%);padding:12px 16px;box-shadow:none;background:transparent}
+.db-streak b{font-size:.92rem}
+.db-cgpa-block{text-align:left;border-left:0;padding-left:0}
+.db-cgpa-block .db-cgpa{margin-inline:0}
+.db-cgpa-block .db-sub{max-width:none}
