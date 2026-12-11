@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Josefin+Sans:wght@700&family=Inter:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=concept-board-20261209">
+<link rel="stylesheet" href="styles.css?v=account-menu-20261212">
 </head>
 <body>
 <div id="bgGrainient" class="bg-grainient" aria-hidden="true"></div>
@@ -25,6 +25,11 @@
     <div class="auth-card">
       <h1><span id="authHeading">Welcome back.</span></h1>
       <p class="sub" id="authSub">Continue where your academic journey left off.</p>
+      <div class="welcome-resume" id="welcomeResume" hidden>
+        <p class="wr-who">Signed in as <b id="welcomeEmail"></b></p>
+        <button class="btn full" id="welcomeContinueBtn" type="button">Continue to Gradacus</button>
+        <button class="btn ghost full" id="welcomeSignOutBtn" type="button">Sign out</button>
+      </div>
       <div class="signup-nudge" id="signupNudge">New to Gradacus? <button id="signupNudgeBtn" type="button">Create an account</button> to sync your academic records across devices.</div>
       <div class="field">
         <label for="authEmail">Email</label>
@@ -85,10 +90,6 @@
         <span class="who"><span id="userBarLabel">Signed in as</span> <span class="email" id="userEmail"></span></span>
         <span class="guest-hint" id="guestHint" style="display:none">Data stays on this device</span>
         <span class="sync-status" id="syncStatus" aria-live="polite">Not synced</span>
-        <span class="user-actions">
-          <button class="btn ghost small" id="logoutBtn">Log out</button>
-          <button class="btn small" id="guestSignInBtn" type="button" style="display:none">Sign in / Sign up</button>
-        </span>
       </div>
       <div class="side-settings"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg><span>Settings</span></div>
     </div>
@@ -100,8 +101,19 @@
   </div>
   <div class="topbar" aria-hidden="false">
     <span class="cgpa-display"><span class="value" id="cgpaValue">--</span></span>
-    <span class="tb-bell" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17h12l-1.5-2.5V10a4.5 4.5 0 00-9 0v4.5z"/><path d="M10 20a2 2 0 004 0"/></svg></span>
-    <span class="tb-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="9" r="4"/><path d="M4 21c1-4.5 4-6 8-6s7 1.5 8 6z"/></svg></span>
+    <div class="tb-wrap" id="notifWrap">
+      <button type="button" class="tb-bell" id="notifBtn" aria-label="Notifications" aria-haspopup="true" aria-expanded="false" aria-controls="notifPanel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17h12l-1.5-2.5V10a4.5 4.5 0 00-9 0v4.5z"/><path d="M10 20a2 2 0 004 0"/></svg>
+        <span class="tb-badge" id="notifBadge" hidden>0</span>
+      </button>
+      <div class="tb-pop notif-panel" id="notifPanel" role="region" aria-label="Notifications" hidden></div>
+    </div>
+    <div class="tb-wrap" id="userWrap">
+      <button type="button" class="tb-avatar" id="userMenuBtn" aria-label="Account menu" aria-haspopup="menu" aria-expanded="false" aria-controls="userMenu">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="9" r="4"/><path d="M4 21c1-4.5 4-6 8-6s7 1.5 8 6z"/></svg>
+      </button>
+      <div class="tb-pop user-menu" id="userMenu" role="menu" aria-label="Account" hidden></div>
+    </div>
   </div>
 
   <div id="page-dashboard" class="page-section active">
@@ -350,6 +362,6 @@
 <script src="comet-dial.js?v=066576af"></script>
 <script src="stroke-text.js?v=7bd61e23"></script>
 <script src="curriculum-data.js?v=42ff7f24"></script>
-<script src="app.js?v=concept-board-20261209"></script>
+<script src="app.js?v=account-menu-20261212"></script>
 </body>
 </html>

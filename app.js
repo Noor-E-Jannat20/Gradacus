@@ -1541,10 +1541,45 @@ document.getElementById('authForgotBtn').addEventListener('click', async () => {
   }
 });
 
-document.getElementById('logoutBtn').addEventListener('click', async () => {
+async function signOutUser(){
+  if (!auth) return;
   await flushSave();          // don't drop edits made in the last half-second
   await auth.signOut();
-});
+}
+
+// "Return to Welcome Page" for a signed-in user: show the landing page without
+// ending the session, with a way straight back into the app.
+let welcomeMode = false;
+function setWelcomeMode(on){
+  welcomeMode = on;
+  const ov = document.getElementById('authOverlay');
+  ov.classList.toggle('welcome-signed', on);
+  document.getElementById('welcomeResume').hidden = !on;
+  if (on){
+    document.getElementById('welcomeEmail').textContent = (currentUser && currentUser.email) || '';
+    document.getElementById('authHeading').textContent = 'Welcome back.';
+    document.getElementById('authSub').textContent = 'Your session is still active. Pick up where you left off.';
+  } else {
+    setAuthMode(authMode);
+  }
+}
+async function showWelcomePage(){
+  if (!currentUser) return;
+  await flushSave();
+  setWelcomeMode(true);
+  document.getElementById('appRoot').style.display = 'none';
+  document.getElementById('authOverlay').style.display = 'flex';
+  window.scrollTo(0, 0);
+  const b = document.getElementById('welcomeContinueBtn'); if (b) b.focus({ preventScroll:true });
+}
+function leaveWelcomePage(){
+  setWelcomeMode(false);
+  document.getElementById('authOverlay').style.display = 'none';
+  document.getElementById('appRoot').style.display = 'block';
+  window.scrollTo(0, 0);
+}
+document.getElementById('welcomeContinueBtn').addEventListener('click', leaveWelcomePage);
+document.getElementById('welcomeSignOutBtn').addEventListener('click', () => { setWelcomeMode(false); signOutUser(); });
 
 document.getElementById('retryLoadBtn').addEventListener('click', () => { if (auth && auth.currentUser) enterApp(auth.currentUser); });
 
@@ -1574,8 +1609,6 @@ function setUserBar(mode){
   document.getElementById('userBarLabel').textContent = guest ? 'Guest mode' : 'Signed in as';
   document.getElementById('userEmail').style.display = guest ? 'none' : '';
   document.getElementById('guestHint').style.display = guest ? '' : 'none';
-  document.getElementById('logoutBtn').style.display = guest ? 'none' : '';
-  document.getElementById('guestSignInBtn').style.display = guest ? '' : 'none';
 }
 
 function enterGuest(){
@@ -1611,6 +1644,7 @@ function leaveGuestForAuth(mode){
   isGuest = false;
   stateLoaded = false;
   state = freshState();
+  setWelcomeMode(false);
   document.getElementById('appRoot').style.display = 'none';
   document.getElementById('authOverlay').style.display = 'flex';
   setAuthMode(mode);
@@ -1618,7 +1652,6 @@ function leaveGuestForAuth(mode){
 }
 
 document.getElementById('guestBtn').addEventListener('click', enterGuest);
-document.getElementById('guestSignInBtn').addEventListener('click', () => leaveGuestForAuth('login'));
 
 buildScaleTable();
 
@@ -1642,6 +1675,7 @@ async function enterApp(user){
   }
   if (window.dlEnsure) dlEnsure();
 
+  setWelcomeMode(false);
   document.getElementById('authOverlay').style.display = 'none';
   document.getElementById('appRoot').style.display = 'block';
   document.getElementById('userEmail').textContent = user.email;
@@ -1679,6 +1713,7 @@ if (auth){
       authSeq++;
       currentUser = null;
       if (isGuest) return;   // a guest session is running; don't tear it down
+      setWelcomeMode(false);
       stateLoaded = false;
       setSyncStatus('Not synced');
       state = freshState();
@@ -1779,7 +1814,7 @@ function items(){
 
 /* ---------- rendering ---------- */
 let sortOpen = false;
-function render(){ if (!state.deadlines) return; ensure(); if (D().prefs.view === 'timeline') D().prefs.view = 'list'; renderToolbar(); renderContent(); }
+function render(){ if (!state.deadlines) return; ensure(); if (D().prefs.view === 'timeline') D().prefs.view = 'list'; renderToolbar(); renderContent(); if (window.tbRefresh) window.tbRefresh(); }
 
 /* ---------- visual insights ---------- */
 function renderViz(){
@@ -2375,6 +2410,150 @@ function dbRender(){
 document.body.dataset.page = 'page-dashboard';
 document.querySelectorAll('.nav-tab').forEach(t => t.addEventListener('click', () => { document.body.dataset.page = t.dataset.page; if (t.dataset.page === 'page-dashboard'){ dbRender(); if (window.dashDial) window.dashDial.replay(); } }));
 
+/* ---------- notifications (derived from real deadline data; no stored notification objects) ---------- */
+// Overdue deadlines and deadlines due within the next 7 days, for items not yet completed.
+window.dlNotifications = function(){
+  if (!state || !state.deadlines || !stateLoaded) return [];
+  const now = Date.now(), over = [], soon = [];
+  D().items.forEach(it => {
+    if (it.completedAt) return;
+    const t = +due(it); if (!isFinite(t)) return;
+    (t < now ? over : t - now <= 7 * DAY ? soon : []).push({ it, t });
+  });
+  over.sort((a, b) => b.t - a.t);          // most recently missed first
+  soon.sort((a, b) => a.t - b.t);          // soonest first
+  const mk = (kind, { it, t }) => {
+    const d = new Date(t), c = course(it.courseId), n = dayDiff(d);
+    const status = kind === 'over' ? cd(t - now)
+      : n === 0 ? 'Due today' : n === 1 ? 'Due tomorrow' : `Due in ${n} days`;
+    return { id: `${kind}:${it.id}:${t}`, kind, itemId: it.id, title: it.title || 'Untitled deadline', status,
+      meta: `${c ? c.code + ' · ' : ''}${it.type || 'Deadline'} · ${fmtDate(d)}, ${fmtTime(d)}` };
+  };
+  return over.map(o => mk('over', o)).concat(soon.map(o => mk('soon', o)));
+};
+window.dlOpenDetails = id => { if (state && state.deadlines && find(id)) openDetails(id); };
+window.dlOpenSettings = () => { if (state && state.deadlines){ ensure(); openSettings(); } };
+
 window.dlEnsure = ensure; window.dbRender = dbRender; window.dlRender = function(){ render(); dbRender(); };
 init();
+})();
+
+
+/* ======================================================================
+   Top bar controls: notification bell + account menu
+   ====================================================================== */
+(function(){
+  const $ = id => document.getElementById(id);
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const nBtn = $('notifBtn'), nPanel = $('notifPanel'), nBadge = $('notifBadge');
+  const uBtn = $('userMenuBtn'), uMenu = $('userMenu');
+  if (!nBtn || !uBtn) return;
+
+  /* ---------- shared popover behaviour ---------- */
+  const pops = [ { btn: nBtn, pop: nPanel, build: buildNotifs }, { btn: uBtn, pop: uMenu, build: buildMenu } ];
+  const isOpen = p => !p.pop.hidden;
+  function close(p, refocus){
+    if (!isOpen(p)) return;
+    p.pop.hidden = true; p.btn.setAttribute('aria-expanded', 'false');
+    if (refocus) p.btn.focus();
+  }
+  function closeAll(refocus){ pops.forEach(p => close(p, refocus && isOpen(p))); }
+  function open(p, focusFirst){
+    pops.forEach(o => { if (o !== p) close(o); });
+    p.build();
+    p.pop.hidden = false; p.btn.setAttribute('aria-expanded', 'true');
+    if (focusFirst){ const f = focusables(p.pop)[0]; if (f) f.focus(); }
+  }
+  const focusables = root => Array.from(root.querySelectorAll('button:not([disabled]), a[href]'));
+  pops.forEach(p => {
+    p.btn.addEventListener('click', () => isOpen(p) ? close(p) : open(p, p === pops[1]));
+    p.btn.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown' && !isOpen(p)){ e.preventDefault(); open(p, true); }
+    });
+    p.pop.addEventListener('keydown', e => {
+      const items = focusables(p.pop), i = items.indexOf(document.activeElement);
+      if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); close(p, true); }
+      else if (e.key === 'Tab'){ close(p); }
+      else if (e.key === 'ArrowDown'){ e.preventDefault(); (items[(i + 1) % items.length] || {focus(){}}).focus(); }
+      else if (e.key === 'ArrowUp'){ e.preventDefault(); (items[(i - 1 + items.length) % items.length] || {focus(){}}).focus(); }
+      else if (e.key === 'Home'){ e.preventDefault(); if (items[0]) items[0].focus(); }
+      else if (e.key === 'End'){ e.preventDefault(); if (items.length) items[items.length - 1].focus(); }
+    });
+  });
+  document.addEventListener('mousedown', e => { if (!e.target.closest('.tb-wrap')) closeAll(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(true); });
+  window.addEventListener('blur', () => closeAll());
+
+  /* ---------- account menu ---------- */
+  const ICON = {
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/>',
+    home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
+    out: '<path d="M9 4H5a1 1 0 00-1 1v14a1 1 0 001 1h4"/><path d="M16 8l4 4-4 4M20 12H9"/>',
+    in: '<path d="M15 4h4a1 1 0 011 1v14a1 1 0 01-1 1h-4"/><path d="M8 8l-4 4 4 4M4 12h11"/>',
+    plus: '<circle cx="12" cy="8" r="3.5"/><path d="M4 20c.8-4 3.6-5.5 8-5.5M18 14v6M15 17h6"/>'
+  };
+  const mi = (act, icon, label) => `<button type="button" class="tb-item" role="menuitem" data-act="${act}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[icon]}</svg><span>${label}</span></button>`;
+  const syncText = () => { const el = $('syncStatus'); return el ? el.textContent.trim() : ''; };
+  const syncCls = () => { const el = $('syncStatus'); return el ? (['saved','saving','error'].find(c => el.classList.contains(c)) || '') : ''; };
+  function buildMenu(){
+    const guest = isGuest || !currentUser;
+    const sync = syncText();
+    uMenu.innerHTML = guest
+      ? `<div class="tb-head"><div class="tb-name">Guest</div><div class="tb-sub">Guest account</div><div class="tb-sub">Data stays on this device</div>${sync ? `<div class="tb-sync ${syncCls()}">${esc(sync)}</div>` : ''}</div>
+         <div class="tb-list">${mi('settings', 'gear', 'Settings')}${mi('login', 'in', 'Log In')}${mi('signup', 'plus', 'Create Account')}</div>`
+      : `<div class="tb-head"><div class="tb-name" title="${esc(currentUser.email)}">${esc(currentUser.email)}</div><div class="tb-sub">Signed-in account</div>${sync ? `<div class="tb-sync ${syncCls()}">${esc(sync)}</div>` : ''}</div>
+         <div class="tb-list">${mi('settings', 'gear', 'Account settings')}${mi('welcome', 'home', 'Return to Welcome Page')}${mi('signout', 'out', 'Sign Out')}</div>`;
+  }
+  uMenu.addEventListener('click', e => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    close(pops[1]);
+    switch (b.dataset.act){
+      case 'settings': if (window.dlOpenSettings) window.dlOpenSettings(); break;
+      case 'welcome': showWelcomePage(); break;
+      case 'signout': signOutUser(); break;
+      case 'login': leaveGuestForAuth('login'); break;
+      case 'signup': leaveGuestForAuth('signup'); break;
+    }
+  });
+
+  /* ---------- notifications ---------- */
+  const readKey = () => 'gradacus-notif-read:' + (isGuest ? 'guest' : (currentUser && currentUser.uid) || 'anon');
+  function getRead(){ try { return new Set(JSON.parse(localStorage.getItem(readKey()) || '[]')); } catch (e) { return new Set(); } }
+  function setRead(set){ try { localStorage.setItem(readKey(), JSON.stringify(Array.from(set).slice(-400))); } catch (e) {} }
+  const list = () => (window.dlNotifications ? window.dlNotifications() : []);
+  function refreshBadge(){
+    const read = getRead(), n = list().filter(x => !read.has(x.id)).length;
+    nBadge.hidden = n === 0; nBadge.textContent = n > 9 ? '9+' : String(n);
+    nBtn.setAttribute('aria-label', n ? `Notifications, ${n} unread` : 'Notifications');
+  }
+  function buildNotifs(){
+    const all = list(), read = getRead(), unread = all.filter(x => !read.has(x.id)).length, MAX = 12;
+    const rows = all.slice(0, MAX).map(x => `<li><button type="button" class="nt-item ${read.has(x.id) ? 'read' : 'unread'} ${x.kind}" data-nid="${esc(x.id)}" data-item="${esc(x.itemId)}">
+        <span class="nt-dot" aria-hidden="true"></span>
+        <span class="nt-body"><span class="nt-title">${esc(x.title)}</span><span class="nt-status">${esc(x.status)}</span><span class="nt-meta">${esc(x.meta)}</span></span>
+        <span class="sr-only">${read.has(x.id) ? 'Read' : 'Unread'}</span></button></li>`).join('');
+    nPanel.innerHTML = `<div class="tb-phead"><h3>Notifications</h3>${unread ? '<button type="button" class="nt-markall">Mark all as read</button>' : ''}</div>`
+      + (all.length
+        ? `<ul class="nt-list">${rows}</ul>${all.length > MAX ? `<div class="nt-more">+${all.length - MAX} more in the Deadline Tracker</div>` : ''}<div class="tb-pfoot"><button type="button" class="nt-open">Open Deadline Tracker →</button></div>`
+        : '<div class="nt-empty">No new notifications. You\'re all caught up.</div>');
+  }
+  nPanel.addEventListener('click', e => {
+    if (e.target.closest('.nt-markall')){
+      const read = getRead(); list().forEach(x => read.add(x.id)); setRead(read); buildNotifs(); refreshBadge();
+      const f = nPanel.querySelector('button'); if (f) f.focus();
+      return;
+    }
+    if (e.target.closest('.nt-open')){ close(pops[0]); gotoPage('page-deadlines'); return; }
+    const it = e.target.closest('.nt-item'); if (!it) return;
+    const read = getRead(); read.add(it.dataset.nid); setRead(read); refreshBadge();
+    close(pops[0]);
+    gotoPage('page-deadlines');
+    setTimeout(() => { if (window.dlOpenDetails) window.dlOpenDetails(it.dataset.item); }, 120);
+  });
+
+  window.tbRefresh = function(){ refreshBadge(); if (!nPanel.hidden) buildNotifs(); };
+  setInterval(window.tbRefresh, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) window.tbRefresh(); });
+  const _dl = window.dlRender; window.dlRender = function(){ _dl(); window.tbRefresh(); };
+  window.tbRefresh();
 })();
