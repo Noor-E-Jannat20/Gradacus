@@ -43,7 +43,7 @@ export default defineConfig({
         ]
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,json,woff2,png}'],
+        globPatterns: ['**/*.{js,css,html,svg,json,woff2}'],
         navigateFallback: '/index.html',
         // index.html requests app.js?v=<hash>; let those hit the precached app.js
         ignoreURLParametersMatching: [/^v$/, /^utm_/, /^fbclid$/]
