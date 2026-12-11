@@ -1814,7 +1814,7 @@ function renderViz(){
     </div>
     <div class="vz-xl">${cols.map((c, k) => `<div class="${k === 0 ? 'vz-today' : ''}"><b>${c.d.getDate()}</b><small>${k === 0 ? 'today' : WD[c.d.getDay()]}</small></div>`).join('')}</div>`;
 
-  /* 2. completion streak (consecutive days with at least one deadline completed) */
+  /* 2. completion streak (consecutive days with at least one academic task completed) */
   const dn = d => Math.round(+sod(d) / DAY);               // day number, DST-safe
   const doneDays = new Set(items.filter(i => i.completedAt).map(i => dn(new Date(i.completedAt))));
   const t0 = dn(today), doneToday = doneDays.has(t0);
@@ -1823,13 +1823,13 @@ function renderViz(){
   let best = 0, run = 0, prev = null;
   [...doneDays].sort((x, y) => x - y).forEach(k => { run = prev !== null && k === prev + 1 ? run + 1 : 1; prev = k; if (run > best) best = run; });
   const nd = String(streak).length;
-  const flame = `<svg class="vz-fire ${streak ? 'on' : ''}" viewBox="0 0 100 120" role="img" aria-label="${streak} day streak">
+  const flame = `<svg class="vz-fire ${streak ? 'on' : ''}" viewBox="0 0 100 120" role="img" aria-label="${streak} day completion streak">
       <defs><linearGradient id="vzFire" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#5046e4"/><stop offset=".55" stop-color="#9382ff"/><stop offset="1" stop-color="#e59cff"/></linearGradient></defs>
       <path class="vz-fire-o" d="M50 3C54 22 79 37 85 66C91 95 73 117 50 117C27 117 9 95 15 66C18 52 27 44 31 33C35 46 40 51 45 50C42 34 44 18 50 3Z" fill="url(#vzFire)"/>
       <path class="vz-fire-i" d="M50 22C53 36 71 47 75 67C79 88 66 105 50 105C34 105 21 88 25 67C27 58 33 52 36 46C39 54 43 57 47 56C45 44 46 33 50 22Z" fill="var(--midnight)"/>
       <text x="50" y="${nd > 2 ? 83 : 86}" text-anchor="middle" class="vz-fire-n" style="font-size:${nd > 2 ? 30 : nd > 1 ? 38 : 46}px">${streak}</text></svg>`;
   const streakHtml = `<div class="vz-streak">${flame}
-      <div class="vz-streak-lbl">day streak</div>
+      <div class="vz-streak-lbl">day completion streak</div>
       <div class="vz-best">Longest streak <b>${best} day${best === 1 ? '' : 's'}</b></div></div>`;
 
   /* 3. status breakdown */
@@ -1844,7 +1844,7 @@ function renderViz(){
   el.innerHTML = `<div class="panel vz-wide"><h2><span class="dot"></span>Next ${DAYS} days</h2>
       <div class="vz-sub">${nextN} due${over ? ` · <b>${over} overdue</b>` : ''} · click a day to open it in the calendar</div>
       ${lineChart}</div>
-    <div class="panel"><h2><span class="dot"></span>Streak</h2>${streakHtml}</div>
+    <div class="panel"><h2><span class="dot"></span>Completion Streak</h2>${streakHtml}</div>
     <div class="panel"><h2><span class="dot"></span>Status</h2>
       <div class="vz-stat"><b>${pct === null ? '—' : pct + '%'}</b><span>completed on time</span></div>
       <div class="vz-seg">${st.map(s => `<i style="flex:${s[1]};background:${s[2]}" title="${s[0]}: ${s[1]}"></i>`).join('')}</div>
@@ -1899,7 +1899,7 @@ function renderToolbar(){
         </div>
       </div>
     </div>` +
-    (v !== 'list' ? `<div class="dl-filters"><label><input type="checkbox" data-sd ${F.showDone ? 'checked' : ''}> show completed</label></div>` : '');
+    (v !== 'list' ? `<div class="dl-filters"><label><input type="checkbox" data-sd ${F.showDone ? 'checked' : ''}> Show completed</label></div>` : '');
 }
 
 function card(it){
@@ -1951,7 +1951,7 @@ function timelineView(){
       <div class="dl-time">${cdHtml(it)} · ${it.completedAt ? 100 : prog(it)}% done</div></div>`;
   });
   if (!nowDone) html += nowRow;
-  return `<div style="font-size:0.78rem;color:var(--text-dim);margin-bottom:8px">Overdue items appear above the NOW marker; upcoming ones below.</div><div class="tl">${html}</div>`;
+  return `<div style="font-size:0.78rem;color:var(--text-dim);margin-bottom:8px">Overdue items appear above the current-time marker; upcoming ones below.</div><div class="tl">${html}</div>`;
 }
 
 function calendarView(){
@@ -2325,14 +2325,14 @@ function dbRender(){
     [ti('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'), st.cgpa === null ? '--' : st.cgpa.toFixed(2), 'CGPA']
   ].map(t => `<div class="stat">${t[0]}<div class="val">${t[1]}</div><div class="label">${t[2]}</div></div>`).join('');
 
-  // completion streak (consecutive days with at least one deadline completed)
+  // completion streak (consecutive days with at least one academic task completed)
   const dn = d => Math.round(+sod(d) / DAY);
   const doneDays = new Set(D().items.filter(i => i.completedAt).map(i => dn(new Date(i.completedAt))));
   const t0 = dn(new Date());
   let streak = 0;
   for (let k = doneDays.has(t0) ? t0 : t0 - 1; doneDays.has(k); k--) streak++;
-  el('dbStreakN').textContent = streak + ' day streak';
-  el('dbStreakNote').textContent = streak ? 'Consecutive days with a completed deadline.' : 'Complete a deadline to begin a streak.';
+  el('dbStreakN').textContent = streak + '-day completion streak';
+  el('dbStreakNote').textContent = streak ? 'Consecutive days with at least one completed academic task.' : 'Complete an academic task to begin a completion streak.';
   el('dbStreak').classList.toggle('on', streak > 0);
 
   // upcoming deadlines
@@ -2350,7 +2350,7 @@ function dbRender(){
   const sems = (state.planner.semesters || []).slice().sort((x, y) => (x.number || 0) - (y.number || 0));
   const sem = sems.find(x => x.codes.length) || sems[0];       // first roadmap block that has courses
   if (!sem){
-    el('dbSemester').innerHTML = '<div class="dl-empty">No semester planned yet. Add one in the Degree Roadmap.</div>';
+    el('dbSemester').innerHTML = '<div class="dl-empty">No semester planned yet. Add a semester to begin mapping your degree.</div>';
   } else {
     let total = 0;
     const rows = sem.codes.map(code => {
