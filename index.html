@@ -117,8 +117,16 @@
 
   <div id="page-dashboard" class="page-section active">
     <div class="editorial-pagehead">
-      <div><h2>Your academic compass.</h2><p>An overview of your academic standing, current workload, and what lies ahead.</p></div>
+      <div class="db-hero">
+        <p class="db-eyebrow" id="dbEyebrow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>GRADACUS &middot; YOUR ACADEMIC SPACE</span></p>
+        <h2 id="dbHeadTitle">Your academic space.</h2>
+        <p class="db-support" id="dbSupport"></p>
+        <p class="db-desc" id="dbDesc">You&rsquo;re moving through your academic journey, one semester at a time. Here&rsquo;s where things stand.</p>
+        <div class="db-message" id="dbMessage" hidden></div>
+        <p class="db-context" id="dbContext" hidden></p>
+        <div class="db-direction" id="dbDirection" hidden></div></div>
     </div>
+    <div class="db-nudge" id="dbNudge" hidden></div>
     <section class="db-top" aria-label="Academic progress">
       <div class="db-cgpa-block">
         <div class="label">Cumulative CGPA</div>
@@ -154,13 +162,14 @@
       </section>
       <section class="editorial-list-section quick-actions-section">
         <div class="section-heading"><h3>Quick Access</h3></div>
-        <div class="db-actions">
+        <div class="db-actions" id="dbActions">
           <button class="quick-action" data-goto="page-deadlines" data-quick="add" type="button">New Deadline</button>
           <button class="quick-action" data-goto="page-planner" type="button">Plan Courses</button>
           <button class="quick-action" data-goto="page-links" type="button">Academic Resources</button>
         </div>
       </section>
     </div>
+    <p class="db-recognition" id="dbRecognition" hidden></p>
   </div>
 
   <div id="page-links" class="page-section">
@@ -349,6 +358,7 @@
   </div>
 </div>
 
+<div class="ob" id="onboardOverlay" hidden></div>
 <div class="toast" id="toast"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
@@ -361,6 +371,10 @@
 <script src="comet-dial.js?v=066576af"></script>
 <script src="stroke-text.js?v=7bd61e23"></script>
 <script src="curriculum-data.js?v=42ff7f24"></script>
-<script src="app.js?v=account-menu-20261212"></script>
+<script src="profile-core.js?v=profile-20261212"></script>
+<script src="dashboard-core.js?v=dash-20261212"></script>
+<script src="dashboard.js?v=dash-20261212"></script>
+<script src="onboarding.js?v=profile-20261212"></script>
+<script src="app.js?v=dash-20261212"></script>
 </body>
 </html>

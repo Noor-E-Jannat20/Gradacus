@@ -1557,7 +1557,7 @@ function setWelcomeMode(on){
   document.getElementById('welcomeResume').hidden = !on;
   if (on){
     document.getElementById('welcomeEmail').textContent = (currentUser && currentUser.email) || '';
-    document.getElementById('authHeading').textContent = 'Welcome back.';
+    document.getElementById('authHeading').textContent = window.gradacusProfile ? window.gradacusProfile.welcomeBack() : 'Welcome back.';
     document.getElementById('authSub').textContent = 'Your session is still active. Pick up where you left off.';
   } else {
     setAuthMode(authMode);
@@ -1616,6 +1616,7 @@ function enterGuest(){
   currentUser = null;
   isGuest = true;
   const saved = readGuest();
+  const isNewGuest = !saved;
   if (saved){
     state = saved;
     state.schemaVersion = APP_SCHEMA_VERSION;
@@ -1627,6 +1628,7 @@ function enterGuest(){
     loadDefaultCoursesForProgram(state.program);
   }
   stateLoaded = true;
+  if (window.gradacusProfile) window.gradacusProfile.prepare({ mode:'guest', isNew:isNewGuest, loaded:true });
   if (window.dlEnsure) dlEnsure();
   document.getElementById('authOverlay').style.display = 'none';
   document.getElementById('appRoot').style.display = 'block';
@@ -1637,6 +1639,7 @@ function enterGuest(){
   renderPlanner();
   if (window.dlRender) dlRender();
   window.scrollTo(0, 0);
+  if (window.gradacusProfile) window.gradacusProfile.enter({ mode:'guest' });
 }
 
 function leaveGuestForAuth(mode){
@@ -1644,6 +1647,7 @@ function leaveGuestForAuth(mode){
   isGuest = false;
   stateLoaded = false;
   state = freshState();
+  if (window.gradacusProfile) window.gradacusProfile.hide();
   setWelcomeMode(false);
   document.getElementById('appRoot').style.display = 'none';
   document.getElementById('authOverlay').style.display = 'flex';
@@ -1680,6 +1684,7 @@ async function enterApp(user){
   document.getElementById('appRoot').style.display = 'block';
   document.getElementById('userEmail').textContent = user.email;
   setUserBar('user');
+  if (window.gradacusProfile) window.gradacusProfile.prepare({ mode:'user', isNew: ok && cloudWasNew, loaded: ok });
   if (ok && !adopted) saveState();     // refreshes the server-side reminder index (nextReminderAt) and saved time zone
   if (adopted){ saveState(); clearGuest(); showToast('Your local records were moved into your new account'); }
   document.getElementById('loadBanner').style.display = ok ? 'none' : 'flex';
@@ -1690,6 +1695,7 @@ async function enterApp(user){
   render();
   renderPlanner();
   if (window.dlRender) dlRender();
+  if (window.gradacusProfile) window.gradacusProfile.enter({ mode:'user' });
 }
 
 if (auth){
@@ -1713,6 +1719,7 @@ if (auth){
       authSeq++;
       currentUser = null;
       if (isGuest) return;   // a guest session is running; don't tear it down
+      if (window.gradacusProfile) window.gradacusProfile.hide();
       setWelcomeMode(false);
       stateLoaded = false;
       setSyncStatus('Not synced');
@@ -2328,36 +2335,53 @@ function init(){
 }
 
 /* ---------- dashboard page ---------- */
+// Everything shown here comes from the student's real records. Unknown is shown as unknown ("--" and a short
+// explanation), never as zero, and incomplete records are never presented as academic failure.
 function dbRender(){
   const el = id => document.getElementById(id);
   if (!el('page-dashboard') || !state) return;
   ensure();
+  const DC = window.GradacusDashboardCore;
+  const EMPTY = DC ? DC.EMPTY : {};
   const st = computeStats();
   const required = parseFloat(state.program) || 136;
+  const hasStanding = st.cgpa !== null;                       // at least one counted grade or prior record
   const pct = Math.min(100, Math.round((st.earnedCredits / required) * 100));
+  const profile = state.profile && typeof state.profile === 'object' ? state.profile : null;
+  const semNow = Number.isInteger(state.planner.currentSemester) && state.planner.currentSemester >= 1 ? state.planner.currentSemester : null;   // only a semester the student actually set
 
-  el('dbCgpa').textContent = st.cgpa === null ? '--' : st.cgpa.toFixed(2);
-  el('dbCgpa').classList.toggle('dim', st.cgpa === null);
-  const graded = state.courses.filter(c => c.included && !c.replaced && gradeFromLetter(c.grade)).length;
-  el('dbCgpaNote').textContent = st.cgpa === null
-    ? 'Add grades on the CGPA tab to see your CGPA.'
+  el('dbCgpa').textContent = hasStanding ? st.cgpa.toFixed(2) : '--';
+  el('dbCgpa').classList.toggle('dim', !hasStanding);
+  const activeRows = state.courses.filter(c => c.included && !c.replaced);
+  const graded = activeRows.filter(c => gradeFromLetter(c.grade)).length;
+  el('dbCgpaNote').textContent = !hasStanding
+    ? (EMPTY.cgpa || '')
     : graded + ' graded course' + (graded === 1 ? '' : 's') + ' counted';
-  el('dbCredits').textContent = round1(st.earnedCredits) + ' / ' + required + ' credits';
-  const progressFill = el('dbProgressFill');
-  if (progressFill) progressFill.style.width = pct + '%';
-  el('dbPct').textContent = pct + '%';
-  el('dbProgram').textContent = required === 136 ? 'CSE degree' : 'CS degree';
 
-  // tiles: completed / remaining credits, courses this semester, CGPA
-  const sems0 = (state.planner.semesters || []).slice().sort((x, y) => (x.number || 0) - (y.number || 0));
-  const sem0 = sems0.find(x => x.codes.length) || sems0[0];
-  const semCount = sem0 ? sem0.codes.length : 0;
+  // degree progress: only meaningful once there is something to measure
+  const progressFill = el('dbProgressFill');
+  if (hasStanding){
+    el('dbCredits').textContent = round1(st.earnedCredits) + ' / ' + required + ' credits';
+    if (progressFill) progressFill.style.width = pct + '%';
+    el('dbPct').textContent = pct + '%';
+    el('dbProgram').textContent = (required === 136 ? 'CSE degree' : 'CS degree') + ' · from the records you\u2019ve entered';
+  } else {
+    el('dbCredits').textContent = '';
+    if (progressFill) progressFill.style.width = '0%';
+    el('dbPct').textContent = '--';
+    el('dbProgram').textContent = EMPTY.progress || '';
+  }
+
+  // the roadmap block for the student's own current semester (never assumed from a sequence)
+  const sems = (state.planner.semesters || []).slice().sort((x, y) => (x.number || 0) - (y.number || 0));
+  const curBlock = semNow ? sems.find(x => x.number === semNow) || null : null;
+
   const ti = d => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   el('dbTiles').innerHTML = [
-    [ti('<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/>'), round1(st.earnedCredits), 'Completed'],
-    [ti('<path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/>'), round1(Math.max(required - st.earnedCredits, 0)), 'Remaining'],
-    [ti('<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>'), semCount, 'This semester'],
-    [ti('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'), st.cgpa === null ? '--' : st.cgpa.toFixed(2), 'CGPA']
+    [ti('<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/>'), hasStanding ? round1(st.earnedCredits) : '--', 'Completed credits'],
+    [ti('<path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/>'), hasStanding ? round1(Math.max(required - st.earnedCredits, 0)) : '--', 'Remaining credits'],
+    [ti('<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>'), curBlock ? curBlock.codes.length : '--', 'Courses this semester'],
+    [ti('<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>'), semNow ? semNow : '--', 'Current semester']
   ].map(t => `<div class="stat">${t[0]}<div class="val">${t[1]}</div><div class="label">${t[2]}</div></div>`).join('');
 
   // completion streak (consecutive days with at least one academic task completed)
@@ -2379,22 +2403,33 @@ function dbRender(){
       <div class="db-row-main"><div class="db-row-title">${esc(it.title)}</div>
       <div class="db-row-meta">${c ? esc(c.code) + ' · ' : ''}${esc(it.type || '')} · ${fmtDate(d)}, ${fmtTime(d)}</div></div>
       <div class="db-row-side">${cdHtml(it)}</div></div>`;
-  }).join('') : '<div class="dl-empty">No upcoming deadlines. You\'re all caught up.</div>';
+  }).join('') : `<div class="dl-empty">${esc(EMPTY.deadlines || '')}</div>`;
 
-  // current semester
-  const sems = (state.planner.semesters || []).slice().sort((x, y) => (x.number || 0) - (y.number || 0));
-  const sem = sems.find(x => x.codes.length) || sems[0];       // first roadmap block that has courses
-  if (!sem){
-    el('dbSemester').innerHTML = '<div class="dl-empty">No semester planned yet. Add a semester to begin mapping your degree.</div>';
+  // semester card: the student's current semester if they set one, otherwise the first planned block (as before)
+  let focus = null, tag = '', hint = '';
+  if (semNow){
+    if (curBlock){ focus = curBlock; tag = 'Current'; }
+    else { focus = sems.find(x => x.number > semNow && x.codes.length) || null; if (focus) tag = 'Next planned'; }
   } else {
-    let total = 0;
-    const rows = sem.codes.map(code => {
-      const info = getCourseInfo(code), cr = info ? info.credits : 0;
-      total += cr;
+    focus = sems.find(x => x.codes.length) || null;
+    if (focus) tag = 'Planned';
+    hint = `<div class="dl-empty">${esc(EMPTY.semester || '')} <button type="button" class="text-link" data-dash="profile">Complete Academic Profile</button></div>`;
+  }
+  if (!focus){
+    el('dbSemester').innerHTML = semNow
+      ? `<div class="dl-empty">${esc(EMPTY.semesterPlan || '')} <button type="button" class="text-link" data-goto="page-planner">Plan Semester</button></div>`
+      : hint + '<div class="dl-empty">No semester planned yet. Add a semester to begin mapping your degree.</div>';
+  } else {
+    let total = 0, unknown = 0;
+    const rows = focus.codes.map(code => {
+      const info = getCourseInfo(code);
+      const known = info && info.credits != null && isFinite(parseFloat(info.credits));
+      if (known) total += parseFloat(info.credits); else unknown++;
       return `<div class="db-row"><div class="db-row-main"><div class="db-row-title">${esc(courseLabel(code))}</div>
-        <div class="db-row-meta">${esc(info && info.name !== CUSTOM_NAME_PLACEHOLDER && info.name !== courseLabel(code) ? info.name : '')}</div></div><div class="db-row-side">${cr} cr</div></div>`;
+        <div class="db-row-meta">${esc(info && info.name !== CUSTOM_NAME_PLACEHOLDER && info.name !== courseLabel(code) ? info.name : '')}</div></div><div class="db-row-side">${known ? parseFloat(info.credits) + ' cr' : '-- cr'}</div></div>`;
     }).join('');
-    el('dbSemester').innerHTML = `<div class="db-sem-head"><b>${esc(sem.label)}</b><span>${round1(total)} credits</span></div>` +
+    const creditsText = focus.codes.length ? (round1(total) + ' credits' + (unknown ? ' · ' + unknown + ' course' + (unknown === 1 ? '' : 's') + ' without credit information' : '')) : '';
+    el('dbSemester').innerHTML = (hint || '') + `<div class="db-sem-head"><b>${esc(focus.label)}${tag ? ' <small class="db-tag">' + esc(tag) + '</small>' : ''}</b><span>${esc(creditsText)}</span></div>` +
       (rows || '<div class="dl-empty">No courses added to this semester yet.</div>');
   }
 
@@ -2405,7 +2440,33 @@ function dbRender(){
   const max = Math.max(1, ...letters.map(l => counts[l]));
   el('dbGrades').innerHTML = letters.length ? letters.map(l =>
     `<div class="db-bar"><span class="db-bar-l">${l}</span><div class="db-bar-t"><i style="width:${Math.round(counts[l] / max * 100)}%"></i></div><span class="db-bar-n">${counts[l]}</span></div>`
-  ).join('') : '<div class="dl-empty">Your progress will appear here as you enter course grades.</div>';
+  ).join('') : `<div class="dl-empty">${esc(EMPTY.grades || '')}</div>`;
+
+  // personal layer: greeting, one contextual message, context-aware quick actions, quiet milestones
+  if (window.gradacusDashboard){
+    const nowMs = Date.now(), week = (DC ? DC.APPROACHING_DAYS : 7) * DAY;
+    const dueMs = open.map(i => +due(i)).filter(isFinite);
+    const gradedCode = code => state.courses.some(c => c.code === code && c.included && !c.replaced && gradeFromLetter(c.grade));
+    const hasPriorInput = String(state.priorCgpa == null ? '' : state.priorCgpa) !== '' || String(state.priorCredits == null ? '' : state.priorCredits) !== '';
+    const priorUsable = !isNaN(parseFloat(state.priorCgpa)) && parseFloat(state.priorCredits) > 0;
+    window.gradacusDashboard.render({
+      name: profile ? profile.preferredName : '',
+      hasProfileName: !!(profile && profile.preferredName),
+      semester: semNow,
+      courseRows: activeRows.length,
+      gradedCount: graded,
+      hasStanding,
+      priorPartial: hasPriorInput && !priorUsable,
+      deadlines: {
+        open: open.length,
+        overdue: dueMs.filter(t => t < nowMs).length,
+        approaching: dueMs.filter(t => t >= nowMs && t - nowMs <= week).length,
+        completed: D().items.filter(i => i.completedAt).length
+      },
+      plannedSemesters: sems.map(x => ({ number: x.number, total: x.codes.length, graded: x.codes.filter(gradedCode).length }))
+    });
+  }
+  if (window.gradacusProfile) window.gradacusProfile.refresh();
 }
 document.body.dataset.page = 'page-dashboard';
 document.querySelectorAll('.nav-tab').forEach(t => t.addEventListener('click', () => { document.body.dataset.page = t.dataset.page; if (t.dataset.page === 'page-dashboard'){ dbRender(); if (window.dashDial) window.dashDial.replay(); } }));
@@ -2488,6 +2549,7 @@ init();
   const ICON = {
     gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/>',
     home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4-6 8-6s7 1.5 8 6"/>',
     out: '<path d="M9 4H5a1 1 0 00-1 1v14a1 1 0 001 1h4"/><path d="M16 8l4 4-4 4M20 12H9"/>',
     in: '<path d="M15 4h4a1 1 0 011 1v14a1 1 0 01-1 1h-4"/><path d="M8 8l-4 4 4 4M4 12h11"/>',
     plus: '<circle cx="12" cy="8" r="3.5"/><path d="M4 20c.8-4 3.6-5.5 8-5.5M18 14v6M15 17h6"/>'
@@ -2498,16 +2560,18 @@ init();
   function buildMenu(){
     const guest = isGuest || !currentUser;
     const sync = syncText();
+    const pn = window.gradacusProfile ? window.gradacusProfile.menuName() : '';
     uMenu.innerHTML = guest
-      ? `<div class="tb-head"><div class="tb-name">Guest</div><div class="tb-sub">Guest account</div><div class="tb-sub">Data stays on this device</div>${sync ? `<div class="tb-sync ${syncCls()}">${esc(sync)}</div>` : ''}</div>
-         <div class="tb-list">${mi('settings', 'gear', 'Settings')}${mi('login', 'in', 'Log In')}${mi('signup', 'plus', 'Create Account')}</div>`
-      : `<div class="tb-head"><div class="tb-name" title="${esc(currentUser.email)}">${esc(currentUser.email)}</div><div class="tb-sub">Signed-in account</div>${sync ? `<div class="tb-sync ${syncCls()}">${esc(sync)}</div>` : ''}</div>
-         <div class="tb-list">${mi('settings', 'gear', 'Account settings')}${mi('welcome', 'home', 'Return to Welcome Page')}${mi('signout', 'out', 'Sign Out')}</div>`;
+      ? `<div class="tb-head"><div class="tb-name">${esc(pn || 'Guest')}</div><div class="tb-sub">Guest account</div><div class="tb-sub">Data stays on this device</div>${sync ? `<div class="tb-sync ${syncCls()}">${esc(sync)}</div>` : ''}</div>
+         <div class="tb-list">${mi('profile', 'user', 'My profile')}${mi('settings', 'gear', 'Settings')}${mi('login', 'in', 'Log In')}${mi('signup', 'plus', 'Create Account')}</div>`
+      : `<div class="tb-head"><div class="tb-name" title="${esc(pn || currentUser.email)}">${esc(pn || currentUser.email)}</div><div class="tb-sub">${esc(pn ? currentUser.email : 'Signed-in account')}</div>${sync ? `<div class="tb-sync ${syncCls()}">${esc(sync)}</div>` : ''}</div>
+         <div class="tb-list">${mi('profile', 'user', 'My profile')}${mi('settings', 'gear', 'Account settings')}${mi('welcome', 'home', 'Return to Welcome Page')}${mi('signout', 'out', 'Sign Out')}</div>`;
   }
   uMenu.addEventListener('click', e => {
     const b = e.target.closest('[data-act]'); if (!b) return;
     close(pops[1]);
     switch (b.dataset.act){
+      case 'profile': uBtn.focus(); if (window.gradacusProfile) window.gradacusProfile.openProfile(); break;
       case 'settings': if (window.dlOpenSettings) window.dlOpenSettings(); break;
       case 'welcome': showWelcomePage(); break;
       case 'signout': signOutUser(); break;

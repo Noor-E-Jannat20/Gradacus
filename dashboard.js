@@ -1,0 +1,98 @@
+/* ======================================================================
+   Gradacus: personalised dashboard, rendering (Cycle 2).
+
+   Loaded BEFORE onboarding.js and app.js. It owns only the new, personal parts of the dashboard:
+   the greeting block, the single contextual message, the context-aware quick actions and the quiet
+   milestone line. All decisions come from dashboard-core.js (pure, unit-tested); the facts it works
+   from are collected by dbRender() in app.js from the student's real records.
+
+   Hooks:
+     gradacusDashboard.startSession({ isNew })  once per sign-in / guest start (called from onboarding.js prepare)
+     gradacusDashboard.render(facts)            at the end of every dbRender()
+   Visit history lives in state.activity = { firstDay, lastDay, prevDay } (local calendar days, written at most
+   once per day, so a refresh never changes the greeting).
+   ====================================================================== */
+(function () {
+  'use strict';
+  const Core = window.GradacusDashboardCore;
+  if (!Core) { console.error('dashboard-core.js did not load; the personalised dashboard is disabled.'); return; }
+
+  const $ = id => document.getElementById(id);
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function startSession(ctx) {
+    if (typeof state === 'undefined' || !state) return;
+    const r = Core.touchActivity(state.activity, Core.localDay(new Date()), { isNew: !!(ctx && ctx.isNew) });
+    if (!r.activity) return;
+    state.activity = r.activity;
+    if (r.changed && typeof saveState === 'function') saveState();
+  }
+
+  function setText(id, text) { const el = $(id); if (el) el.textContent = text; }
+
+  function renderHero(facts, name) {
+    const now = new Date();
+    const kind = Core.visitKind(typeof state !== 'undefined' && state ? state.activity : null, Core.localDay(now));
+    const g = Core.greeting({ name, hour: now.getHours(), kind });
+    setText('dbHeadTitle', g.heading);
+    setText('dbSupport', g.support);
+    const eb = $('dbEyebrow'); if (eb && eb.lastElementChild) eb.lastElementChild.textContent = Core.LABEL;
+    setText('dbDesc', Core.DESCRIPTION);
+
+    const box = $('dbMessage');
+    if (box) {
+      const m = Core.contextMessage(facts, kind);
+      if (!m) { box.hidden = true; box.innerHTML = ''; box.removeAttribute('data-msg'); }
+      else {
+        const a = m.action;
+        box.dataset.msg = m.id;
+        box.innerHTML = `<span>${esc(m.text)}</span>` + (a ? `<button type="button" class="text-link" data-goto="${esc(a.goto)}">${esc(a.label)} \u2192</button>` : '');
+        box.hidden = false;
+      }
+    }
+  }
+
+  function renderActions(facts) {
+    const wrap = $('dbActions');
+    if (!wrap) return;
+    wrap.querySelectorAll('[data-ctx]').forEach(b => b.remove());
+    const extra = Core.contextActions(facts, Core.profileComplete(facts));
+    const frag = document.createDocumentFragment();
+    extra.forEach(a => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'quick-action';
+      b.dataset.ctx = '1';
+      if (a.profile) b.dataset.dash = 'profile'; else b.dataset.goto = a.goto;
+      b.textContent = a.label;
+      frag.appendChild(b);
+    });
+    wrap.insertBefore(frag, wrap.firstChild);
+  }
+
+  function renderRecognition(facts) {
+    const el = $('dbRecognition');
+    if (!el) return;
+    const items = Core.milestones(facts);
+    el.hidden = !items.length;
+    el.innerHTML = items.length ? '<span class="db-rec-label">Marked so far</span>' + items.map(t => `<span class="db-rec-item">${esc(t)}</span>`).join('') : '';
+  }
+
+  function render(facts) {
+    const f = facts || {};
+    renderHero(f, f.name || '');
+    renderActions(f);
+    renderRecognition(f);
+  }
+
+  // "Complete Academic Profile" opens the existing profile editor (no second settings screen).
+  const page = $('page-dashboard');
+  if (page) page.addEventListener('click', e => {
+    const b = e.target.closest('[data-dash="profile"]');
+    if (!b) return;
+    e.preventDefault();
+    if (window.gradacusProfile && window.gradacusProfile.openProfile) window.gradacusProfile.openProfile();
+  });
+
+  window.gradacusDashboard = { startSession, render };
+})();
