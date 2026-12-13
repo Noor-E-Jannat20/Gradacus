@@ -2483,3 +2483,126 @@ fieldset[aria-invalid="true"] .ob-choice-body{border-color:#b5483c}
 .db-trend{margin-top:8px}
 .db-trend[hidden]{display:none!important}
 .db-trend b{display:block;font-weight:700;color:var(--ink)}
+
+
+/* =====================================================================
+   Cycle 4: personal preferences, accessibility, progress section.
+   Appended last on purpose; it reuses the existing parchment / brown / terracotta variables only.
+   Preferences reach the page as attributes on <html>: data-density="compact", data-text="larger", data-motion="reduced".
+   ===================================================================== */
+
+/* ---------- accessibility basics ---------- */
+.skip-link{position:absolute;left:12px;top:-60px;z-index:1000;background:var(--sb);color:#f7ebdd;padding:10px 16px;border-radius:4px;font:600 .8rem var(--sans);text-decoration:none}
+.skip-link:focus{top:12px}
+.sr-only{margin:-1px}
+#mainContent:focus{outline:none}
+.db-streak[hidden],.db-pace[hidden]{display:none!important}
+button.side-settings{width:100%;background:none;border:0;text-align:left;font-family:inherit;cursor:pointer;border-radius:4px}
+button.side-settings:hover{color:#fff}
+.auth-card h2.auth-title{font:700 1.25rem/1.2 var(--sans)!important;color:#fff!important;text-decoration:underline;text-underline-offset:5px;text-transform:uppercase!important;letter-spacing:.02em!important;margin:0 0 10px!important}
+.dl-err{margin:10px 0 0;padding:8px 12px;border:1px solid var(--hi);border-left-width:4px;border-radius:4px;background:#f8e4dd;color:#7a2a20;font-size:.82rem;font-weight:600}
+[aria-invalid="true"]{border-color:var(--hi)!important}
+.dl-mbox:focus,#dlMTitle:focus{outline:none}
+
+/* ---------- Settings: "Your Gradacus Experience" ---------- */
+.dl-mbox .px-section{margin:18px 0 0;padding-top:14px;border-top:1px solid var(--rule)}
+.dl-mbox h2 + .px-section{margin-top:10px;border-top:0;padding-top:0}
+.px-section h3{font:700 1.02rem/1.25 var(--serif)!important;margin:0 0 4px!important}
+.px-intro{margin:0 0 4px;font-size:.84rem;color:var(--ink)}
+.px-where{margin:0 0 6px;font-size:.76rem;color:var(--muted)}
+.px-group{border:0;margin:14px 0 0;padding:12px 0 0;min-width:0;border-top:1px dashed var(--rule)}
+.px-group legend{padding:0 8px 0 0;font:700 .86rem var(--sans);color:var(--ink)}
+.px-hint{margin:2px 0 8px;font-size:.76rem;color:var(--muted)}
+.px-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.px-opt,.px-check{position:relative;display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--rule);border-radius:6px;background:var(--card-2);cursor:pointer;min-width:0}
+.px-opt input,.px-check input{margin:3px 0 0;flex:0 0 auto;width:16px;height:16px;accent-color:var(--sb)}
+.px-opt-body{display:flex;flex-direction:column;gap:2px;min-width:0;overflow-wrap:anywhere}
+.px-opt-body b{font:600 .84rem/1.3 var(--sans);color:var(--ink)}
+.px-opt-body small{font-size:.74rem;line-height:1.35;color:var(--muted)}
+.px-opt:has(input:checked){border-color:var(--sb);background:#f6ead8;box-shadow:inset 0 0 0 1px var(--sb)}
+.px-opt:has(input:focus-visible),.px-check:has(input:focus-visible){outline:2px solid var(--sb);outline-offset:2px}
+.px-check{margin:2px 0 0}
+.px-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.px-row .field{margin-bottom:6px}
+.px-sub{margin:10px 0 0}
+.px-sub h4{margin:0 0 6px;font:700 .78rem var(--sans)!important;letter-spacing:.02em;color:var(--muted)!important}
+.px-reset{margin-top:16px;padding-top:12px;border-top:1px dashed var(--rule)}
+.px-reset .px-hint{margin:6px 0 0}
+.dl-mbox select{max-width:100%}
+@media (max-width:560px){.px-opts,.px-row{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- Dashboard: "Your Progress, Your Pace" ---------- */
+.db-pace{margin:14px 0 0;padding:14px 16px;background:var(--card-2);border:1px solid var(--rule);border-radius:6px}
+.pace-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.pace-head h3{font:700 .86rem var(--sans)!important;margin:0}
+.pace-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px 18px}
+.pace-group h4,.pace-recent h4{margin:0 0 4px;font:700 .72rem var(--sans)!important;letter-spacing:.04em;text-transform:uppercase!important;color:var(--muted)!important}
+.pace-group ul,.pace-recent ul{list-style:none;margin:0;padding:0}
+.pace-group li{position:relative;padding:2px 0 2px 16px;font-size:.8rem;color:var(--ink)}
+.pace-group li::before{content:"";position:absolute;left:2px;top:.72em;width:7px;height:7px;border-radius:50%;background:var(--sb)}
+.pace-recent{margin-top:12px}
+.pace-recent li{display:flex;justify-content:space-between;gap:12px;padding:3px 0;font-size:.8rem;border-bottom:1px solid var(--rule)}
+.pace-recent li span:last-child{color:var(--muted);white-space:nowrap}
+.pace-snap,.pace-empty{margin:10px 0 0;font-size:.78rem;color:var(--muted)}
+.pace-empty{margin:0}
+
+/* ---------- Text size: Larger ---------- */
+html[data-text="larger"]{font-size:112.5%}
+html[data-text="larger"] body{font-size:calc(14.5px * 1.125)}
+html[data-text="larger"] .nav-tab{font-size:.84rem!important}
+html[data-text="larger"] .db-cgpa{overflow-wrap:anywhere}
+html[data-text="larger"] .dl-mbox,html[data-text="larger"] .rm-mbox{overflow-wrap:anywhere}
+html[data-text="larger"] table{table-layout:auto}
+@media (max-width:960px){
+  html[data-text="larger"] .sidebar .nav-tab{font-size:.62rem!important}
+}
+
+/* ---------- Information density: Compact ---------- */
+html[data-density="compact"] .main-col{padding-top:14px;padding-bottom:40px}
+html[data-density="compact"] .editorial-pagehead{margin-bottom:12px!important}
+html[data-density="compact"] .editorial-pagehead p{padding-bottom:6px}
+html[data-density="compact"] .panel{padding:12px 14px!important}
+html[data-density="compact"] .editorial-list-section{padding:10px 12px!important}
+html[data-density="compact"] .db-top{margin-bottom:8px;gap:12px}
+html[data-density="compact"] .db-streak{padding:10px 16px}
+html[data-density="compact"] .db-progress-block{margin-bottom:10px!important}
+html[data-density="compact"] .db-tiles.editorial-metrics,
+html[data-density="compact"] #page-dashboard .db-tiles.editorial-metrics{gap:10px!important;margin-bottom:12px!important}
+html[data-density="compact"] .db-tiles .stat{padding:9px 8px!important}
+html[data-density="compact"] .db-tiles .stat svg{width:24px;height:24px;margin-bottom:2px}
+html[data-density="compact"] #page-dashboard .db-grid.editorial-columns,
+html[data-density="compact"] #page-dashboard .editorial-bottom-columns{gap:10px!important}
+html[data-density="compact"] .db-grid.editorial-columns,html[data-density="compact"] .editorial-bottom-columns{margin-bottom:10px!important}
+html[data-density="compact"] .db-row{padding-top:4px!important;padding-bottom:4px!important}
+html[data-density="compact"] .section-heading{margin-bottom:4px}
+html[data-density="compact"] .db-pace{margin-top:10px;padding:10px 12px}
+html[data-density="compact"] .dl-card{padding:8px 12px!important}
+html[data-density="compact"] .dl-viz{gap:10px!important}
+html[data-density="compact"] .dl-viz>.panel{padding:12px!important}
+html[data-density="compact"] .dl-top{margin-bottom:8px}
+html[data-density="compact"] .rm-track{gap:10px!important;padding-top:10px!important}
+html[data-density="compact"] .rm-card-main{padding:9px 12px 7px!important;gap:5px!important}
+html[data-density="compact"] .rm-detail{padding:10px!important}
+html[data-density="compact"] #courseTable td,html[data-density="compact"] #courseTable th{padding-top:5px!important;padding-bottom:5px!important}
+html[data-density="compact"] .cgpa-settings-row{gap:10px!important;margin-bottom:8px!important}
+html[data-density="compact"] .links-grid{gap:10px!important}
+html[data-density="compact"] .link-card{padding:14px 14px 12px!important}
+html[data-density="compact"] .links-group{margin:10px 0 6px!important}
+html[data-density="compact"] .field{margin-bottom:8px}
+/* compact never shrinks text, touch targets or focus rings */
+
+/* ---------- Motion: Reduced (also the rule for devices that ask for it, already above) ---------- */
+html[data-motion="reduced"] *,html[data-motion="reduced"] *::before,html[data-motion="reduced"] *::after{
+  animation:none!important;transition:none!important;scroll-behavior:auto!important}
+.dl-mbox>#dlMbody>h2{font:700 1.3rem/1.2 var(--serif)!important;margin:0 0 6px}
+
+/* ---------- text contrast (WCAG AA 4.5:1 on the parchment and card colours; same hue, slightly deeper) ---------- */
+:root{--muted:#6b4f3c;--text-dim:#625850;--fog:#625850}
+h3.rm-sum-title{font-family:var(--font-body)!important;font-size:.78rem!important;font-weight:500!important}
+
+/* ---------- mobile navigation: the five section tabs share the bottom bar ----------
+   The desktop sidebar rules (width:100%, flex:0 0 auto, both !important) also reached the bottom bar, so each tab was as wide
+   as the screen and only "Dashboard" was visible. */
+@media (max-width:820px){
+  .sidebar .nav-tab{flex:1 1 0!important;width:auto!important;min-width:0!important;overflow-wrap:anywhere}
+}

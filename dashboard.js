@@ -2,8 +2,8 @@
    Gradacus: personalised dashboard, rendering (Cycle 2).
 
    Loaded BEFORE onboarding.js and app.js. It owns only the new, personal parts of the dashboard:
-   the greeting block, the single contextual message, the context-aware quick actions and the quiet
-   milestone line. All decisions come from dashboard-core.js (pure, unit-tested); the facts it works
+   the greeting block, the single contextual message, the context-aware quick actions. (The Cycle 2
+   milestone line is now the "Your Progress, Your Pace" section, progress.js.) All decisions come from dashboard-core.js (pure, unit-tested); the facts it works
    from are collected by dbRender() in app.js from the student's real records.
 
    Hooks:
@@ -25,6 +25,8 @@
     const r = Core.touchActivity(state.activity, Core.localDay(new Date()), { isNew: !!(ctx && ctx.isNew) });
     if (!r.activity) return;
     state.activity = r.activity;
+    // Progress recognition needs to know whether this session began after a break (Cycle 4).
+    if (window.gradacusProgress) window.gradacusProgress.beginSession(Core.visitKind(state.activity, Core.localDay(new Date())));
     if (r.changed && typeof saveState === 'function') saveState();
   }
 
@@ -33,7 +35,8 @@
   function renderHero(facts, name) {
     const now = new Date();
     const kind = Core.visitKind(typeof state !== 'undefined' && state ? state.activity : null, Core.localDay(now));
-    const g = Core.greeting({ name, hour: now.getHours(), kind });
+    const prefs = window.gradacusPrefs;
+    const g = Core.greeting({ name, hour: now.getHours(), kind, style: prefs ? prefs.get('greeting') : 'warm' });
     setText('dbHeadTitle', g.heading);
     setText('dbSupport', g.support);
     const eb = $('dbEyebrow'); if (eb && eb.lastElementChild) eb.lastElementChild.textContent = Core.LABEL;
@@ -41,7 +44,9 @@
 
     const box = $('dbMessage');
     if (box) {
-      const m = Core.contextMessage(facts, kind);
+      let m = Core.contextMessage(facts, kind);
+      // Students who switched progress recognition off get the practical messages only (overdue, approaching, incomplete records).
+      if (m && prefs && prefs.get('recognition') === 'off' && (m.id === 'first-time' || m.id === 'completed')) m = null;
       if (!m) { box.hidden = true; box.innerHTML = ''; box.removeAttribute('data-msg'); }
       else {
         const a = m.action;
@@ -70,19 +75,10 @@
     wrap.insertBefore(frag, wrap.firstChild);
   }
 
-  function renderRecognition(facts) {
-    const el = $('dbRecognition');
-    if (!el) return;
-    const items = Core.milestones(facts);
-    el.hidden = !items.length;
-    el.innerHTML = items.length ? '<span class="db-rec-label">Marked so far</span>' + items.map(t => `<span class="db-rec-item">${esc(t)}</span>`).join('') : '';
-  }
-
   function render(facts) {
     const f = facts || {};
     renderHero(f, f.name || '');
     renderActions(f);
-    renderRecognition(f);
   }
 
   // "Complete Academic Profile" opens the existing profile editor (no second settings screen).

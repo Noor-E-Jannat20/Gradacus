@@ -114,16 +114,25 @@
     evening: 'A quiet moment to review your progress.'
   };
 
-  // name may be empty: the greeting then simply has no name (never "Good morning, ." or "undefined")
+  // "Simple and Professional" (Cycle 4 preference). The salutation is the same; the supporting line is plain and factual.
+  const SUPPORT_SIMPLE = {
+    morning: 'Your academic overview is ready.',
+    afternoon: 'View your current progress.',
+    evening: 'View your current progress.'
+  };
+
+  // name may be empty: the greeting then simply has no name (never "Good morning, ." or "undefined").
+  // style: 'warm' (default, the Cycle 2/3 wording) or 'simple'. Any other value is treated as 'warm'.
   function greeting(o) {
     const x = o || {};
     const name = typeof x.name === 'string' ? x.name.replace(/\s+/g, ' ').trim() : '';
     const tod = timeOfDay(x.hour);
     const kind = x.kind || 'regular';
+    const simple = x.style === 'simple';
     const withName = lead => lead + (name ? ', ' + name : '') + '.';
     if (kind === 'new') return { heading: withName('Welcome'), support: 'Your academic space is ready.', timeOfDay: tod, kind };
-    if (kind === 'returning' || kind === 'inactive') return { heading: withName('Welcome back'), support: 'Pick up wherever you left off.', timeOfDay: tod, kind };
-    return { heading: withName(SALUTE[tod]), support: SUPPORT[tod], timeOfDay: tod, kind: 'regular' };
+    if (kind === 'returning' || kind === 'inactive') return { heading: withName('Welcome back'), support: simple ? SUPPORT_SIMPLE[tod] : 'Pick up wherever you left off.', timeOfDay: tod, kind };
+    return { heading: withName(SALUTE[tod]), support: (simple ? SUPPORT_SIMPLE : SUPPORT)[tod], timeOfDay: tod, kind: 'regular' };
   }
 
   /* ---------- facts -> contextual message ---------- */

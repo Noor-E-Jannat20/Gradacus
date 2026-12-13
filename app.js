@@ -41,12 +41,16 @@ let currentUser = null;
 let sessionMigrationDone = !!localStorage.getItem('authSessionMigrationDone');
 let justSignedIn = false; // true only while an explicit login/signup click is in flight
 
+// Smooth scrolling unless the student (or their device) asked for reduced motion.
+const smoothBehavior = () => (window.gradacusPrefs ? window.gradacusPrefs.scrollBehavior() : 'smooth');
+
 // Tab Switching Logic
 document.querySelectorAll('.nav-tab').forEach(tab => {
   tab.addEventListener('click', () => {
-    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.nav-tab').forEach(t => { t.classList.remove('active'); t.removeAttribute('aria-current'); });
     document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active'));
     tab.classList.add('active');
+    tab.setAttribute('aria-current', 'page');
     document.getElementById(tab.dataset.page).classList.add('active');
   });
 });
@@ -55,7 +59,7 @@ document.querySelectorAll('.nav-tab').forEach(tab => {
 function gotoPage(page){
   const tab = document.querySelector('.nav-tab[data-page="' + page + '"]');
   if (tab) tab.click();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.scrollTo({ top: 0, behavior: smoothBehavior() });
 }
 document.addEventListener('click', e => {
   const g = e.target.closest('[data-goto]');
@@ -200,18 +204,18 @@ function render(){
       actions = `<button class="icon-btn text-btn revert" data-action="revert" data-id="${c.id}" title="Undo repeat and restore the original attempt">Undo Repeat</button>`;
     } else {
       actions = `
-        <button class="icon-btn text-btn" data-action="repeat" data-id="${c.id}" title="Repeat this course">Repeat</button>
-        <button class="icon-btn danger" data-action="delete" data-id="${c.id}" title="Remove this course">✕</button>
+        <button class="icon-btn text-btn" data-action="repeat" data-id="${c.id}" title="Repeat this course" aria-label="Repeat ${rmEsc(c.code || 'this course')}">Repeat</button>
+        <button class="icon-btn danger" data-action="delete" data-id="${c.id}" title="Remove this course" aria-label="Remove ${rmEsc(c.code || 'this course')}">✕</button>
       `;
     }
 
     tr.innerHTML = `
-      <td data-label="Course"><input class="code-input mono code" type="text" data-field="code" data-id="${c.id}" value="${c.code}" placeholder="CSE101">${retakeTag}</td>
-      <td data-label="Credits"><input class="credit-input mono" type="number" step="0.5" min="0" data-field="credits" data-id="${c.id}" value="${c.credits}"></td>
-      <td data-label="Grade"><select class="grade-select mono" data-field="grade" data-id="${c.id}">${gradeOptions}</select></td>
+      <td data-label="Course"><input class="code-input mono code" type="text" data-field="code" data-id="${c.id}" aria-label="Course code" value="${rmEsc(c.code)}" placeholder="CSE101">${retakeTag}</td>
+      <td data-label="Credits"><input class="credit-input mono" type="number" step="0.5" min="0" data-field="credits" data-id="${c.id}" aria-label="Credits for ${rmEsc(c.code || 'this course')}" value="${c.credits}"></td>
+      <td data-label="Grade"><select class="grade-select mono" data-field="grade" data-id="${c.id}" aria-label="Grade for ${rmEsc(c.code || 'this course')}">${gradeOptions}</select></td>
       <td data-label="Points">${pointHtml}</td>
       <td data-label="Counts">
-        <input type="checkbox" data-field="included" data-id="${c.id}" ${c.included?'checked':''} ${c.replaced?'disabled':''} title="Temporarily exclude this course's GPA from the calculation">
+        <input type="checkbox" data-field="included" data-id="${c.id}" aria-label="Count ${rmEsc(c.code || 'this course')} in CGPA" ${c.included?'checked':''} ${c.replaced?'disabled':''} title="Temporarily exclude this course's GPA from the calculation">
       </td>
       <td>
         <div class="row-actions">${actions}</div>
@@ -613,6 +617,7 @@ function guestHasWork(g){
 }
 
 function saveState(){
+  if (window.gradacusProgress) window.gradacusProgress.afterChange();   // progress recognition looks at what really changed
   if (isGuest && stateLoaded){ writeGuest(); return; }
   if (!currentUser || !stateLoaded) return;
   clearTimeout(saveTimer);
@@ -911,7 +916,7 @@ function rmRenderDetail(){
 
 function rmSummaryHtml(sem){
   const s = rmStats(sem);
-  return `<h4 class="rm-sum-title">Summary</h4>
+  return `<h3 class="rm-sum-title">Summary</h3>
     <div class="rm-sum">
       <div class="stat"><div class="label">Courses</div><div class="val">${s.count} / ${RM_MAX}</div></div>
       <div class="stat"><div class="label">Lab courses</div><div class="val">${s.lab}</div></div>
@@ -933,7 +938,7 @@ function rmSelect(id, { toggle = false } = {}){
   renderPlanner();
   saveState();
   const card = document.querySelector(`.rm-card[data-id="${id}"]`);
-  if (card && card.scrollIntoView) card.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'smooth' });
+  if (card && card.scrollIntoView) card.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: smoothBehavior() });
 }
 
 function rmAddSemester(){
@@ -947,7 +952,7 @@ function rmAddSemester(){
   saveState();
   showToast(`Added Semester ${number}`);
   const card = document.querySelector(`.rm-card[data-id="${sem.id}"]`);
-  if (card && card.scrollIntoView) card.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'smooth' });
+  if (card && card.scrollIntoView) card.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: smoothBehavior() });
 }
 
 // Insert a block in front of `beforeId`: use the first free number after the previous block, or shift
@@ -1618,6 +1623,7 @@ function enterGuest(){
     loadDefaultCoursesForProgram(state.program);
   }
   stateLoaded = true;
+  if (window.gradacusPrefs) window.gradacusPrefs.apply();
   if (window.gradacusProfile) window.gradacusProfile.prepare({ mode:'guest', isNew:isNewGuest, loaded:true });
   if (window.dlEnsure) dlEnsure();
   document.getElementById('authOverlay').style.display = 'none';
@@ -1637,6 +1643,7 @@ function leaveGuestForAuth(mode){
   isGuest = false;
   stateLoaded = false;
   state = freshState();
+  if (window.gradacusPrefs) window.gradacusPrefs.apply();    // the sign-in screen uses the defaults
   if (window.gradacusProfile) window.gradacusProfile.hide();
   setWelcomeMode(false);
   document.getElementById('appRoot').style.display = 'none';
@@ -1668,6 +1675,7 @@ async function enterApp(user){
     if (guestHasWork(g)){ state = g; adopted = true; }
   }
   if (window.dlEnsure) dlEnsure();
+  if (window.gradacusPrefs) window.gradacusPrefs.apply();     // this account's preferences, before anything is shown
 
   setWelcomeMode(false);
   document.getElementById('authOverlay').style.display = 'none';
@@ -1714,6 +1722,7 @@ if (auth){
       stateLoaded = false;
       setSyncStatus('Not synced');
       state = freshState();
+      if (window.gradacusPrefs) window.gradacusPrefs.apply();   // one account's preferences never linger on the sign-in screen
       document.getElementById('loadBanner').style.display = 'none';
       document.getElementById('authOverlay').style.display = 'flex';
       document.getElementById('appRoot').style.display = 'none';
@@ -1725,7 +1734,7 @@ if (auth){
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const BASE = ['Assignment','Quiz','Exam','Project','Presentation','Other'];
-const PRIO = { low:{l:'Low',c:'#8a7b70',w:0}, medium:{l:'Med',c:'#b8651f',w:1}, high:{l:'High',c:'#b5483c',w:2} };
+const PRIO = { low:{l:'Low',c:'#6b5d52',w:0}, medium:{l:'Med',c:'#7d420f',w:1}, high:{l:'High',c:'#b5483c',w:2} };
 const COLORS = ['#9382ff','#e59cff','#9cb2ff','#ba9cff','#cdccd0','#7d62ff','#c4b5fd','#a8a6b7'];
 const PRESETS = [10080,4320,1440,720,60];
 const WD = ['sun','mon','tue','wed','thu','fri','sat'];
@@ -1743,8 +1752,10 @@ const tstr = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const due = it => new Date(it.due);
 const sod = d => { const x = new Date(d); x.setHours(0,0,0,0); return x; };
 const dayDiff = d => Math.round((sod(d) - sod(new Date())) / DAY);
-const fmtDate = d => d.toLocaleDateString('en-US', Object.assign({month:'short', day:'numeric'}, d.getFullYear() !== new Date().getFullYear() ? {year:'numeric'} : {}));
-const fmtTime = d => d.toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'});
+// Display only: the student's date/time format choice (Settings). Stored values are never changed.
+const fmtDate = d => window.gradacusPrefs ? window.gradacusPrefs.date(d) : d.toLocaleDateString('en-US', Object.assign({month:'short', day:'numeric'}, d.getFullYear() !== new Date().getFullYear() ? {year:'numeric'} : {}));
+const fmtTime = d => window.gradacusPrefs ? window.gradacusPrefs.time(d) : d.toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'});
+const fmtDay = (d, weekday, month) => window.gradacusPrefs ? window.gradacusPrefs.date(d, { weekday, month, year: 'never' }) : d.toLocaleDateString('en-US', { weekday, month, day:'numeric' });
 const types = () => BASE.concat(D().customTypes);
 const find = id => D().items.find(i => i.id === id);
 const course = id => D().courses.find(c => c.id === id);
@@ -1753,7 +1764,7 @@ const plural = (t, n) => n > 1 ? (/quiz$/i.test(t) ? t + 'zes' : t + 's') : t;
 const reminderHint = () => isGuest
   ? 'Reminders are sent by email to your account address. Log in to receive them.'
   : (D().prefs.emailRem === false
-    ? 'Deadline email reminders are turned off. Turn them on in Course &amp; Reminder Settings to be emailed.'
+    ? 'Deadline email reminders are turned off. Turn them on in Settings to be emailed.'
     : `Reminders are emailed to ${currentUser && currentUser.email ? esc(currentUser.email) : 'your account address'}, even when this page is closed.`);
 const remLabel = m => m % 1440 === 0 ? `${m/1440} day${m/1440>1?'s':''}` : m % 60 === 0 ? `${m/60} hour${m/60>1?'s':''}` : `${m} min`;
 
@@ -1836,7 +1847,7 @@ function renderViz(){
   for (let k = 1; k < P.length; k++){ const mxp = (P[k-1][0] + P[k][0]) / 2; path += ` C${mxp} ${P[k-1][1]} ${mxp} ${P[k][1]} ${P[k][0]} ${P[k][1]}`; }
   const area = `${path} L${P[P.length-1][0]} 100 L${P[0][0]} 100 Z`;
   const grid = [0, 1, 2, 3].map(g => `<line x1="0" x2="700" y1="${py(mx * g / 3)}" y2="${py(mx * g / 3)}"/>`).join('');
-  const tip = c => `${c.d.toLocaleDateString('en-US', {weekday:'long', month:'short', day:'numeric'})}: ${c.its.length} due` + (c.its.length ? ' - ' + c.its.map(i => i.title).join(', ') : '');
+  const tip = c => `${fmtDay(c.d, 'long', 'short')}: ${c.its.length} due` + (c.its.length ? ' - ' + c.its.map(i => i.title).join(', ') : '');
   const lineChart = `<div class="vz-line">
       <svg viewBox="0 0 700 100" preserveAspectRatio="none" aria-hidden="true">
         <defs><linearGradient id="vzArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9382ff" stop-opacity=".35"/><stop offset="1" stop-color="#9382ff" stop-opacity="0"/></linearGradient>
@@ -1937,7 +1948,7 @@ function renderToolbar(){
 function card(it){
   const c = course(it.courseId), d = due(it), p = it.completedAt ? 100 : prog(it), pr = PRIO[it.priority];
   return `<div class="dl-card ${it.completedAt ? 'done' : ''}" data-id="${it.id}" style="--cc:${c ? c.color : 'var(--text-dim)'}">
-    <button class="dl-check" data-done="${it.id}" title="${it.completedAt ? 'Reopen' : 'Mark complete'}">${it.completedAt ? '✓' : ''}</button>
+    <button type="button" class="dl-check" data-done="${it.id}" title="${it.completedAt ? 'Reopen' : 'Mark complete'}" aria-label="${it.completedAt ? 'Reopen' : 'Mark complete'}: ${esc(it.title)}">${it.completedAt ? '✓' : ''}</button>
     <div class="dl-main">
       <div class="dl-course">${c ? esc(c.code) + (c.name ? ' — ' + esc(c.name) : '') : 'No course'}</div>
       <div class="dl-title">${esc(it.title)}</div>
@@ -1945,7 +1956,7 @@ function card(it){
       <div class="dl-time">${cdHtml(it)} · Due ${fmtDate(d)} · ${fmtTime(d)}</div>
       <div class="dl-bar"><i style="width:${p}%"></i></div><div class="dl-pct">Progress: ${p}%</div>
     </div>
-    <button class="icon-btn danger dl-del" data-del="${it.id}" title="Delete deadline">✕</button></div>`;
+    <button class="icon-btn danger dl-del" data-del="${it.id}" title="Delete deadline" aria-label="Delete deadline">✕</button></div>`;
 }
 
 function renderContent(){
@@ -1972,12 +1983,12 @@ function timelineView(){
     if (key !== last){
       if (last && t > now){ const gap = Math.round((sod(d) - sod(new Date(last + 'T00:00'))) / DAY) - 1; if (gap > 0) html += `<div class="tl-gap">${gap} free day${gap > 1 ? 's' : ''}</div>`; }
       const n = dayDiff(d);
-      html += `<div class="tl-day ${t < now && !it.completedAt ? 'over' : ''}">${n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : ''} ${d.toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric'})}${t < now && !it.completedAt ? ' · overdue' : ''}</div>`;
+      html += `<div class="tl-day ${t < now && !it.completedAt ? 'over' : ''}">${n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : ''} ${fmtDay(d, 'short', 'short')}${t < now && !it.completedAt ? ' · overdue' : ''}</div>`;
       last = key;
     }
     const c = course(it.courseId);
     html += `<div class="tl-item ${it.completedAt ? 'done' : ''}" data-id="${it.id}" style="--cc:${c ? c.color : 'var(--text-dim)'}">
-      <button class="icon-btn danger dl-del" data-del="${it.id}" title="Delete deadline">✕</button>
+      <button class="icon-btn danger dl-del" data-del="${it.id}" title="Delete deadline" aria-label="Delete deadline">✕</button>
       <div class="dl-course">${c ? esc(c.code) : 'No course'} · ${esc(it.type)} · ${fmtTime(d)}</div>
       <div class="dl-title" style="margin:2px 0">${esc(it.title)}</div>
       <div class="dl-time">${cdHtml(it)} · ${it.completedAt ? 100 : prog(it)}% done</div></div>`;
@@ -1999,16 +2010,42 @@ function calendarView(){
       (list.length > 3 ? `<div class="cal-more">+${list.length - 3} more</div>` : '') + '</div>';
   }
   const sel = calSel && (by[calSel] || []);
-  return `<div class="cal-head"><button class="btn small ghost" data-cm="-1">‹</button><b>${calMonth.toLocaleDateString('en-US', {month:'long', year:'numeric'})}</b>
-      <span><button class="btn small ghost" data-cm="0">Today</button> <button class="btn small ghost" data-cm="1">›</button></span></div>
+  return `<div class="cal-head"><button class="btn small ghost" data-cm="-1" aria-label="Previous month"><span aria-hidden="true">‹</span></button><b>${calMonth.toLocaleDateString('en-US', {month:'long', year:'numeric'})}</b>
+      <span><button class="btn small ghost" data-cm="0">Today</button> <button class="btn small ghost" data-cm="1" aria-label="Next month"><span aria-hidden="true">›</span></button></span></div>
     <div class="cal-grid">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d => `<div class="cal-wd">${d}</div>`).join('')}${cells}</div>
-    ${calSel ? `<div class="dl-group"><h3>${new Date(calSel + 'T00:00').toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric'})}
+    ${calSel ? `<div class="dl-group"><h3>${fmtDay(new Date(calSel + 'T00:00'), 'long', 'long')}
       <button class="btn small" data-addday="${calSel}">+ Add here</button></h3>${sel.length ? sel.map(card).join('') : '<div class="dl-empty" style="padding:14px">Nothing due this day.</div>'}</div>` : '<div class="hint" style="margin-top:10px">Click a day to see its deadlines, or a deadline to open its details.</div>'}`;
 }
 
 /* ---------- modal helpers ---------- */
-function openModal(html){ const b = $('dlMbody'); b.innerHTML = html; b.onclick = b.onchange = b.oninput = b.onkeydown = null; $('dlModal').classList.add('open'); document.body.style.overflow = 'hidden'; return b; }
-function closeModal(){ $('dlModal').classList.remove('open'); $('dlMbody').innerHTML = ''; document.body.style.overflow = ''; }
+let modalOpener = null, lblSeq = 0;
+// Older field markup uses <label> next to a control without a for= link. Tie them together here so every field has a real name.
+function linkLabels(root){
+  root.querySelectorAll('label:not([for]):not([id])').forEach(l => {
+    if (l.querySelector('input,select,textarea') || l.closest('.px-opt,.px-check')) return;
+    const nx = l.nextElementSibling; if (!nx) return;
+    if (nx.matches('input,select,textarea')){ if (!nx.id) nx.id = 'dlc' + (++lblSeq); l.setAttribute('for', nx.id); return; }
+    l.id = 'dll' + (++lblSeq);                                   // a group of controls (chips, subtasks): the label names the group
+    nx.setAttribute('role', 'group'); if (!nx.hasAttribute('aria-labelledby')) nx.setAttribute('aria-labelledby', l.id);
+  });
+}
+function openModal(html){
+  const m = $('dlModal'), box = m.querySelector('.dl-mbox'), b = $('dlMbody');
+  if (!m.classList.contains('open')) modalOpener = document.activeElement;     // where focus returns to on close
+  b.innerHTML = html; b.onclick = b.onchange = b.oninput = b.onkeydown = null;
+  box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
+  const h = b.querySelector('h2');
+  if (h){ h.id = 'dlMTitle'; h.tabIndex = -1; box.setAttribute('aria-labelledby', 'dlMTitle'); }
+  linkLabels(b);
+  m.classList.add('open'); document.body.style.overflow = 'hidden';
+  if (!box.contains(document.activeElement)) (h || box).focus({ preventScroll: true });
+  return b;
+}
+function closeModal(){
+  $('dlModal').classList.remove('open'); $('dlMbody').innerHTML = ''; document.body.style.overflow = '';
+  const o = modalOpener; modalOpener = null;
+  if (o && o.focus && document.contains(o)) o.focus();
+}
 function armed(b, label){
   if (b.dataset.arm) return true;
   b.dataset.arm = 1; const old = b.textContent; b.textContent = label || 'Confirm?'; b.classList.add('armed');
@@ -2019,9 +2056,9 @@ function remWidget(id, list, onChange){
   const el = $(id);
   const paint = () => {
     const custom = list.filter(m => !PRESETS.includes(m)).sort((a,b) => b-a);
-    el.innerHTML = PRESETS.map(m => `<button type="button" class="dl-chip ${list.includes(m) ? 'on' : ''}" data-rm="${m}">${remLabel(m)} before</button>`).join('') +
-      custom.map(m => `<button type="button" class="dl-chip on" data-rx="${m}">${remLabel(m)} before ✕</button>`).join('') +
-      `<div style="display:flex;gap:6px;margin-top:4px;align-items:center"><input type="number" min="1" value="2" data-rn style="width:70px"><select data-ru style="width:auto"><option value="60">hours</option><option value="1">minutes</option><option value="1440">days</option></select><button type="button" class="btn small ghost" data-radd>+ Custom</button></div>`;
+    el.innerHTML = PRESETS.map(m => `<button type="button" class="dl-chip ${list.includes(m) ? 'on' : ''}" data-rm="${m}" aria-pressed="${list.includes(m)}">${remLabel(m)} before</button>`).join('') +
+      custom.map(m => `<button type="button" class="dl-chip on" data-rx="${m}" aria-label="Remove reminder: ${remLabel(m)} before">${remLabel(m)} before <span aria-hidden="true">✕</span></button>`).join('') +
+      `<div style="display:flex;gap:6px;margin-top:4px;align-items:center"><input type="number" min="1" value="2" data-rn aria-label="Custom reminder amount" style="width:70px"><select data-ru aria-label="Custom reminder unit" style="width:auto"><option value="60">hours</option><option value="1">minutes</option><option value="1440">days</option></select><button type="button" class="btn small ghost" data-radd>+ Custom</button></div>`;
   };
   el.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -2058,7 +2095,7 @@ function openForm(it, pre){
     ${it && it.seriesId ? `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="f_series"> Apply title, course, type, priority, time, notes &amp; reminders to later items in this series</label>` : ''}
     <div class="row-actions" style="justify-content:flex-end;margin-top:8px"><button class="btn ghost" id="f_cancel" type="button">Cancel</button><button class="btn" id="f_save" type="button">Save</button></div>`);
   const paintSubs = () => {
-    $('f_subs').innerHTML = subs.map((s, i) => `<div class="dl-sub ${s.done ? 'done' : ''}"><input type="checkbox" data-sub="${i}" ${s.done ? 'checked' : ''}><input type="text" data-st="${i}" value="${esc(s.text)}"><button class="icon-btn" data-sx="${i}" type="button">✕</button></div>`).join('');
+    $('f_subs').innerHTML = subs.map((s, i) => `<div class="dl-sub ${s.done ? 'done' : ''}"><input type="checkbox" data-sub="${i}" aria-label="Subtask ${i + 1} done" ${s.done ? 'checked' : ''}><input type="text" data-st="${i}" aria-label="Subtask ${i + 1}" value="${esc(s.text)}"><button class="icon-btn" data-sx="${i}" type="button" aria-label="Remove subtask ${i + 1}">✕</button></div>`).join('');
     if ($('f_prog')){
       $('f_prog').disabled = subs.length > 0;
       $('f_ph').textContent = subs.length ? `Calculated from subtasks: ${Math.round(subs.filter(s => s.done).length / subs.length * 100)}%` : 'Drag to set progress, or add subtasks to calculate it automatically.';
@@ -2085,17 +2122,17 @@ function openForm(it, pre){
   };
   function save(){
     const title = $('f_title').value.trim(), date = $('f_date').value, time = $('f_time').value || '23:59';
-    if (!title || !date){ showToast('Add a title and a due date to save this deadline.'); return; }
+    if (!title || !date){ formError(!title ? 'f_title' : 'f_date', !title ? 'Add a title to save this deadline.' : 'Choose a due date to save this deadline.'); return; }
     let courseId = $('f_course').value;
     if (courseId === '__new'){
-      const code = $('f_ccode').value.trim().toUpperCase(); if (!code){ showToast('Add a course code, or choose \u201cNo course\u201d.'); return; }
+      const code = $('f_ccode').value.trim().toUpperCase(); if (!code){ formError('f_ccode', 'Add a course code, or choose \u201cNo course\u201d.'); return; }
       let c = D().courses.find(c => c.code === code);
       if (!c){ c = { id: uid(), code, name: $('f_cname').value.trim(), color: COLORS[D().courses.length % COLORS.length] }; D().courses.push(c); }
       courseId = c.id;
     }
     let type = $('f_type').value;
     if (type === '__new'){
-      type = $('f_tnew').value.trim(); if (!type){ showToast('Add a name for the new deadline type.'); return; }
+      type = $('f_tnew').value.trim(); if (!type){ formError('f_tnew', 'Add a name for the new deadline type.'); return; }
       const ex = types().find(t => t.toLowerCase() === type.toLowerCase());
       if (ex) type = ex; else D().customTypes.push(type);
     }
@@ -2118,6 +2155,14 @@ function openForm(it, pre){
     commit(); closeModal(); showToast(it ? 'Deadline updated.' : 'Deadline added.');
   }
   setTimeout(() => $('f_title').focus(), 30);
+  // One clear message, tied to the field it is about, announced to screen readers and focused.
+  function formError(fieldId, msg){
+    b.querySelectorAll('[aria-invalid]').forEach(n => { n.removeAttribute('aria-invalid'); n.removeAttribute('aria-describedby'); });
+    let box = $('f_err');
+    if (!box){ box = document.createElement('div'); box.id = 'f_err'; box.className = 'dl-err'; box.setAttribute('role', 'alert'); b.querySelector('.row-actions').before(box); }
+    box.textContent = msg;
+    const f = $(fieldId); f.setAttribute('aria-invalid', 'true'); f.setAttribute('aria-describedby', 'f_err'); f.focus();
+  }
 }
 
 /* ---------- details ---------- */
@@ -2133,7 +2178,7 @@ function openDetails(id){
       <div class="progress-track" style="margin:0"><div class="progress-fill" style="width:${p}%"></div></div>
       ${hasSub ? '' : `<input type="range" data-prog min="0" max="100" step="5" value="${it.progress || 0}" style="margin-top:10px" ${it.completedAt ? 'disabled' : ''}>`}</div>
     <div class="field"><label>Subtasks ${hasSub ? `(${it.subtasks.filter(s => s.done).length}/${hasSub})` : ''}</label>
-      ${it.subtasks.map(s => `<div class="dl-sub ${s.done ? 'done' : ''}"><input type="checkbox" data-tg="${s.id}" ${s.done ? 'checked' : ''}><span class="t">${esc(s.text)}</span><button class="icon-btn" data-rs="${s.id}">✕</button></div>`).join('') || '<div class="hint">No subtasks yet — break this deadline into smaller steps to track progress automatically.</div>'}
+      ${it.subtasks.map(s => `<div class="dl-sub ${s.done ? 'done' : ''}"><input type="checkbox" data-tg="${s.id}" aria-label="Done: ${esc(s.text)}" ${s.done ? 'checked' : ''}><span class="t">${esc(s.text)}</span><button class="icon-btn" data-rs="${s.id}" type="button" aria-label="Remove subtask: ${esc(s.text)}">✕</button></div>`).join('') || '<div class="hint">No subtasks yet — break this deadline into smaller steps to track progress automatically.</div>'}
       <div style="display:flex;gap:8px;margin-top:8px"><input type="text" id="d_sub" placeholder="Add a subtask…"><button class="btn small" data-addsub>Add</button></div></div>
     ${it.notes ? `<div class="field"><label>Notes</label><div style="white-space:pre-wrap;font-size:0.88rem">${esc(it.notes)}</div></div>` : ''}
     ${it.completedAt ? '<div class="hint">This deadline has been completed.</div>' : ''}
@@ -2166,29 +2211,57 @@ function toggleDone(id){
 
 /* ---------- courses / types / preferences ---------- */
 function openSettings(){
-  const P = D().prefs, cs = D().courses;
-  const b = openModal(`<h2>Course &amp; Reminder Settings</h2>
-    <div class="field" style="margin-top:14px"><label>Your courses</label>
-      ${cs.map(c => `<div class="dl-sub"><span style="width:12px;height:12px;border-radius:50%;background:${c.color};flex-shrink:0"></span><input type="text" data-cc="${c.id}" value="${esc(c.code)}" style="width:110px"><input type="text" data-cn="${c.id}" value="${esc(c.name)}" placeholder="Course name"><button class="icon-btn danger" data-dc="${c.id}" title="Delete course">✕</button></div>`).join('') || '<div class="hint">No courses yet.</div>'}
-      <div style="display:flex;gap:8px;margin-top:8px"><input type="text" id="s_code" placeholder="Code" style="width:110px"><input type="text" id="s_name" placeholder="Course name"><button class="btn small" data-addc>Add</button></div>
-      <button class="btn small ghost" data-imp style="margin-top:8px">Import courses from my Degree Roadmap</button></div>
-    <div class="field"><label>Deadline types</label>
-      ${BASE.map(t => `<span class="dl-chip">${esc(t)}</span>`).join('')}${D().customTypes.map((t, i) => `<button class="dl-chip on" data-dt="${i}" title="Delete type">${esc(t)} ✕</button>`).join('')}
-      <div style="display:flex;gap:8px;margin-top:4px"><input type="text" id="s_type" placeholder="New type, e.g. Lab report"><button class="btn small" data-addt>Add</button></div></div>
-    <div class="field"><label>Default reminders for new deadlines</label><div id="s_rem"></div></div>
-    <div class="field-row"><div class="field"><label>“Urgent” means due within</label><select id="s_urg">${[24,48,72].map(h => `<option value="${h}" ${P.urgentH === h ? 'selected' : ''}>${h} hours</option>`).join('')}</select></div>
-      <div class="field"><label>Deadline email reminders</label><button class="btn small ${P.emailRem && !isGuest ? '' : 'ghost'}" data-emailrem ${isGuest ? 'disabled' : ''}>${isGuest ? 'Log in to use' : (P.emailRem ? 'On — click to turn off' : 'Off — click to turn on')}</button></div></div>
-    <div class="hint">${reminderHint()}</div>`);
+  const P = D().prefs, cs = D().courses, G = window.gradacusPrefs;
+  const inApp = G ? G.get('inAppDays') : 7;
+  const name = state.profile && state.profile.preferredName || '';
+  // Reminders: the choices already live in state.deadlines.prefs (the reminder service reads them), so they are shown
+  // here, in the same place as the other preferences, and nowhere else. Two channels, named plainly.
+  const remindersHtml = `<fieldset class="px-group"><legend>Reminders</legend>
+      <p class="px-hint">Reminders reach you in two ways: in the Notifications panel inside Gradacus, and by email.</p>
+      <div class="px-sub"><h4>Inside Gradacus</h4>
+        <div class="px-row">
+          <div class="field"><label for="px-inAppDays">Upcoming deadlines in Notifications</label><select id="px-inAppDays" name="px-inAppDays">${[[0, 'Don\u2019t list upcoming deadlines'], [3, 'Due within 3 days'], [7, 'Due within 7 days'], [14, 'Due within 14 days']].map(o => `<option value="${o[0]}" ${inApp === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></div>
+          <div class="field"><label for="s_urg">Mark as urgent when due within</label><select id="s_urg">${[24, 48, 72].map(h => `<option value="${h}" ${P.urgentH === h ? 'selected' : ''}>${h} hours</option>`).join('')}</select></div>
+        </div>
+        <div class="hint">Deadlines that have passed stay in Notifications until you complete them.</div></div>
+      <div class="px-sub"><h4>By email</h4>
+        <label class="px-check"><input type="checkbox" id="s_email" data-emailrem ${P.emailRem && !isGuest ? 'checked' : ''} ${isGuest ? 'disabled' : ''}>
+          <span class="px-opt-body"><b>Email me deadline reminders</b><small id="s_emailhint">${isGuest ? 'Log in to receive email reminders.' : (P.emailRem === false ? 'Off. No reminder emails will be sent.' : `Sent to ${currentUser && currentUser.email ? esc(currentUser.email) : 'your account address'}, even when this page is closed.`)}</small></span></label>
+        <div class="field" style="margin-top:12px"><label id="s_rem_l">Default reminder times for new deadlines</label><div id="s_rem" role="group" aria-labelledby="s_rem_l"></div></div>
+      </div></fieldset>`;
+  const b = openModal(`<h2>Settings</h2>
+    ${G ? G.sectionHtml({ name, guest: isGuest, remindersHtml }) : remindersHtml}
+    <section class="px-section" aria-labelledby="pxCoursesTitle"><h3 id="pxCoursesTitle">Courses and deadline types</h3>
+    <fieldset class="px-group"><legend>Your courses</legend>
+      ${cs.map(c => `<div class="dl-sub"><span aria-hidden="true" style="width:12px;height:12px;border-radius:50%;background:${c.color};flex-shrink:0"></span><input type="text" data-cc="${c.id}" aria-label="Course code" value="${esc(c.code)}" style="width:110px"><input type="text" data-cn="${c.id}" aria-label="Name for ${esc(c.code)}" value="${esc(c.name)}" placeholder="Course name"><button type="button" class="icon-btn danger" data-dc="${c.id}" title="Delete course" aria-label="Delete course ${esc(c.code)}">✕</button></div>`).join('') || '<div class="hint">No courses yet.</div>'}
+      <div style="display:flex;gap:8px;margin-top:8px"><input type="text" id="s_code" aria-label="New course code" placeholder="Code" style="width:110px"><input type="text" id="s_name" aria-label="New course name" placeholder="Course name"><button type="button" class="btn small" data-addc>Add</button></div>
+      <button type="button" class="btn small ghost" data-imp style="margin-top:8px">Import courses from my Degree Roadmap</button></fieldset>
+    <fieldset class="px-group"><legend>Deadline types</legend>
+      ${BASE.map(t => `<span class="dl-chip">${esc(t)}</span>`).join('')}${D().customTypes.map((t, i) => `<button type="button" class="dl-chip on" data-dt="${i}" title="Delete type" aria-label="Delete type ${esc(t)}">${esc(t)} <span aria-hidden="true">✕</span></button>`).join('')}
+      <div style="display:flex;gap:8px;margin-top:4px"><input type="text" id="s_type" aria-label="New deadline type" placeholder="New type, e.g. Lab report"><button type="button" class="btn small" data-addt>Add</button></div></fieldset>
+    </section>`);
   remWidget('s_rem', P.defRem, saveState);
   b.onchange = e => {
     const t = e.target;
+    if (G && G.handle(t)) return;
     if (t.dataset.cc){ const c = course(t.dataset.cc); c.code = t.value.trim().toUpperCase() || c.code; commit(); }
     else if (t.dataset.cn){ course(t.dataset.cn).name = t.value.trim(); commit(); }
     else if (t.id === 's_urg'){ P.urgentH = +t.value; commit(); }
+    else if (t.dataset.emailrem !== undefined){
+      P.emailRem = t.checked; commit();
+      const h = $('s_emailhint'); if (h) h.textContent = P.emailRem ? `Sent to ${currentUser && currentUser.email ? currentUser.email : 'your account address'}, even when this page is closed.` : 'Off. No reminder emails will be sent.';
+      showToast(P.emailRem ? 'Deadline email reminders are on.' : 'Deadline email reminders are off.');
+    }
   };
   b.onclick = e => {
     const t = e.target.closest('button'); if (!t) return;
-    if (t.dataset.addc !== undefined){
+    if (t.dataset.pxReset !== undefined){
+      if (!armed(t, 'Confirm: reset to defaults')) return;
+      // The display and experience choices, plus the default reminder times and the "urgent" window. The email on/off
+      // choice is left alone on purpose: switching email back on is never something a reset should do for them.
+      if (G) G.reset(() => { P.defRem = [1440, 60]; P.urgentH = 48; });
+      openSettings(); showToast('Your preferences are back to their defaults.');
+    } else if (t.dataset.addc !== undefined){
       const code = $('s_code').value.trim().toUpperCase(); if (!code) return;
       if (!cs.some(c => c.code === code)) cs.push({ id: uid(), code, name: $('s_name').value.trim(), color: COLORS[cs.length % COLORS.length] });
       commit(); openSettings();
@@ -2210,9 +2283,6 @@ function openSettings(){
     } else if (t.dataset.dt !== undefined){
       const name = D().customTypes[+t.dataset.dt]; D().items.forEach(i => { if (i.type === name) i.type = 'Other'; });
       D().customTypes.splice(+t.dataset.dt, 1); commit(); openSettings();
-    } else if (t.dataset.emailrem !== undefined){
-      P.emailRem = !P.emailRem; commit(); openSettings();
-      showToast(P.emailRem ? 'Deadline email reminders are on.' : 'Deadline email reminders are off.');
     }
   };
 }
@@ -2271,10 +2341,19 @@ function quickAdd(){
 
 /* ---------- wiring ---------- */
 function init(){
-  document.body.insertAdjacentHTML('beforeend', '<div class="dl-modal" id="dlModal"><div class="dl-mbox"><button class="icon-btn dl-x" id="dlClose">✕</button><div id="dlMbody"></div></div></div>');
+  document.body.insertAdjacentHTML('beforeend', '<div class="dl-modal" id="dlModal"><div class="dl-mbox" tabindex="-1"><button type="button" class="icon-btn dl-x" id="dlClose" aria-label="Close">✕</button><div id="dlMbody"></div></div></div>');
   $('dlClose').onclick = closeModal;
   $('dlModal').addEventListener('mousedown', e => { if (e.target === $('dlModal')) closeModal(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('dlModal').classList.contains('open')) closeModal(); });
+  // keep keyboard focus inside the open dialog
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Tab' || !$('dlModal').classList.contains('open') || document.querySelector('.rm-modal')) return;
+    const f = Array.from($('dlModal').querySelectorAll('button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])')).filter(x => x.offsetParent !== null);
+    if (!f.length) return;
+    const a = f[0], z = f[f.length - 1], cur = document.activeElement;
+    if (e.shiftKey && (cur === a || !$('dlModal').contains(cur) || cur.id === 'dlMTitle' || cur.classList.contains('dl-mbox'))){ e.preventDefault(); z.focus(); }
+    else if (!e.shiftKey && (cur === z || !$('dlModal').contains(cur))){ e.preventDefault(); a.focus(); }
+  });
   $('dlAddBtn').onclick = () => openForm(null, {});
   $('dlSetBtn').onclick = openSettings;
   $('dlQuickBtn').onclick = quickAdd;
@@ -2299,7 +2378,7 @@ function init(){
     const c = e.target.closest('[data-vday]'); if (!c) return;
     calSel = c.dataset.vday; calMonth = new Date(calSel + 'T00:00'); calMonth.setDate(1);
     D().prefs.view = 'calendar'; saveState(); render();
-    $('dlContent').scrollIntoView({ behavior:'smooth', block:'start' });
+    $('dlContent').scrollIntoView({ behavior: smoothBehavior(), block:'start' });
   };
   $('dlContent').onclick = e => {
     const del = e.target.closest('[data-del]');
@@ -2323,6 +2402,50 @@ function init(){
     if (tk % 60 === 0 && $('page-deadlines').classList.contains('active') && !$('dlModal').classList.contains('open')){ renderSummary(); renderContent(); }
   }, 1000);
 }
+
+/* ---------- facts about the student's real records ---------- */
+// One place that gathers the facts the dashboard greeting/message and progress recognition work from.
+// Everything comes from real records; nothing here changes them.
+function collectFacts(){
+  if (!state) return null;
+  if (!state.deadlines) ensure();
+  const st = computeStats();
+  const profile = state.profile && typeof state.profile === 'object' ? state.profile : null;
+  const semNow = Number.isInteger(state.planner.currentSemester) && state.planner.currentSemester >= 1 ? state.planner.currentSemester : null;
+  const activeRows = state.courses.filter(c => c.included && !c.replaced);
+  const graded = activeRows.filter(c => gradeFromLetter(c.grade)).length;
+  const hasStanding = st.cgpa !== null;
+  const sems = (state.planner.semesters || []).slice().sort((x, y) => (x.number || 0) - (y.number || 0));
+  const items = D().items;
+  const open = items.filter(i => !i.completedAt);
+  const nowMs = Date.now(), DC = window.GradacusDashboardCore, week = (DC ? DC.APPROACHING_DAYS : 7) * DAY;
+  const dueMs = open.map(i => +due(i)).filter(isFinite);
+  const gradedCode = code => state.courses.some(c => c.code === code && c.included && !c.replaced && gradeFromLetter(c.grade));
+  const hasPriorInput = String(state.priorCgpa == null ? '' : state.priorCgpa) !== '' || String(state.priorCredits == null ? '' : state.priorCredits) !== '';
+  const priorUsable = !isNaN(parseFloat(state.priorCgpa)) && parseFloat(state.priorCredits) > 0;
+  const name = profile ? profile.preferredName : '';
+  return {
+    name,
+    hasProfileName: !!name,
+    profileComplete: !!(name && semNow),
+    semester: semNow,
+    courseRows: activeRows.length,
+    gradedCount: graded,
+    hasStanding,
+    priorPartial: hasPriorInput && !priorUsable,
+    deadlines: {
+      open: open.length,
+      overdue: dueMs.filter(t => t < nowMs).length,
+      approaching: dueMs.filter(t => t >= nowMs && t - nowMs <= week).length,
+      completed: items.length - open.length,
+      total: items.length
+    },
+    recentCompleted: items.filter(i => i.completedAt).sort((a, b) => +new Date(b.completedAt) - +new Date(a.completedAt)).slice(0, 3)
+      .map(i => ({ title: i.title || 'Untitled deadline', course: (course(i.courseId) || {}).code || '', completedAt: i.completedAt })),
+    plannedSemesters: sems.map(x => ({ number: x.number, total: x.codes.length, graded: x.codes.filter(gradedCode).length }))
+  };
+}
+window.gradacusFacts = collectFacts;
 
 /* ---------- dashboard page ---------- */
 // Everything shown here comes from the student's real records. Unknown is shown as unknown ("--" and a short
@@ -2353,7 +2476,8 @@ function dbRender(){
   if (trendEl){
     const imp = hasStanding ? Voice.cgpaImprovement({ priorCgpa: state.priorCgpa, priorCredits: state.priorCredits, cgpa: st.cgpa, countedCredits: st.tableActiveCredits }) : null;
     trendEl.hidden = !imp;
-    trendEl.innerHTML = imp ? `<b>${esc(imp.title)}</b> ${esc(imp.text)}` : '';
+    const kind = !window.gradacusPrefs || window.gradacusPrefs.get('recognition') !== 'off';   // with recognition off, only the plain fact remains
+    trendEl.innerHTML = imp ? (kind ? `<b>${esc(imp.title)}</b> ` : '') + esc(imp.text) : '';
   }
 
   // degree progress: only meaningful once there is something to measure
@@ -2391,6 +2515,7 @@ function dbRender(){
   el('dbStreakN').textContent = streak ? streak + '-day completion streak' : 'Completion streak';
   el('dbStreakNote').textContent = streak ? 'Consecutive days with at least one completed deadline.' : 'Complete a deadline to begin one.';
   el('dbStreak').classList.toggle('on', streak > 0);
+  el('dbStreak').hidden = !!window.gradacusPrefs && window.gradacusPrefs.get('recognition') === 'off';   // students who want minimal messaging can switch this off
 
   // upcoming deadlines
   const open = D().items.filter(i => !i.completedAt);
@@ -2440,30 +2565,10 @@ function dbRender(){
     `<div class="db-bar"><span class="db-bar-l">${l}</span><div class="db-bar-t"><i style="width:${Math.round(counts[l] / max * 100)}%"></i></div><span class="db-bar-n">${counts[l]}</span></div>`
   ).join('') : `<div class="dl-empty">${esc(EMPTY.grades || '')}</div>`;
 
-  // personal layer: greeting, one contextual message, context-aware quick actions, quiet milestones
-  if (window.gradacusDashboard){
-    const nowMs = Date.now(), week = (DC ? DC.APPROACHING_DAYS : 7) * DAY;
-    const dueMs = open.map(i => +due(i)).filter(isFinite);
-    const gradedCode = code => state.courses.some(c => c.code === code && c.included && !c.replaced && gradeFromLetter(c.grade));
-    const hasPriorInput = String(state.priorCgpa == null ? '' : state.priorCgpa) !== '' || String(state.priorCredits == null ? '' : state.priorCredits) !== '';
-    const priorUsable = !isNaN(parseFloat(state.priorCgpa)) && parseFloat(state.priorCredits) > 0;
-    window.gradacusDashboard.render({
-      name: profile ? profile.preferredName : '',
-      hasProfileName: !!(profile && profile.preferredName),
-      semester: semNow,
-      courseRows: activeRows.length,
-      gradedCount: graded,
-      hasStanding,
-      priorPartial: hasPriorInput && !priorUsable,
-      deadlines: {
-        open: open.length,
-        overdue: dueMs.filter(t => t < nowMs).length,
-        approaching: dueMs.filter(t => t >= nowMs && t - nowMs <= week).length,
-        completed: D().items.filter(i => i.completedAt).length
-      },
-      plannedSemesters: sems.map(x => ({ number: x.number, total: x.codes.length, graded: x.codes.filter(gradedCode).length }))
-    });
-  }
+  // personal layer: greeting, one contextual message, context-aware quick actions, and "Your Progress, Your Pace"
+  const facts = collectFacts();
+  if (window.gradacusDashboard) window.gradacusDashboard.render(facts);
+  if (window.gradacusProgress) window.gradacusProgress.render(facts);
   if (window.gradacusProfile) window.gradacusProfile.refresh();
 }
 document.body.dataset.page = 'page-dashboard';
@@ -2474,10 +2579,11 @@ document.querySelectorAll('.nav-tab').forEach(t => t.addEventListener('click', (
 window.dlNotifications = function(){
   if (!state || !state.deadlines || !stateLoaded) return [];
   const now = Date.now(), over = [], soon = [];
+  const inAppDays = window.gradacusPrefs ? window.gradacusPrefs.get('inAppDays') : 7;   // 0 = no upcoming alerts (overdue ones stay listed)
   D().items.forEach(it => {
     if (it.completedAt) return;
     const t = +due(it); if (!isFinite(t)) return;
-    (t < now ? over : t - now <= 7 * DAY ? soon : []).push({ it, t });
+    (t < now ? over : t - now <= inAppDays * DAY ? soon : []).push({ it, t });
   });
   over.sort((a, b) => b.t - a.t);          // most recently missed first
   soon.sort((a, b) => a.t - b.t);          // soonest first
@@ -2563,9 +2669,9 @@ init();
     const pn = window.gradacusProfile ? window.gradacusProfile.menuName() : '';
     uMenu.innerHTML = guest
       ? `<div class="tb-head"><div class="tb-name">${esc(pn || 'Guest')}</div><div class="tb-sub">Guest account</div><div class="tb-sub">Data stays on this device</div>${sync ? `<div class="tb-sync ${syncCls()}">${esc(sync)}</div>` : ''}</div>
-         <div class="tb-list">${mi('profile', 'user', 'My profile')}${mi('settings', 'gear', 'Course &amp; Reminder Settings')}${mi('login', 'in', 'Log In')}${mi('signup', 'plus', 'Create Account')}</div>`
+         <div class="tb-list">${mi('profile', 'user', 'My profile')}${mi('settings', 'gear', 'Settings')}${mi('login', 'in', 'Log In')}${mi('signup', 'plus', 'Create Account')}</div>`
       : `<div class="tb-head"><div class="tb-name" title="${esc(pn || currentUser.email)}">${esc(pn || currentUser.email)}</div><div class="tb-sub">${esc(pn ? currentUser.email : 'Signed-in account')}</div>${sync ? `<div class="tb-sync ${syncCls()}">${esc(sync)}</div>` : ''}</div>
-         <div class="tb-list">${mi('profile', 'user', 'My profile')}${mi('settings', 'gear', 'Course &amp; Reminder Settings')}${mi('welcome', 'home', 'Return to Welcome Page')}${mi('signout', 'out', 'Sign Out')}</div>`;
+         <div class="tb-list">${mi('profile', 'user', 'My profile')}${mi('settings', 'gear', 'Settings')}${mi('welcome', 'home', 'Return to Welcome Page')}${mi('signout', 'out', 'Sign Out')}</div>`;
   }
   uMenu.addEventListener('click', e => {
     const b = e.target.closest('[data-act]'); if (!b) return;
@@ -2579,6 +2685,10 @@ init();
       case 'signup': leaveGuestForAuth('signup'); break;
     }
   });
+
+  // the sidebar's Settings entry opens the same Settings dialog as the account menu
+  const sideSet = $('sideSettingsBtn');
+  if (sideSet) sideSet.addEventListener('click', () => { if (window.dlOpenSettings) window.dlOpenSettings(); });
 
   /* ---------- notifications ---------- */
   const readKey = () => 'gradacus-notif-read:' + (isGuest ? 'guest' : (currentUser && currentUser.uid) || 'anon');

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Josefin+Sans:wght@700&family=Inter:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=904d2c6d">
+<link rel="stylesheet" href="styles.css?v=61f4da45">
 </head>
 <body>
 <div id="bgGrainient" class="bg-grainient" aria-hidden="true"></div>
@@ -17,13 +17,13 @@
 <div id="authOverlay">
   <div class="landing-scroll">
   <div class="landing-wrap">
-    <div class="landing-intro">
+    <div class="landing-intro" role="region" aria-label="About Gradacus">
       <h1 class="landing-title"><span id="landingStroke">Gradacus</span></h1>
       <p class="landing-tagline">Measure your progress. Chart your course.<span class="landing-for">A dedicated academic companion for BRAC University CSE and CS students. Calculate your CGPA, chart your semesters, and keep track of important academic deadlines.</span><span class="scroll-hint">Explore what Gradacus offers &darr;</span></p>
     </div>
 
-    <div class="auth-card">
-      <h1><span id="authHeading">Welcome back.</span></h1>
+    <div class="auth-card" role="region" aria-label="Sign in">
+      <h2 class="auth-title"><span id="authHeading">Welcome back.</span></h2>
       <p class="sub" id="authSub">Pick up wherever you left off.</p>
       <div class="welcome-resume" id="welcomeResume" hidden>
         <p class="wr-who">Signed in as <b id="welcomeEmail"></b></p>
@@ -40,7 +40,7 @@
         <input type="password" id="authPassword" autocomplete="current-password" placeholder="At least 6 characters">
       </div>
       <button class="btn full" id="authSubmit">Log In</button>
-      <div class="auth-error" id="authError"></div>
+      <div class="auth-error" id="authError" role="alert"></div>
       <div class="auth-forgot" id="authForgot"><button id="authForgotBtn" type="button">Forgot password?</button></div>
       <div class="auth-switch">
         <span id="authSwitchText">Don't have an account?</span>
@@ -73,12 +73,13 @@
 <div class="starfield" aria-hidden="true"></div>
 
 <div class="wrap" id="appRoot">
+<a class="skip-link" href="#mainContent">Skip to main content</a>
 
   <div class="app-shell">
   <aside class="sidebar">
     <div class="brand">Gradacus</div>
     <nav class="nav-tabs" aria-label="Sections">
-      <button class="nav-tab active" data-page="page-dashboard"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Dashboard</span></button>
+      <button class="nav-tab active" data-page="page-dashboard" aria-current="page"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Dashboard</span></button>
       <button class="nav-tab" data-page="page-cgpa"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M8 16h2M12 16h2M16 12v4"/></svg><span>CGPA Calculator</span></button>
       <button class="nav-tab" data-page="page-planner"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h6a3 3 0 010 6H8a3 3 0 000 6h11"/><circle cx="5" cy="4" r="1.5"/><path d="M17 13l3 3-3 3"/></svg><span>Degree Roadmap</span></button>
       <button class="nav-tab" data-page="page-deadlines"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/></svg><span>Deadline Tracker</span></button>
@@ -90,10 +91,11 @@
         <span class="guest-hint" id="guestHint" style="display:none">Data stays on this device</span>
         <span class="sync-status" id="syncStatus" aria-live="polite">Not synced</span>
       </div>
-      <div class="side-settings"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg><span>Settings</span></div>
+      <button type="button" class="side-settings" id="sideSettingsBtn"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg><span>Settings</span></button>
     </div>
   </aside>
-  <main class="main-col">
+  <main class="main-col" id="mainContent" tabindex="-1">
+  <h1 class="sr-only">Gradacus</h1>
   <div class="load-banner" id="loadBanner">
     <span>We couldn&rsquo;t load your saved records, so changes <b>aren&rsquo;t being saved</b> right now. Your existing records have not been changed. Check your connection, then press Retry.</span>
     <button class="btn small" id="retryLoadBtn">Retry</button>
@@ -170,7 +172,7 @@
         </div>
       </section>
     </div>
-    <p class="db-recognition" id="dbRecognition" hidden></p>
+    <section class="db-pace" id="dbPace" hidden></section>
   </div>
 
   <div id="page-links" class="page-section">
@@ -248,7 +250,7 @@
                 <th>Grade</th>
                 <th>Points</th>
                 <th>Count toward CGPA</th>
-                <th></th>
+                <th><span class="sr-only">Actions</span></th>
               </tr>
             </thead>
             <tbody id="courseBody"></tbody>
@@ -312,7 +314,7 @@
       </div>
       <p class="hint rm-current-note" id="rmCurrentNote"></p>
 
-      <div class="rm-track" id="rmTrack" role="list" aria-label="Degree roadmap"></div>
+      <div class="rm-track" id="rmTrack" role="group" aria-label="Degree roadmap"></div>
       <section class="rm-detail" id="rmDetail" aria-live="polite"></section>
 
       <div class="stats-row" style="margin-top:20px;">
@@ -342,7 +344,7 @@
         <button class="btn" id="dlQuickBtn">Quick Entry</button>
       </div>
       <button class="btn" id="dlAddBtn">+ New Deadline</button>
-      <button class="btn ghost" id="dlSetBtn">⚙ Course &amp; Reminder Settings</button>
+      <button class="btn ghost" id="dlSetBtn"><span aria-hidden="true">⚙</span> Settings</button>
     </div>
     <div class="dl-viz" id="dlViz" hidden></div>
     <div class="grid dl-single">
@@ -360,7 +362,7 @@
 </div>
 
 <div class="ob" id="onboardOverlay" hidden></div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
@@ -373,10 +375,14 @@
 <script src="stroke-text.js?v=7bd61e23"></script>
 <script src="curriculum-data.js?v=42ff7f24"></script>
 <script src="brand-voice.js?v=0008df32"></script>
+<script src="preferences-core.js?v=a4d5bb6e"></script>
+<script src="progress-core.js?v=354006fb"></script>
+<script src="preferences.js?v=dda7c9db"></script>
+<script src="progress.js?v=4bd899be"></script>
 <script src="profile-core.js?v=585ddc50"></script>
-<script src="dashboard-core.js?v=a558d80c"></script>
-<script src="dashboard.js?v=b3388439"></script>
+<script src="dashboard-core.js?v=9503f9f0"></script>
+<script src="dashboard.js?v=688425f9"></script>
 <script src="onboarding.js?v=9702bf2f"></script>
-<script src="app.js?v=1de8d065"></script>
+<script src="app.js?v=7c82f561"></script>
 </body>
 </html>

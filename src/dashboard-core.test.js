@@ -194,3 +194,28 @@ describe('copy', () => {
     expect(C.EMPTY.deadlines).toBe('Your schedule is clear. Enjoy the breathing room. You can add your next academic deadline whenever you\u2019re ready.');
   });
 });
+
+describe('greeting style (Cycle 4 preference)', () => {
+  it('warm is the default and unchanged', () => {
+    expect(C.greeting({ name: 'Rafi', hour: 9 })).toMatchObject({ heading: 'Good morning, Rafi.', support: 'Ready for a new day?' });
+    expect(C.greeting({ name: 'Rafi', hour: 9, style: 'warm' })).toEqual(C.greeting({ name: 'Rafi', hour: 9 }));
+    expect(C.greeting({ name: 'Rafi', hour: 9, style: 'nonsense' })).toEqual(C.greeting({ name: 'Rafi', hour: 9 }));
+  });
+  it('simple keeps the salutation and uses plain supporting lines', () => {
+    expect(C.greeting({ name: 'Rafi', hour: 9, style: 'simple' })).toMatchObject({ heading: 'Good morning, Rafi.', support: 'Your academic overview is ready.' });
+    expect(C.greeting({ name: 'Rafi', hour: 14, style: 'simple' })).toMatchObject({ heading: 'Good afternoon, Rafi.', support: 'View your current progress.' });
+    expect(C.greeting({ name: 'Rafi', hour: 20, style: 'simple' })).toMatchObject({ heading: 'Good evening, Rafi.', support: 'View your current progress.' });
+  });
+  it('simple on a return stays brief; warm keeps the welcome-back line', () => {
+    expect(C.greeting({ name: 'Rafi', hour: 9, kind: 'inactive', style: 'simple' })).toMatchObject({ heading: 'Welcome back, Rafi.', support: 'Your academic overview is ready.' });
+    expect(C.greeting({ name: 'Rafi', hour: 9, kind: 'inactive', style: 'warm' }).support).toBe('Pick up wherever you left off.');
+  });
+  it('no name: never a dangling comma or "undefined", in either style', () => {
+    ['warm', 'simple'].forEach(style => {
+      ['new', 'returning', 'regular'].forEach(kind => {
+        const g = C.greeting({ hour: 9, kind, style });
+        expect(g.heading).not.toMatch(/undefined|,\s*\./);
+      });
+    });
+  });
+});
