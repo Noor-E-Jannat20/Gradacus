@@ -2474,3 +2474,12 @@ fieldset[aria-invalid="true"] .ob-choice-body{border-color:#b5483c}
   .db-cgpa-block .db-sub{max-width:none}
   .db-message{padding-left:12px}
 }
+
+/* ---------- Cycle 3: brand voice ---------- */
+/* The Cycle 2 greeting block reuses the class .db-hero, which still carried the old two-column stat-hero grid, so the
+   greeting and section intro were squeezed into a narrow second column. Inside the page header it is a plain block. */
+#page-dashboard .editorial-pagehead .db-hero{display:block!important;padding-top:14px}
+/* "Your hard work is showing." line under the CGPA (only rendered when the recorded numbers confirm an increase) */
+.db-trend{margin-top:8px}
+.db-trend[hidden]{display:none!important}
+.db-trend b{display:block;font-weight:700;color:var(--ink)}

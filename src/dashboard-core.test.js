@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import '../brand-voice.js';
 import '../dashboard-core.js';
 
 const C = globalThis.GradacusDashboardCore;
@@ -21,12 +22,12 @@ describe('greeting', () => {
   it('uses the spec wording for each time of day', () => {
     expect(C.greeting({ name: 'Rafi', hour: 8 })).toMatchObject({ heading: 'Good morning, Rafi.', support: 'Ready for a new day?' });
     expect(C.greeting({ name: 'Rafi', hour: 14 })).toMatchObject({ heading: 'Good afternoon, Rafi.', support: 'Let\u2019s see how things are progressing.' });
-    expect(C.greeting({ name: 'Rafi', hour: 20 })).toMatchObject({ heading: 'Good evening, Rafi.', support: 'Ready to make a little progress?' });
+    expect(C.greeting({ name: 'Rafi', hour: 20 })).toMatchObject({ heading: 'Good evening, Rafi.', support: 'A quiet moment to review your progress.' });
   });
   it('new and returning users', () => {
     expect(C.greeting({ name: 'Rafi', hour: 9, kind: 'new' })).toMatchObject({ heading: 'Welcome, Rafi.', support: 'Your academic space is ready.' });
-    expect(C.greeting({ name: 'Rafi', hour: 9, kind: 'returning' })).toMatchObject({ heading: 'Welcome back, Rafi.', support: 'Let\u2019s pick up where you left off.' });
-    expect(C.greeting({ name: 'Rafi', hour: 9, kind: 'inactive' }).heading).toBe('Welcome back, Rafi.');
+    expect(C.greeting({ name: 'Rafi', hour: 9, kind: 'returning' })).toMatchObject({ heading: 'Welcome back, Rafi.', support: 'Pick up wherever you left off.' });
+    expect(C.greeting({ name: 'Rafi', hour: 9, kind: 'inactive' })).toMatchObject({ heading: 'Welcome back, Rafi.', support: 'Pick up wherever you left off.' });
   });
   it.each([undefined, null, '', '   ', 42])('never shows an awkward greeting without a name (%s)', n => {
     const g = C.greeting({ name: n, hour: 9 });
@@ -100,17 +101,20 @@ describe('contextMessage', () => {
     expect(m.text).toBe('Every academic journey starts somewhere. Let\u2019s establish your records.');
   });
   it('a "new" user who already has records is not told they are starting out', () => {
-    expect(C.contextMessage(facts({ gradedCount: 2, hasStanding: true, courseRows: 2 }), 'new').id).not.toBe('first-time');
+    expect((C.contextMessage(facts({ gradedCount: 2, hasStanding: true, courseRows: 2 }), 'new') || {}).id).not.toBe('first-time');
   });
-  it('approaching deadlines', () => {
-    const m = C.contextMessage(facts({ deadlines: { open: 2, approaching: 1 } }), 'regular');
-    expect(m.id).toBe('approaching');
-    expect(m.text).toBe('You have a few important dates approaching. Here\u2019s what deserves your attention.');
+  it('approaching deadlines state the real count and window', () => {
+    const one = C.contextMessage(facts({ deadlines: { open: 2, approaching: 1 } }), 'regular');
+    expect(one.id).toBe('approaching');
+    expect(one.text).toBe('One deadline is coming up in the next 7 days.');
+    expect(C.contextMessage(facts({ deadlines: { open: 4, approaching: 3 } }), 'regular').text).toBe('3 deadlines are coming up in the next 7 days.');
   });
   it('overdue is calm, never framed as failure, and outranks approaching', () => {
     const m = C.contextMessage(facts({ deadlines: { open: 2, overdue: 1, approaching: 1 } }), 'regular');
     expect(m.id).toBe('overdue');
-    expect(m.text).not.toMatch(/fail|behind|late|missed/i);
+    expect(m.text).not.toMatch(/fail|behind|late|missed|!/i);
+    expect(m.text).toBe('This deadline has passed. You can still update its status or review your schedule.');
+    expect(C.contextMessage(facts({ deadlines: { open: 3, overdue: 2 } }), 'regular').text).toBe('2 deadlines have passed. You can still update their status or review your schedule.');
   });
   it('completed tasks', () => {
     expect(C.contextMessage(facts({ deadlines: { completed: 3 } }), 'regular').id).toBe('completed');
@@ -125,10 +129,12 @@ describe('contextMessage', () => {
   it('incomplete records: prior CGPA entered without prior credits', () => {
     expect(C.contextMessage(facts({ gradedCount: 1, hasStanding: true, courseRows: 1, priorPartial: true }), 'regular').id).toBe('incomplete');
   });
-  it('no upcoming deadlines and nothing else to say', () => {
-    const m = C.contextMessage(facts({ gradedCount: 3, hasStanding: true, courseRows: 3 }), 'regular');
-    expect(m.id).toBe('clear');
-    expect(m.text).toBe('Enjoy the breathing room. Your schedule is currently clear.');
+  it('no upcoming deadlines: no hero message (the Upcoming Deadlines card already says the schedule is clear)', () => {
+    expect(C.contextMessage(facts({ gradedCount: 3, hasStanding: true, courseRows: 3 }), 'regular')).toBeNull();
+  });
+  it('the incomplete-records message does not reuse the profile wording', () => {
+    const m = C.contextMessage(facts({ gradedCount: 4, hasStanding: true, courseRows: 30 }), 'regular');
+    expect(m.text).toBe('Your course history is taking shape. Add your remaining course records whenever you\u2019re ready.');
   });
   it('does not claim a clear schedule while deadlines are open but not near', () => {
     expect(C.contextMessage(facts({ gradedCount: 3, hasStanding: true, courseRows: 3, deadlines: { open: 4 } }), 'regular')).toBeNull();
@@ -181,10 +187,10 @@ describe('contextActions and profileComplete', () => {
 
 describe('copy', () => {
   it('fixed intro strings match the brief', () => {
-    expect(C.LABEL).toBe('GRADACUS \u00b7 YOUR ACADEMIC SPACE');
-    expect(C.DESCRIPTION).toBe('You\u2019re moving through your academic journey, one semester at a time. Here\u2019s where things stand.');
+    expect(C.LABEL).toBe('A moment to take stock.');
+    expect(C.DESCRIPTION).toBe('See where you stand and what deserves your attention.');
     expect(C.EMPTY.cgpa).toBe('Your academic standing will appear here once you\u2019ve added your course records.');
     expect(C.EMPTY.semester).toBe('Set your current semester to make your academic overview more relevant.');
-    expect(C.EMPTY.deadlines).toBe('Your schedule is clear. Add an academic deadline whenever you\u2019re ready.');
+    expect(C.EMPTY.deadlines).toBe('Your schedule is clear. Enjoy the breathing room. You can add your next academic deadline whenever you\u2019re ready.');
   });
 });

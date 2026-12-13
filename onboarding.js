@@ -11,6 +11,8 @@
   'use strict';
   const Core = window.GradacusProfileCore;
   if (!Core) { console.error('profile-core.js did not load; onboarding is disabled.'); return; }
+  const Voice = window.GradacusVoice;   // shared wording (brand-voice.js loads first)
+  if (!Voice) { console.error('brand-voice.js did not load; onboarding is disabled.'); return; }
 
   const $ = id => document.getElementById(id);
   const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -122,7 +124,7 @@
     const where = ob.mode === 'guest' ? ' Your records stay on this device.' : '';
     return `<div class="ob-brand" aria-hidden="true">Gradacus</div>
       <h1 class="ob-title" id="obHeading" tabindex="-1">Welcome to Gradacus.</h1>
-      <p class="ob-lead">Your academic journey deserves a space of its own.</p>
+      <p class="ob-lead">${esc(Voice.PHILOSOPHY.secondary)}</p>
       <p class="ob-desc">Keep track of your courses, understand your academic progress, and plan what comes next. We'll help you get organised, one step at a time.</p>
       <div class="ob-actions">
         <button type="button" class="ob-btn primary" data-ob="start">Set Up My Academic Space</button>
@@ -172,8 +174,8 @@
           <label class="ob-choice"><input type="radio" name="records" value="manual"${ob.records === 'manual' ? ' checked' : ''}><span class="ob-choice-body"><b>I'll add courses myself</b><span>Start with an empty table and add courses one at a time on the CGPA page.</span></span></label>
         </div></fieldset>`;
     return `${stepper(2)}
-      <h2 class="ob-title sm" id="obHeading" tabindex="-1">Establish your records.</h2>
-      <p class="ob-sub">Choose how you would like to begin. You never need to upload a document, and you can skip this step.</p>
+      <h2 class="ob-title sm" id="obHeading" tabindex="-1">Start your course history.</h2>
+      <p class="ob-sub">Choose how you’d like to begin. You never need to upload a document, and you can skip this step.</p>
       <form class="ob-form" data-form="s2" novalidate>${body}
         <p class="ob-hint">${where}</p>
         <div class="ob-actions between">
@@ -362,7 +364,7 @@
       const show = nudgeOpen && !p;
       nudge.hidden = !show;
       if (show && !nudge.firstElementChild) {
-        nudge.innerHTML = `<div class="db-nudge-text"><b>Make Gradacus your own.</b><span>Add your name, degree and semester to personalise your space. It takes a minute, and you can skip any part.</span></div>
+        nudge.innerHTML = `<div class="db-nudge-text"><b>Your academic space is taking shape.</b><span>Complete your profile whenever you’re ready to make your dashboard more personal. It takes a minute, and you can skip any part.</span></div>
           <div class="db-nudge-actions"><button type="button" class="btn small" data-nudge="open">Set up my profile</button><button type="button" class="btn small ghost" data-nudge="dismiss">Not now</button></div>`;
       }
     }

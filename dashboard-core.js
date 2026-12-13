@@ -16,21 +16,27 @@
 (function (root) {
   'use strict';
 
+  // Shared wording (section intro, empty states) comes from brand-voice.js, which loads first.
+  const V = root.GradacusVoice;
+  if (!V) { console.error('brand-voice.js did not load; the dashboard copy is disabled.'); return; }
+
   const DAY_MS = 864e5;
   const RETURNING_AFTER_DAYS = 3;      // 3-13 days since the previous visit -> "Welcome back"
   const INACTIVE_AFTER_DAYS = 14;      // 14+ days -> "Welcome back ... pick up wherever you left off"
   const APPROACHING_DAYS = 7;          // an open deadline due within this window counts as "approaching"
 
-  const LABEL = 'GRADACUS \u00b7 YOUR ACADEMIC SPACE';
-  const DESCRIPTION = 'You\u2019re moving through your academic journey, one semester at a time. Here\u2019s where things stand.';
+  // The dashboard's section introduction (Cycle 3). The greeting below it is still personal (Cycle 2).
+  const LABEL = V.SECTIONS.dashboard.heading;
+  const DESCRIPTION = V.SECTIONS.dashboard.description;
 
   const EMPTY = {
     cgpa: 'Your academic standing will appear here once you\u2019ve added your course records.',
     semester: 'Set your current semester to make your academic overview more relevant.',
-    deadlines: 'Your schedule is clear. Add an academic deadline whenever you\u2019re ready.',
+    deadlines: V.joinEmpty(V.EMPTY.deadlines),
     grades: 'Your progress will appear here as you enter course grades.',
     progress: 'Degree progress will appear here once you\u2019ve added your course records.',
-    semesterPlan: 'No courses are planned for this semester yet.'
+    semesterPlan: 'No courses are planned for this semester yet.',
+    noSemester: 'No semester planned yet. Add a semester in the Degree Roadmap to begin.'
   };
 
   /* ---------- time and visit history ---------- */
@@ -105,7 +111,7 @@
   const SUPPORT = {
     morning: 'Ready for a new day?',
     afternoon: 'Let\u2019s see how things are progressing.',
-    evening: 'Ready to make a little progress?'
+    evening: 'A quiet moment to review your progress.'
   };
 
   // name may be empty: the greeting then simply has no name (never "Good morning, ." or "undefined")
@@ -116,8 +122,7 @@
     const kind = x.kind || 'regular';
     const withName = lead => lead + (name ? ', ' + name : '') + '.';
     if (kind === 'new') return { heading: withName('Welcome'), support: 'Your academic space is ready.', timeOfDay: tod, kind };
-    if (kind === 'returning') return { heading: withName('Welcome back'), support: 'Let\u2019s pick up where you left off.', timeOfDay: tod, kind };
-    if (kind === 'inactive') return { heading: withName('Welcome back'), support: 'You can pick up wherever you left off.', timeOfDay: tod, kind };
+    if (kind === 'returning' || kind === 'inactive') return { heading: withName('Welcome back'), support: 'Pick up wherever you left off.', timeOfDay: tod, kind };
     return { heading: withName(SALUTE[tod]), support: SUPPORT[tod], timeOfDay: tod, kind: 'regular' };
   }
 
@@ -155,15 +160,15 @@
     if (k === 'new' && !recordsStarted(f) && f.deadlines.open === 0 && f.deadlines.completed === 0)
       return { id: 'first-time', text: 'Every academic journey starts somewhere. Let\u2019s establish your records.' };
     if (f.deadlines.overdue > 0)
-      return { id: 'overdue', text: f.deadlines.overdue === 1 ? 'A deadline has passed its date. Complete it or adjust it whenever you\u2019re ready.' : 'A few deadlines have passed their dates. Complete or adjust them whenever you\u2019re ready.' };
+      return { id: 'overdue', text: (f.deadlines.overdue === 1 ? V.OVERDUE.title : f.deadlines.overdue + ' deadlines have passed.') + ' ' + (f.deadlines.overdue === 1 ? V.OVERDUE.text : 'You can still update their status or review your schedule.') };
     if (f.deadlines.approaching > 0)
-      return { id: 'approaching', text: 'You have a few important dates approaching. Here\u2019s what deserves your attention.' };
+      return { id: 'approaching', text: (f.deadlines.approaching === 1 ? 'One deadline is' : f.deadlines.approaching + ' deadlines are') + ' coming up in the next ' + APPROACHING_DAYS + ' days.' };
     if (f.deadlines.completed > 0)
-      return { id: 'completed', text: 'Your completed tasks are adding up. Keep moving at your own pace.' };
+      return { id: 'completed', text: 'Your completed tasks are adding up. Take things at your own pace.' };
     if (recordsStarted(f) && (f.priorPartial || f.courseRows > f.gradedCount))
-      return { id: 'incomplete', text: 'Your academic space is taking shape. Add your remaining course records whenever you\u2019re ready.' };
-    if (f.deadlines.open === 0)
-      return { id: 'clear', text: 'Enjoy the breathing room. Your schedule is currently clear.' };
+      return { id: 'incomplete', text: 'Your course history is taking shape. Add your remaining course records whenever you\u2019re ready.' };
+    // No "schedule is clear" message here any more: the Upcoming Deadlines card already says so when nothing is open,
+    // and saying it twice on one screen was redundant.
     return null;
   }
 

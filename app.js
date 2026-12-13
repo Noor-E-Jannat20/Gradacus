@@ -1,3 +1,5 @@
+// Shared wording (brand-voice.js loads before this file). Declared first because the start-up checks below use it.
+const Voice = window.GradacusVoice;
 const APP_SCHEMA_VERSION = 2;
 const CURRICULUM_DATA_VERSION = 'embedded-v1';
 
@@ -25,11 +27,11 @@ try {
 } catch (err) {
   console.error('Firebase failed to initialise:', err);
   document.getElementById('authError').textContent =
-    'Could not load the sign-in service. Check your internet connection and reload the page.';
+    Voice.AUTH.serviceUnavailable;
 }
 if (location.protocol === 'file:') {
   document.getElementById('authError').textContent =
-    'Sign-in does not work when this page is opened as a local file. Open it through http(s), e.g. localhost or your hosting URL.';
+    Voice.AUTH.localFile;
 }
 let currentUser = null;
 // One-time migration for users who were remembered under the old "stay logged
@@ -175,7 +177,7 @@ function render(){
   body.innerHTML = '';
 
   if (state.courses.length === 0){
-    body.innerHTML = '<tr class="empty-row"><td colspan="6">No courses yet — add one to start building your CGPA.</td></tr>';
+    body.innerHTML = `<tr class="empty-row"><td colspan="6"><b>${Voice.EMPTY.courses.title}</b><br>${Voice.EMPTY.courses.text}</td></tr>`;
   }
 
   state.courses.forEach(c => {
@@ -195,11 +197,11 @@ function render(){
 
     let actions = '';
     if (c.replaced){
-      actions = `<button class="icon-btn text-btn revert" data-action="revert" data-id="${c.id}" title="Undo repeat — restore this attempt">Undo Repeat</button>`;
+      actions = `<button class="icon-btn text-btn revert" data-action="revert" data-id="${c.id}" title="Undo repeat and restore the original attempt">Undo Repeat</button>`;
     } else {
       actions = `
         <button class="icon-btn text-btn" data-action="repeat" data-id="${c.id}" title="Repeat this course">Repeat</button>
-        <button class="icon-btn danger" data-action="delete" data-id="${c.id}" title="Remove row">✕</button>
+        <button class="icon-btn danger" data-action="delete" data-id="${c.id}" title="Remove this course">✕</button>
       `;
     }
 
@@ -278,20 +280,20 @@ function onRowAction(e){
     }
     state.courses.splice(idx, 1);
     render();
-    showToast('Course removed');
+    showToast('Course removed from your Course History');
   } else if (action === 'repeat'){
     course.replaced = true;
     course.included = false;
     const retake = newCourse(course.code, course.credits, course.id);
     state.courses.splice(idx + 1, 0, retake);
     render();
-    showToast(`Retake row added for ${course.code || 'course'} — old attempt excluded`);
+    showToast(`Retake added for ${course.code || 'this course'}. The earlier attempt no longer counts toward your CGPA.`);
   } else if (action === 'revert'){
     state.courses = state.courses.filter(c => c.repeatOf !== course.id);
     course.replaced = false;
     course.included = true;
     render();
-    showToast(`Repeat undone for ${course.code || 'course'} — original attempt restored`);
+    showToast(`Repeat undone for ${course.code || 'this course'}. The original attempt counts again.`);
   }
 }
 
@@ -347,8 +349,8 @@ function computeAndDisplay(){
   document.getElementById('creditsEarned').textContent = `${round1(earnedCredits)} / ${required}`;
   document.getElementById('gradFill').style.width = pct + '%';
   document.getElementById('gradPct').textContent = pct + '%';
-  document.getElementById('gradRemainText').textContent = `${round1(remaining)} credits left`;
-  document.getElementById('coursesLeft').textContent = remaining <= 0 ? '0 🎓' : Math.ceil(remaining / 3);
+  document.getElementById('gradRemainText').textContent = `${round1(remaining)} credits remaining`;
+  document.getElementById('coursesLeft').textContent = remaining <= 0 ? '0' : Math.ceil(remaining / 3);
 
   // degree-progress ring (concept board)
   const ring = document.getElementById('cgpaRing');
@@ -382,7 +384,7 @@ function runWhatIf(){
   const id = document.getElementById('wiCourse').value, letter = document.getElementById('wiGrade').value;
   const base = computeStats().cgpa;
   const target = state.courses.find(c => String(c.id) === id);
-  if (!target || base === null){ out.textContent = 'Add graded courses on the table first.'; return; }
+  if (!target || base === null){ out.textContent = 'Add at least one graded course to your Course History first.'; return; }
   const original = target.grade;
   target.grade = letter;                       // temporary: nothing is saved or re-rendered
   const next = computeStats().cgpa;
@@ -399,7 +401,8 @@ function showToast(msg){
   t.textContent = msg;
   t.classList.add('show');
   clearTimeout(showToast._timer);
-  showToast._timer = setTimeout(() => t.classList.remove('show'), 2400);
+  // longer messages stay a little longer so they can be read (2.4 s minimum, 7 s maximum)
+  showToast._timer = setTimeout(() => t.classList.remove('show'), Math.min(7000, Math.max(2400, String(msg).length * 55)));
 }
 
 function buildScaleTable(){
@@ -593,7 +596,7 @@ let isGuest = false;
 let cloudWasNew = false;
 function writeGuest(){
   try { localStorage.setItem(GUEST_KEY, JSON.stringify(state)); setSyncStatus('Saved locally', 'saved'); }
-  catch(err){ console.error('Guest save failed:', err); setSyncStatus('Changes could not be saved', 'error'); showToast('Changes could not be saved to this device. Browser storage may be full or blocked.'); }
+  catch(err){ console.error('Guest save failed:', err); setSyncStatus(Voice.SAVE.statusFailed, 'error'); showToast(Voice.SAVE.guestFailed); }
 }
 function readGuest(){
   try {
@@ -614,7 +617,7 @@ function saveState(){
   if (!currentUser || !stateLoaded) return;
   clearTimeout(saveTimer);
   pendingSaveUid = currentUser.uid;
-  setSyncStatus('Saving changes...', 'saving');
+  setSyncStatus('Saving changes\u2026', 'saving');
   saveTimer = setTimeout(flushSave, 500);
 }
 
@@ -661,8 +664,8 @@ async function flushSave(){
     setSyncStatus('All changes saved', 'saved');
   } catch(err){
     console.error('Save failed:', err);
-    setSyncStatus('Changes could not be saved', 'error');
-    showToast('Changes could not be saved. Check your connection and try again.');
+    setSyncStatus(Voice.SAVE.statusFailed, 'error');
+    showToast(Voice.SAVE.cloudFailed);
   }
 }
 
@@ -830,7 +833,7 @@ function rmRenderToolbar(){
   const earned = round1(computeStats().earnedCredits);
   rmEl('rmCurrentNote').textContent = manual
     ? 'Set by you.'
-    : (earned > 0 ? `Estimated from ${earned} credits earned. Change it if this is off.` : 'No completed credits yet, so you start at Semester 1.');
+    : (earned > 0 ? `Estimated from ${earned} credits earned. Change it if this doesn\u2019t look right.` : 'No completed credits yet, so this starts at Semester 1.');
 }
 
 /* ---------------- roadmap track (collapsed blocks) ---------------- */
@@ -889,7 +892,7 @@ function rmRenderDetail(){
       <span class="rm-row-cr">${c ? c.credits : 0} cr</span>
       <button type="button" class="icon-btn danger" data-remove="${rmEsc(code)}" aria-label="Remove ${rmEsc(c ? c.code : code)} from Semester ${sem.number}" title="Remove from this semester">✕</button>
     </div>`;
-  }).join('') : `<div class="rm-detail-empty">This semester is empty. Use “Add course” to plan it.</div>`;
+  }).join('') : `<div class="rm-detail-empty">No courses are planned for this semester yet. Use “Add course” to plan it.</div>`;
 
   box.innerHTML = `
     <div class="rm-detail-head">
@@ -1063,7 +1066,7 @@ function rmPrereqStatus(prereqCode, sem){
     const g = gradeFromLetter(c.grade);
     return g && g.point > 0;
   });
-  if (done) return { kind: 'done', text: 'Graded on your CGPA tab' };
+  if (done) return { kind: 'done', text: 'Graded in your Course History' };
   const planned = rmSemesterOf(prereqCode);
   if (planned){
     return planned.number < sem.number
@@ -1186,7 +1189,7 @@ function rmOpenPicker(semId){
             ${info.lab ? '<span class="tag lab">lab</span>' : ''}${info.project ? '<span class="tag project">project</span>' : ''}
             <span class="credit-badge">${info.credits}cr</span>
             ${np ? `<span class="rm-prq" title="Has prerequisites">${np} prerequisite${np === 1 ? '' : 's'}</span>` : ''}
-            ${completed ? '<span class="rm-prq done" title="Already graded on your CGPA tab">completed</span>' : ''}
+            ${completed ? '<span class="rm-prq done" title="Already graded in your Course History">completed</span>' : ''}
           </div>
           <div class="name">${rmEsc(info.name === CUSTOM_NAME_PLACEHOLDER ? '' : info.name)}</div>
         </div>
@@ -1396,7 +1399,7 @@ function syncCoursesToProgram(oldValue, newValue){
 document.getElementById('program').addEventListener('change', e => {
   const oldProgram = state.program;
   const newProgram = e.target.value;
-  if (oldProgram !== newProgram && !confirm('Switch degree? Untouched default courses that are not part of the new degree may be removed. Courses with grades, repeats, or custom entries will be kept.')) {
+  if (oldProgram !== newProgram && !confirm('Switch your degree program?\n\nSuggested courses you haven\u2019t touched that aren\u2019t part of the new degree will be removed. Courses with grades, repeats, and courses you added yourself will be kept.')) {
     e.target.value = oldProgram;
     return;
   }
@@ -1407,14 +1410,14 @@ document.getElementById('program').addEventListener('change', e => {
   const parts = [];
   if (added) parts.push(`${added} added`);
   if (removed) parts.push(`${removed} removed`);
-  showToast(parts.length ? `Degree switched — ${parts.join(', ')}` : 'Degree switched');
+  showToast(parts.length ? `Degree program switched: ${parts.join(', ')}.` : 'Degree program switched.');
 });
 
 document.getElementById('loadDefaultCoursesBtn').addEventListener('click', () => {
   const added = loadDefaultCoursesForProgram(state.program);
   render();
   saveState();
-  showToast(added ? `Added ${added} missing course${added===1?'':'s'} for this degree` : 'All default courses for this degree are already on the table');
+  showToast(added ? `Added ${added} suggested course${added===1?'':'s'} to your Course History. Add your grades whenever you\u2019re ready.` : 'All suggested courses for this degree are already in your Course History.');
 });
 document.getElementById('priorCgpa').addEventListener('input', e => { state.priorCgpa = e.target.value; computeAndDisplay(); saveState(); });
 document.getElementById('priorCredits').addEventListener('input', e => { state.priorCredits = e.target.value; computeAndDisplay(); saveState(); });
@@ -1429,7 +1432,7 @@ document.getElementById('addCourseBtn').addEventListener('click', () => {
 document.getElementById('scaleToggle').addEventListener('click', (e) => {
   const table = document.getElementById('scaleTable');
   table.classList.toggle('open');
-  e.target.textContent = table.classList.contains('open') ? 'hide grading scale' : 'show grading scale';
+  e.target.textContent = table.classList.contains('open') ? 'Hide Grading Scale' : 'View Grading Scale';
 });
 
 document.addEventListener('input', (e) => {
@@ -1460,15 +1463,15 @@ function setAuthMessage(msg, ok){
 
 function setAuthMode(mode){
   authMode = mode;
-  document.getElementById('authSubmit').textContent = mode === 'login' ? 'Log in' : 'Sign up';
-  document.getElementById('authHeading').textContent = mode === 'login' ? 'Welcome back.' : 'Begin your academic journey.';
+  document.getElementById('authSubmit').textContent = mode === 'login' ? 'Log In' : 'Create Account';
+  document.getElementById('authHeading').textContent = mode === 'login' ? 'Welcome back.' : 'Create your academic space.';
   document.getElementById('authSub').textContent = mode === 'login'
-    ? 'Continue where your academic journey left off.'
-    : 'Create an account to organise and sync your academic records.';
+    ? 'Pick up wherever you left off.'
+    : 'Create an account to organise and sync your academic records across devices.';
   document.getElementById('authSwitchText').textContent = mode === 'login'
     ? "Don't have an account?"
     : 'Already have an account?';
-  document.getElementById('authSwitchBtn').textContent = mode === 'login' ? 'Sign up' : 'Log in';
+  document.getElementById('authSwitchBtn').textContent = mode === 'login' ? 'Create an account' : 'Log in';
   document.getElementById('authPassword').setAttribute('autocomplete', mode === 'login' ? 'current-password' : 'new-password');
   document.getElementById('authForgot').style.display = mode === 'login' ? 'block' : 'none';
   const nudge = document.getElementById('signupNudge');
@@ -1489,15 +1492,19 @@ async function submitAuth(){
   setAuthMessage('');
 
   if (!auth){
-    setAuthMessage('The sign-in service failed to load. Check your connection and reload the page.');
+    setAuthMessage(Voice.AUTH.serviceUnavailable);
     return;
   }
-  if (!email || !password){
-    setAuthMessage('Enter both an email and a password.');
+  if (!email){
+    setAuthMessage(Voice.AUTH.emailNeeded);
+    return;
+  }
+  if (!password){
+    setAuthMessage(Voice.AUTH.passwordNeeded);
     return;
   }
   if (authMode === 'signup' && password.length < 6){
-    setAuthMessage('Password should be at least 6 characters.');
+    setAuthMessage(Voice.AUTH.passwordShort);
     return;
   }
 
@@ -1530,11 +1537,11 @@ document.getElementById('authSubmit').addEventListener('click', submitAuth);
 
 document.getElementById('authForgotBtn').addEventListener('click', async () => {
   const email = document.getElementById('authEmail').value.trim();
-  if (!auth){ setAuthMessage('The sign-in service failed to load. Reload the page.'); return; }
-  if (!email){ setAuthMessage('Enter your email above first, then click "Forgot password?".'); return; }
+  if (!auth){ setAuthMessage(Voice.AUTH.serviceUnavailable); return; }
+  if (!email){ setAuthMessage(Voice.AUTH.resetNeedsEmail); return; }
   try{
     await auth.sendPasswordResetEmail(email);
-    setAuthMessage('Password reset email sent — check your inbox (and spam).', true);
+    setAuthMessage(Voice.AUTH.resetSent, true);
   } catch(err){
     console.error('Reset error:', err);
     setAuthMessage(friendlyAuthError(err));
@@ -1558,7 +1565,7 @@ function setWelcomeMode(on){
   if (on){
     document.getElementById('welcomeEmail').textContent = (currentUser && currentUser.email) || '';
     document.getElementById('authHeading').textContent = window.gradacusProfile ? window.gradacusProfile.welcomeBack() : 'Welcome back.';
-    document.getElementById('authSub').textContent = 'Your session is still active. Pick up where you left off.';
+    document.getElementById('authSub').textContent = 'Your session is still active. Pick up wherever you left off.';
   } else {
     setAuthMode(authMode);
   }
@@ -1584,24 +1591,7 @@ document.getElementById('welcomeSignOutBtn').addEventListener('click', () => { s
 document.getElementById('retryLoadBtn').addEventListener('click', () => { if (auth && auth.currentUser) enterApp(auth.currentUser); });
 
 function friendlyAuthError(err){
-  const map = {
-    'auth/invalid-email': 'That email address looks invalid.',
-    'auth/missing-email': 'Enter your email address.',
-    'auth/missing-password': 'Enter your password.',
-    'auth/user-not-found': 'No account found with that email.',
-    'auth/wrong-password': 'Incorrect password.',
-    'auth/invalid-credential': 'Incorrect email or password.',
-    'auth/email-already-in-use': 'An account with that email already exists — try logging in instead.',
-    'auth/weak-password': 'Password should be at least 6 characters.',
-    'auth/user-disabled': 'This account has been disabled.',
-    'auth/too-many-requests': 'Too many attempts. Wait a few minutes and try again.',
-    'auth/network-request-failed': "Can't reach the sign-in service. Check your internet connection.",
-    'auth/operation-not-allowed': 'Email/password sign-in is not enabled for this Firebase project.',
-    'auth/unauthorized-domain': "This site's domain isn't in Firebase's authorised domains list.",
-    'auth/invalid-api-key': 'The Firebase API key is invalid.',
-    'auth/operation-not-supported-in-this-environment': 'Sign-in needs the page to be served over http(s) with browser storage enabled — it will not work from a local file.',
-  };
-  return map[err && err.code] || `Something went wrong (${(err && err.code) || 'unknown error'}). Please try again.`;
+  return Voice.authError(err && err.code);
 }
 
 function setUserBar(mode){
@@ -1667,7 +1657,7 @@ async function enterApp(user){
   const seq = ++authSeq;
   currentUser = user;
   stateLoaded = false;
-  setSyncStatus('Syncing your records...', 'saving');
+  setSyncStatus('Syncing your records\u2026', 'saving');
   const ok = await loadState();
   if (seq !== authSeq || currentUser !== user) return;   // user changed while loading
   stateLoaded = ok;
@@ -1686,9 +1676,9 @@ async function enterApp(user){
   setUserBar('user');
   if (window.gradacusProfile) window.gradacusProfile.prepare({ mode:'user', isNew: ok && cloudWasNew, loaded: ok });
   if (ok && !adopted) saveState();     // refreshes the server-side reminder index (nextReminderAt) and saved time zone
-  if (adopted){ saveState(); clearGuest(); showToast('Your local records were moved into your new account'); }
+  if (adopted){ saveState(); clearGuest(); showToast('Your records from this device have been added to your account.'); }
   document.getElementById('loadBanner').style.display = ok ? 'none' : 'flex';
-  setSyncStatus(ok ? 'All changes saved' : 'Changes could not be saved', ok ? 'saved' : 'error');
+  setSyncStatus(ok ? 'All changes saved' : Voice.SAVE.statusFailed, ok ? 'saved' : 'error');
   setAuthMessage('');
   document.getElementById('authEmail').value = '';
   document.getElementById('authPassword').value = '';
@@ -1761,7 +1751,7 @@ const course = id => D().courses.find(c => c.id === id);
 const prog = it => it.subtasks && it.subtasks.length ? Math.round(it.subtasks.filter(s => s.done).length / it.subtasks.length * 100) : (+it.progress || 0);
 const plural = (t, n) => n > 1 ? (/quiz$/i.test(t) ? t + 'zes' : t + 's') : t;
 const reminderHint = () => isGuest
-  ? 'Reminders are sent by email to your account address. Sign in to receive them.'
+  ? 'Reminders are sent by email to your account address. Log in to receive them.'
   : (D().prefs.emailRem === false
     ? 'Deadline email reminders are turned off. Turn them on in Course &amp; Reminder Settings to be emailed.'
     : `Reminders are emailed to ${currentUser && currentUser.email ? esc(currentUser.email) : 'your account address'}, even when this page is closed.`);
@@ -1793,7 +1783,7 @@ function cd(ms){
 function cdHtml(it){
   if (it.completedAt){
     const c = new Date(it.completedAt), diff = +due(it) - +c;
-    return `<span style="color:var(--green)">✓ Completed ${fmtDate(c)}${diff >= 0 ? ' (on time)' : ' (late)'}</span>`;
+    return `<span style="color:var(--green)">✓ Completed ${fmtDate(c)}${diff >= 0 ? ' (on time)' : ' (after the due time)'}</span>`;
   }
   const ms = +due(it) - Date.now();
   return `<span class="cd ${ms < 0 ? 'over' : ms < D().prefs.urgentH*36e5 ? 'soon' : ''}" data-due="${+due(it)}">${cd(ms)}</span>`;
@@ -1967,7 +1957,7 @@ function listView(){
   const g = {}; items().forEach(i => (g[bucket(i)] = g[bucket(i)] || []).push(i));
   const order = F.bucket === 'active' ? ['over','today','tomorrow','week','later'] : [F.bucket];
   const html = order.filter(k => g[k]).map(k => `<div class="dl-group"><h3 class="${k}">${BK[k]} <span>${g[k].length}</span></h3>${g[k].map(card).join('')}</div>`).join('');
-  return html || `<div class="dl-empty">${D().items.length ? 'No deadlines match these filters.' : 'Your schedule is clear. Add your first academic deadline to get started.'}</div>`;
+  return html || (D().items.length ? `<div class="dl-empty">${Voice.EMPTY.deadlinesFiltered}</div>` : `<div class="dl-empty"><b>${Voice.EMPTY.deadlines.title}</b><br>${Voice.EMPTY.deadlines.text}</div>`);
 }
 
 function timelineView(){
@@ -2095,17 +2085,17 @@ function openForm(it, pre){
   };
   function save(){
     const title = $('f_title').value.trim(), date = $('f_date').value, time = $('f_time').value || '23:59';
-    if (!title || !date){ showToast('Please enter a title and a due date'); return; }
+    if (!title || !date){ showToast('Add a title and a due date to save this deadline.'); return; }
     let courseId = $('f_course').value;
     if (courseId === '__new'){
-      const code = $('f_ccode').value.trim().toUpperCase(); if (!code){ showToast('Enter a course code'); return; }
+      const code = $('f_ccode').value.trim().toUpperCase(); if (!code){ showToast('Add a course code, or choose \u201cNo course\u201d.'); return; }
       let c = D().courses.find(c => c.code === code);
       if (!c){ c = { id: uid(), code, name: $('f_cname').value.trim(), color: COLORS[D().courses.length % COLORS.length] }; D().courses.push(c); }
       courseId = c.id;
     }
     let type = $('f_type').value;
     if (type === '__new'){
-      type = $('f_tnew').value.trim(); if (!type){ showToast('Enter a type name'); return; }
+      type = $('f_tnew').value.trim(); if (!type){ showToast('Add a name for the new deadline type.'); return; }
       const ex = types().find(t => t.toLowerCase() === type.toLowerCase());
       if (ex) type = ex; else D().customTypes.push(type);
     }
@@ -2125,7 +2115,7 @@ function openForm(it, pre){
         reminders: base.reminders.slice(), subtasks: base.subtasks.map(s => ({ id: uid(), text: s.text, done: s.done })) });
       D().items.push(o);
     }
-    commit(); closeModal(); showToast(it ? 'Deadline updated' : 'Deadline added');
+    commit(); closeModal(); showToast(it ? 'Deadline updated.' : 'Deadline added.');
   }
   setTimeout(() => $('f_title').focus(), 30);
 }
@@ -2164,14 +2154,14 @@ function openDetails(id){
     else if (t.dataset.addsub !== undefined) addSub();
     else if (t.dataset.edit !== undefined) openForm(it);
     else if (t.dataset.fin !== undefined){ toggleDone(id); openDetails(id); }
-    else if (t.dataset.del !== undefined){ if (!armed(t)) return; D().items = D().items.filter(o => o.id !== id); commit(); closeModal(); showToast('Deadline deleted'); }
-    else if (t.dataset.delall !== undefined){ if (!armed(t)) return; D().items = D().items.filter(o => o.id !== id && !(o.seriesId === it.seriesId && +due(o) > +due(it))); commit(); closeModal(); showToast('Deleted this and future occurrences'); }
+    else if (t.dataset.del !== undefined){ if (!armed(t)) return; D().items = D().items.filter(o => o.id !== id); commit(); closeModal(); showToast('Deadline deleted.'); }
+    else if (t.dataset.delall !== undefined){ if (!armed(t)) return; D().items = D().items.filter(o => o.id !== id && !(o.seriesId === it.seriesId && +due(o) > +due(it))); commit(); closeModal(); showToast('This deadline and its future occurrences were deleted.'); }
   };
 }
 function toggleDone(id){
   const it = find(id); if (!it) return;
   it.completedAt = it.completedAt ? null : new Date().toISOString();
-  commit(); showToast(it.completedAt ? 'Marked complete' : 'Reopened');
+  commit(); showToast(it.completedAt ? Voice.completedToast(it.title) : Voice.reopenedToast(it.title));
 }
 
 /* ---------- courses / types / preferences ---------- */
@@ -2181,13 +2171,13 @@ function openSettings(){
     <div class="field" style="margin-top:14px"><label>Your courses</label>
       ${cs.map(c => `<div class="dl-sub"><span style="width:12px;height:12px;border-radius:50%;background:${c.color};flex-shrink:0"></span><input type="text" data-cc="${c.id}" value="${esc(c.code)}" style="width:110px"><input type="text" data-cn="${c.id}" value="${esc(c.name)}" placeholder="Course name"><button class="icon-btn danger" data-dc="${c.id}" title="Delete course">✕</button></div>`).join('') || '<div class="hint">No courses yet.</div>'}
       <div style="display:flex;gap:8px;margin-top:8px"><input type="text" id="s_code" placeholder="Code" style="width:110px"><input type="text" id="s_name" placeholder="Course name"><button class="btn small" data-addc>Add</button></div>
-      <button class="btn small ghost" data-imp style="margin-top:8px">Import courses from my Course Planner</button></div>
+      <button class="btn small ghost" data-imp style="margin-top:8px">Import courses from my Degree Roadmap</button></div>
     <div class="field"><label>Deadline types</label>
       ${BASE.map(t => `<span class="dl-chip">${esc(t)}</span>`).join('')}${D().customTypes.map((t, i) => `<button class="dl-chip on" data-dt="${i}" title="Delete type">${esc(t)} ✕</button>`).join('')}
       <div style="display:flex;gap:8px;margin-top:4px"><input type="text" id="s_type" placeholder="New type, e.g. Lab report"><button class="btn small" data-addt>Add</button></div></div>
     <div class="field"><label>Default reminders for new deadlines</label><div id="s_rem"></div></div>
     <div class="field-row"><div class="field"><label>“Urgent” means due within</label><select id="s_urg">${[24,48,72].map(h => `<option value="${h}" ${P.urgentH === h ? 'selected' : ''}>${h} hours</option>`).join('')}</select></div>
-      <div class="field"><label>Deadline email reminders</label><button class="btn small ${P.emailRem && !isGuest ? '' : 'ghost'}" data-emailrem ${isGuest ? 'disabled' : ''}>${isGuest ? 'Sign in to use' : (P.emailRem ? 'On — click to turn off' : 'Off — click to turn on')}</button></div></div>
+      <div class="field"><label>Deadline email reminders</label><button class="btn small ${P.emailRem && !isGuest ? '' : 'ghost'}" data-emailrem ${isGuest ? 'disabled' : ''}>${isGuest ? 'Log in to use' : (P.emailRem ? 'On — click to turn off' : 'Off — click to turn on')}</button></div></div>
     <div class="hint">${reminderHint()}</div>`);
   remWidget('s_rem', P.defRem, saveState);
   b.onchange = e => {
@@ -2213,7 +2203,7 @@ function openSettings(){
         const code = (info.code || k).toUpperCase();
         if (!cs.some(c => c.code === code)){ cs.push({ id: uid(), code, name: info.name || '', color: COLORS[cs.length % COLORS.length] }); n++; }
       }));
-      commit(); openSettings(); showToast(n ? `Imported ${n} course${n > 1 ? 's' : ''}` : 'No new courses to import');
+      commit(); openSettings(); showToast(n ? `Imported ${n} course${n > 1 ? 's' : ''} from your Degree Roadmap.` : 'No new courses to import from your Degree Roadmap.');
     } else if (t.dataset.addt !== undefined){
       const v = $('s_type').value.trim(); if (v && !types().some(x => x.toLowerCase() === v.toLowerCase())) D().customTypes.push(v);
       commit(); openSettings();
@@ -2222,7 +2212,7 @@ function openSettings(){
       D().customTypes.splice(+t.dataset.dt, 1); commit(); openSettings();
     } else if (t.dataset.emailrem !== undefined){
       P.emailRem = !P.emailRem; commit(); openSettings();
-      showToast(P.emailRem ? 'Deadline email reminders are on' : 'Deadline email reminders are off');
+      showToast(P.emailRem ? 'Deadline email reminders are on.' : 'Deadline email reminders are off.');
     }
   };
 }
@@ -2313,7 +2303,7 @@ function init(){
   };
   $('dlContent').onclick = e => {
     const del = e.target.closest('[data-del]');
-    if (del){ e.stopPropagation(); if (!armed(del)) return; D().items = D().items.filter(o => o.id !== del.dataset.del); commit(); showToast('Deadline deleted'); return; }
+    if (del){ e.stopPropagation(); if (!armed(del)) return; D().items = D().items.filter(o => o.id !== del.dataset.del); commit(); showToast('Deadline deleted.'); return; }
     const chk = e.target.closest('[data-done]'); if (chk){ e.stopPropagation(); toggleDone(chk.dataset.done); return; }
     const cm = e.target.closest('[data-cm]');
     if (cm){ const k = +cm.dataset.cm; if (k) calMonth.setMonth(calMonth.getMonth() + k); else { calMonth = new Date(); calMonth.setDate(1); } renderContent(); return; }
@@ -2358,6 +2348,14 @@ function dbRender(){
     ? (EMPTY.cgpa || '')
     : graded + ' graded course' + (graded === 1 ? '' : 's') + ' counted';
 
+  // "Your hard work is showing." only when the recorded numbers confirm a higher CGPA than the previous CGPA the student entered
+  const trendEl = el('dbCgpaTrend');
+  if (trendEl){
+    const imp = hasStanding ? Voice.cgpaImprovement({ priorCgpa: state.priorCgpa, priorCredits: state.priorCredits, cgpa: st.cgpa, countedCredits: st.tableActiveCredits }) : null;
+    trendEl.hidden = !imp;
+    trendEl.innerHTML = imp ? `<b>${esc(imp.title)}</b> ${esc(imp.text)}` : '';
+  }
+
   // degree progress: only meaningful once there is something to measure
   const progressFill = el('dbProgressFill');
   if (hasStanding){
@@ -2390,8 +2388,8 @@ function dbRender(){
   const t0 = dn(new Date());
   let streak = 0;
   for (let k = doneDays.has(t0) ? t0 : t0 - 1; doneDays.has(k); k--) streak++;
-  el('dbStreakN').textContent = streak + '-day completion streak';
-  el('dbStreakNote').textContent = streak ? 'Consecutive days with at least one completed academic task.' : 'Complete an academic task to begin a completion streak.';
+  el('dbStreakN').textContent = streak ? streak + '-day completion streak' : 'Completion streak';
+  el('dbStreakNote').textContent = streak ? 'Consecutive days with at least one completed deadline.' : 'Complete a deadline to begin one.';
   el('dbStreak').classList.toggle('on', streak > 0);
 
   // upcoming deadlines
@@ -2418,7 +2416,7 @@ function dbRender(){
   if (!focus){
     el('dbSemester').innerHTML = semNow
       ? `<div class="dl-empty">${esc(EMPTY.semesterPlan || '')} <button type="button" class="text-link" data-goto="page-planner">Plan Semester</button></div>`
-      : hint + '<div class="dl-empty">No semester planned yet. Add a semester to begin mapping your degree.</div>';
+      : hint + `<div class="dl-empty">${esc(EMPTY.noSemester || '')}</div>`;
   } else {
     let total = 0, unknown = 0;
     const rows = focus.codes.map(code => {
@@ -2430,7 +2428,7 @@ function dbRender(){
     }).join('');
     const creditsText = focus.codes.length ? (round1(total) + ' credits' + (unknown ? ' · ' + unknown + ' course' + (unknown === 1 ? '' : 's') + ' without credit information' : '')) : '';
     el('dbSemester').innerHTML = (hint || '') + `<div class="db-sem-head"><b>${esc(focus.label)}${tag ? ' <small class="db-tag">' + esc(tag) + '</small>' : ''}</b><span>${esc(creditsText)}</span></div>` +
-      (rows || '<div class="dl-empty">No courses added to this semester yet.</div>');
+      (rows || `<div class="dl-empty">${esc(EMPTY.semesterPlan || '')}</div>`);
   }
 
   // grade snapshot
@@ -2485,10 +2483,12 @@ window.dlNotifications = function(){
   soon.sort((a, b) => a.t - b.t);          // soonest first
   const mk = (kind, { it, t }) => {
     const d = new Date(t), c = course(it.courseId), n = dayDiff(d);
-    const status = kind === 'over' ? cd(t - now)
-      : n === 0 ? 'Due today' : n === 1 ? 'Due tomorrow' : `Due in ${n} days`;
-    return { id: `${kind}:${it.id}:${t}`, kind, itemId: it.id, title: it.title || 'Untitled deadline', status,
-      meta: `${c ? c.code + ' · ' : ''}${it.type || 'Deadline'} · ${fmtDate(d)}, ${fmtTime(d)}` };
+    const name = it.title || 'Untitled deadline';
+    const meta = `${name} · ${c ? c.code + ' · ' : ''}${it.type || 'Deadline'} · ${fmtDate(d)}, ${fmtTime(d)}`;
+    if (kind === 'over')
+      return { id: `${kind}:${it.id}:${t}`, kind, itemId: it.id, title: Voice.OVERDUE.title, status: `Passed ${cd(t - now).replace(/^Overdue by /, '')} ago`, meta, note: Voice.OVERDUE.text };
+    return { id: `${kind}:${it.id}:${t}`, kind, itemId: it.id, title: Voice.approachingTitle(c && c.code, it.type),
+      status: n === 0 ? 'Due today' : n === 1 ? 'Due tomorrow' : `Due in ${n} days`, meta };
   };
   return over.map(o => mk('over', o)).concat(soon.map(o => mk('soon', o)));
 };
@@ -2563,9 +2563,9 @@ init();
     const pn = window.gradacusProfile ? window.gradacusProfile.menuName() : '';
     uMenu.innerHTML = guest
       ? `<div class="tb-head"><div class="tb-name">${esc(pn || 'Guest')}</div><div class="tb-sub">Guest account</div><div class="tb-sub">Data stays on this device</div>${sync ? `<div class="tb-sync ${syncCls()}">${esc(sync)}</div>` : ''}</div>
-         <div class="tb-list">${mi('profile', 'user', 'My profile')}${mi('settings', 'gear', 'Settings')}${mi('login', 'in', 'Log In')}${mi('signup', 'plus', 'Create Account')}</div>`
+         <div class="tb-list">${mi('profile', 'user', 'My profile')}${mi('settings', 'gear', 'Course &amp; Reminder Settings')}${mi('login', 'in', 'Log In')}${mi('signup', 'plus', 'Create Account')}</div>`
       : `<div class="tb-head"><div class="tb-name" title="${esc(pn || currentUser.email)}">${esc(pn || currentUser.email)}</div><div class="tb-sub">${esc(pn ? currentUser.email : 'Signed-in account')}</div>${sync ? `<div class="tb-sync ${syncCls()}">${esc(sync)}</div>` : ''}</div>
-         <div class="tb-list">${mi('profile', 'user', 'My profile')}${mi('settings', 'gear', 'Account settings')}${mi('welcome', 'home', 'Return to Welcome Page')}${mi('signout', 'out', 'Sign Out')}</div>`;
+         <div class="tb-list">${mi('profile', 'user', 'My profile')}${mi('settings', 'gear', 'Course &amp; Reminder Settings')}${mi('welcome', 'home', 'Return to Welcome Page')}${mi('signout', 'out', 'Sign Out')}</div>`;
   }
   uMenu.addEventListener('click', e => {
     const b = e.target.closest('[data-act]'); if (!b) return;
@@ -2594,12 +2594,12 @@ init();
     const all = list(), read = getRead(), unread = all.filter(x => !read.has(x.id)).length, MAX = 12;
     const rows = all.slice(0, MAX).map(x => `<li><button type="button" class="nt-item ${read.has(x.id) ? 'read' : 'unread'} ${x.kind}" data-nid="${esc(x.id)}" data-item="${esc(x.itemId)}">
         <span class="nt-dot" aria-hidden="true"></span>
-        <span class="nt-body"><span class="nt-title">${esc(x.title)}</span><span class="nt-status">${esc(x.status)}</span><span class="nt-meta">${esc(x.meta)}</span></span>
+        <span class="nt-body"><span class="nt-title">${esc(x.title)}</span><span class="nt-status">${esc(x.status)}</span><span class="nt-meta">${esc(x.meta)}</span>${x.note ? `<span class="nt-meta">${esc(x.note)}</span>` : ''}</span>
         <span class="sr-only">${read.has(x.id) ? 'Read' : 'Unread'}</span></button></li>`).join('');
     nPanel.innerHTML = `<div class="tb-phead"><h3>Notifications</h3>${unread ? '<button type="button" class="nt-markall">Mark all as read</button>' : ''}</div>`
       + (all.length
         ? `<ul class="nt-list">${rows}</ul>${all.length > MAX ? `<div class="nt-more">+${all.length - MAX} more in the Deadline Tracker</div>` : ''}<div class="tb-pfoot"><button type="button" class="nt-open">Open Deadline Tracker →</button></div>`
-        : '<div class="nt-empty">No new notifications. You\'re all caught up.</div>');
+        : `<div class="nt-empty">${esc(Voice.EMPTY.notifications)}</div>`);
   }
   nPanel.addEventListener('click', e => {
     if (e.target.closest('.nt-markall')){
