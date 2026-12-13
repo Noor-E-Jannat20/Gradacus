@@ -139,6 +139,19 @@
     // Deliberately says nothing about what the server holds: a dropped connection cannot prove the write did not arrive.
     cloudFailed: 'We couldn’t save your latest changes. Check your connection and try again.',
     statusFailed: 'Couldn’t save changes',
+    // No answer from the server yet: the changes are still on this page and are being retried, so this is not a failure and not a confirmation.
+    statusWaiting: 'Waiting to save',
+    cloudWaiting: 'We haven’t had a reply from the server yet, so your latest changes aren’t saved. They stay on this page, and we’ll keep trying. Please keep this tab open.',
+    // Signing out discards what this page holds.
+    leaveUnsaved: 'Some of your latest changes haven’t been saved yet. If you sign out now, they will be lost. Sign out anyway?',
+    // Records that were saved on this device while using Gradacus without an account.
+    adoptPending: 'Adding your records from this device to your account. They stay on this device until your account confirms it has them.',
+    adoptSaved: 'Your records from this device have been added to your account.',
+    adoptFailed: 'We couldn’t add your records from this device to your account yet. They are still saved on this device, and we’ll keep trying while this page is open.',
+    keptSeparate: 'This account already has saved records, so the records on this device were left as they are and not added. They remain on this device.',
+    guestUnreadable: 'We found records on this device that we couldn’t read. A copy has been kept aside so nothing is lost.',
+    // Saved records exist but this version cannot read them. app.js blocks every save in this state.
+    unreadableBanner: 'Your saved records are in a form this version can’t read, so saving is paused and they have not been changed. Please contact the site owner before making changes.',
     // Shown only while saving is blocked because the load failed (app.js never writes in that state).
     loadFailedBanner: 'We couldn’t load your saved records, so changes aren’t being saved right now. Your existing records have not been changed. Check your connection, then press Retry.'
   };

@@ -11,6 +11,8 @@
  *                 DEFAULT_TIMEZONE (default Asia/Dhaka)   DAILY_EMAIL_CAP (default 280)
  *                 CONCURRENCY (default 6)                 RUN_BUDGET_MS (default 240000)
  *                 TEST_EMAIL (optional email address to send an instant test reminder to)
+ *                 DIAGNOSTIC_VERBOSE (set to 1 to print account e-mail addresses and deadline titles in the first-pass diagnostic;
+ *                 off by default because GitHub Actions logs of a public repository are public)
  *                 LOOP_MINUTES (default 0 = single pass). When > 0 the runner stays alive that long and re-checks
  *                 every POLL_SECONDS (default 60), so reminders no longer depend on an external trigger firing.
  */
@@ -118,6 +120,7 @@ async function main() {
     }
   }
 
+  const verbose = env('DIAGNOSTIC_VERBOSE') === '1';
   async function diagnose() {
     if (totals.users !== 0) return;
     console.log(`[Diagnostic] No users had nextReminderAt <= ${Date.now()} (${new Date().toISOString()}). Checking Firestore collection...`);
@@ -136,8 +139,13 @@ async function main() {
             const dl = parsed && parsed.deadlines;
             if (dl) {
               const emailRem = dl.prefs && dl.prefs.emailRem !== undefined ? dl.prefs.emailRem : true;
-              const items = (dl.items || []).map(i => `"${i.title}" due:${i.due} rem:[${i.reminders || []}] done:${!!i.completedAt}`).join(' | ');
-              extra = `emailRem: ${emailRem}, deadlines (${(dl.items || []).length}): [${items}]`;
+              if (verbose) {
+                const items = (dl.items || []).map(i => `"${i.title}" due:${i.due} rem:[${i.reminders || []}] done:${!!i.completedAt}`).join(' | ');
+                extra = `emailRem: ${emailRem}, deadlines (${(dl.items || []).length}): [${items}]`;
+              } else {
+                const open = (dl.items || []).filter(i => !i.completedAt).length;
+                extra = `emailRem: ${emailRem}, deadlines: ${(dl.items || []).length} (${open} open)`;     // counts only: titles are private
+              }
             } else {
               extra = 'no deadlines in saved state';
             }
@@ -146,7 +154,11 @@ async function main() {
           }
 
           let accountEmail = '';
-          try { accountEmail = (await admin.auth().getUser(u.id)).email || 'no-email'; } catch(e) { accountEmail = 'auth-lookup-failed'; }
+          if (verbose) {
+            try { accountEmail = (await admin.auth().getUser(u.id)).email || 'no-email'; } catch(e) { accountEmail = 'auth-lookup-failed'; }
+          } else {
+            accountEmail = 'e-mail hidden';                  // addresses are personal data and these logs may be public
+          }
 
           if (nr == null) {
             console.log(`  - User ${u.id} (${accountEmail}): nextReminderAt is NOT set | ${extra}`);
@@ -168,21 +180,24 @@ async function main() {
 
 
   let passes = 0;
-  do {
-    passes++;
-    try { await pass(); }
-    catch (e) {                                       // a transient Firestore/network error must not kill a long-lived loop
-      if (!loopMs) throw e;
-      console.error(`pass ${passes} failed, will retry:`, e && e.message);
-    }
-    if (passes === 1) await diagnose();               // show Firestore state right away, not hours later
-    else if (passes % 10 === 0) console.log(`[heartbeat] pass ${passes}, ${new Date().toISOString()}, totals ${JSON.stringify(totals)}`);
-    if (loopMs && Date.now() - started + pollMs < loopMs) await sleep(pollMs); else break;
-  } while (true);
-  console.log(`completed ${passes} pass(es) in ${Math.round((Date.now() - started) / 1000)}s`);
-
-  await quota.flush();
-  transporter.close();
+  try {
+    do {
+      passes++;
+      try { await pass(); }
+      catch (e) {                                     // a transient Firestore/network error must not kill a long-lived loop
+        if (!loopMs) throw e;
+        console.error(`pass ${passes} failed, will retry:`, e && e.message);
+      }
+      if (passes === 1) await diagnose();             // show Firestore state right away, not hours later
+      else if (passes % 10 === 0) console.log(`[heartbeat] pass ${passes}, ${new Date().toISOString()}, totals ${JSON.stringify(totals)}`);
+      if (loopMs && Date.now() - started + pollMs < loopMs) await sleep(pollMs); else break;
+    } while (true);
+    console.log(`completed ${passes} pass(es) in ${Math.round((Date.now() - started) / 1000)}s`);
+  } finally {
+    // Emails already sent must be counted even if the run ended with an error, or the daily cap could be exceeded on the next run.
+    try { await quota.flush(); } catch (e) { console.error('could not save the e-mail counter:', e && e.message); }
+    transporter.close();
+  }
   if (quota.remaining() <= 0) console.warn(`daily email cap (${cap}) reached; remaining reminders wait for the next UTC day`);
   console.log('deadline reminders', JSON.stringify({ ...totals, tookMs: Date.now() - started, quotaUsed: quota.used() }));
 }

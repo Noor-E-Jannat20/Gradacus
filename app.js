@@ -584,8 +584,10 @@ function freshState(){
 // Saving is blocked until the user's data has loaded successfully, so a failed
 // load can never overwrite their cloud data with an empty/default state.
 let stateLoaded = false;
-let saveTimer = null;
-let pendingSaveUid = null;
+// Which signed-in account the in-memory records belong to. A save is only ever written to this account, so records
+// loaded for (or left over from) one account can never be written under another (sign-out in another tab, switching accounts).
+let stateOwnerUid = null;
+const Persist = window.GradacusPersistence;
 
 function setSyncStatus(text, cls=''){
   const el = document.getElementById('syncStatus');
@@ -602,120 +604,141 @@ function writeGuest(){
   try { localStorage.setItem(GUEST_KEY, JSON.stringify(state)); setSyncStatus('Saved locally', 'saved'); }
   catch(err){ console.error('Guest save failed:', err); setSyncStatus(Voice.SAVE.statusFailed, 'error'); showToast(Voice.SAVE.guestFailed); }
 }
+// Records on this device that cannot be read are never silently discarded: a copy is kept under GUEST_KEY + '.unreadable'
+// before anything can overwrite them, and the student is told once.
+let guestUnreadableNotice = false;
 function readGuest(){
+  let raw = null;
   try {
-    const raw = localStorage.getItem(GUEST_KEY);
+    raw = localStorage.getItem(GUEST_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    return parsed && Array.isArray(parsed.courses) ? parsed : null;
-  } catch(err){ console.error('Guest load failed:', err); return null; }
+    if (parsed && Array.isArray(parsed.courses)) return parsed;
+  } catch(err){ console.error('Guest load failed:', err); }
+  if (raw){ Persist.preserveUnreadable(localStorage, GUEST_KEY, raw); guestUnreadableNotice = true; }
+  return null;
 }
 function clearGuest(){ try { localStorage.removeItem(GUEST_KEY); } catch(_){} }
-function guestHasWork(g){
-  return !!g && ((g.courses||[]).length > 0 || (g.planner && (g.planner.semesters||[]).some(x => x.codes && x.codes.length))
-    || ((g.deadlines && g.deadlines.items) || []).length > 0 || String(g.priorCgpa||'') !== '' || String(g.priorCredits||'') !== '');
+const guestHasWork = g => Persist.guestHasWork(g);
+function announceGuestRecovery(){
+  if (!guestUnreadableNotice) return;
+  guestUnreadableNotice = false;
+  showToast(Voice.SAVE.guestUnreadable);
 }
 
 function saveState(){
   if (window.gradacusProgress) window.gradacusProgress.afterChange();   // progress recognition looks at what really changed
   if (isGuest && stateLoaded){ writeGuest(); return; }
   if (!currentUser || !stateLoaded) return;
-  clearTimeout(saveTimer);
-  pendingSaveUid = currentUser.uid;
-  setSyncStatus('Saving changes\u2026', 'saving');
-  saveTimer = setTimeout(flushSave, 500);
+  saveQueue.markDirty();
 }
 
-// ---- deadline email reminders: server-side index ----
-// The reminder emails are sent by a scheduled Cloud Function (see /functions), not by this page.
-// To find users with a reminder due without scanning every account, each save also stores the time of
-// the next pending reminder (epoch ms) on the user document. Keep this in step with nextReminderTime()
-// in functions/lib/reminders.js.
-const REMINDER_GRACE_MS = 45 * 60 * 1000;
-function computeNextReminderAt(){
-  const d = state && state.deadlines;
-  if (!d || !Array.isArray(d.items) || (d.prefs && d.prefs.emailRem === false)) return null;
-  const now = Date.now();
-  let next = null;
-  d.items.forEach(it => {
-    if (!it || it.completedAt) return;
-    const t = new Date(it.due).getTime();
-    if (!(t > now)) return;                                   // overdue or invalid: no reminders
-    (Array.isArray(it.reminders) ? it.reminders : []).forEach(m => {
-      m = Number(m);
-      if (!(m > 0)) return;
-      const fireAt = t - m * 60000;
-      if (fireAt + REMINDER_GRACE_MS <= now) return;           // too old to be sent any more
-      if (next === null || fireAt < next) next = fireAt;
-    });
-  });
-  return next;
-}
-
-async function flushSave(){
-  clearTimeout(saveTimer);
-  if (!pendingSaveUid || !db) return;
-  const uid = pendingSaveUid;
-  pendingSaveUid = null;
-  try{
-    state.schemaVersion = APP_SCHEMA_VERSION;
-    state.curriculumVersion = CURRICULUM_DATA_VERSION;
-    const nextReminderAt = computeNextReminderAt();
-    await db.collection('users').doc(uid).set(
-      { data: JSON.stringify(state),
-        nextReminderAt: nextReminderAt === null ? firebase.firestore.FieldValue.delete() : nextReminderAt },
-      { merge: true }
-    );
-    setSyncStatus('All changes saved', 'saved');
-  } catch(err){
-    console.error('Save failed:', err);
-    setSyncStatus(Voice.SAVE.statusFailed, 'error');
-    showToast(Voice.SAVE.cloudFailed);
+// ---- cloud saving ----
+// All account saves go through one queue (persistence-core.js): one write at a time, in order, and "saved" is shown
+// only once the server has confirmed the write. If no confirmation arrives the status says so, the changes stay marked
+// as unsaved, and the save is retried (and re-sent the moment the browser reports it is back online).
+let adoptionVersion = null;        // the save that carries records moved in from this device; the device copy is removed only after it is confirmed
+let failureAnnounced = false;      // one message per run of failures, not one per retry
+function onSaveStatus(status){
+  if (!currentUser || isGuest) return;
+  if (status === 'saved'){ failureAnnounced = false; setSyncStatus('All changes saved', 'saved'); }
+  else if (status === 'saving'){ setSyncStatus('Saving changes\u2026', 'saving'); }
+  else if (status === 'waiting' || status === 'failed'){
+    setSyncStatus(status === 'waiting' ? Voice.SAVE.statusWaiting : Voice.SAVE.statusFailed, status === 'waiting' ? 'saving' : 'error');
+    if (!failureAnnounced){
+      failureAnnounced = true;
+      showToast(adoptionVersion !== null ? Voice.SAVE.adoptFailed : (status === 'waiting' ? Voice.SAVE.cloudWaiting : Voice.SAVE.cloudFailed));
+    }
   }
 }
+const saveQueue = Persist.makeSaveQueue({
+  getSnapshot: () => {
+    if (!currentUser || isGuest || !stateLoaded || stateOwnerUid !== currentUser.uid) return null;   // nothing may be written
+    state.schemaVersion = APP_SCHEMA_VERSION;
+    state.curriculumVersion = CURRICULUM_DATA_VERSION;
+    return { uid: currentUser.uid, json: JSON.stringify(state), nextReminderAt: Persist.nextReminderAt(state, Date.now()) };
+  },
+  // Resolves only when Firestore has acknowledged the write (this app does not enable offline persistence).
+  write: snap => db.collection('users').doc(snap.uid).set(
+    { data: snap.json,
+      nextReminderAt: snap.nextReminderAt === null ? firebase.firestore.FieldValue.delete() : snap.nextReminderAt },
+    { merge: true }),
+  onStatus: onSaveStatus,
+  isOnline: () => navigator.onLine !== false
+});
+saveQueue.onSaved(version => {
+  if (adoptionVersion !== null && version >= adoptionVersion){
+    adoptionVersion = null;
+    clearGuest();                                   // the account now holds these records: only now is the device copy removed
+    showToast(Voice.SAVE.adoptSaved);
+  }
+});
+const flushSave = () => saveQueue.flush();
+window.addEventListener('online', () => saveQueue.notifyOnline());
+window.addEventListener('offline', () => { if (saveQueue.hasUnsaved()) setSyncStatus(Voice.SAVE.statusWaiting, 'saving'); });
+// Closing the tab with changes the server has not confirmed: let the browser ask first.
+window.addEventListener('beforeunload', e => {
+  if (currentUser && !isGuest && saveQueue.hasUnsaved()){ e.preventDefault(); e.returnValue = ''; }
+});
 
 // Don't lose the last few edits when the tab is closed or hidden.
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') flushSave();
 });
 
-// Returns true if the user's data was loaded (or they are a genuinely new account).
+// Brings an older or hand-edited saved state up to the shape this version expects (used for cloud records and for
+// records moved in from this device). Only fills in what is missing; never removes anything.
+function normalizeLoadedState(parsed){
+  parsed.schemaVersion = APP_SCHEMA_VERSION;
+  parsed.curriculumVersion = parsed.curriculumVersion || CURRICULUM_DATA_VERSION;
+  if (!parsed.planner || !Array.isArray(parsed.planner.semesters)){
+    parsed.planner = defaultPlanner();
+  }
+  if (!parsed.customCourses) {
+    parsed.customCourses = {};
+  } else {
+    // migrate old custom courses that used code as key
+    Object.keys(parsed.customCourses).forEach(k => {
+       if (!parsed.customCourses[k].isCustom) {
+           parsed.customCourses[k].isCustom = true;
+           parsed.customCourses[k].code = k;
+           parsed.customCourses[k].tag = 'custom';
+       }
+    });
+  }
+  return parsed;
+}
+
+// Returns true if the user's data was loaded (or they are a genuinely new account). cloudKind says which.
+// Anything saved that this version cannot read is NOT treated as a new account: saving stays blocked so it is never overwritten.
+const LOAD_TIMEOUT_MS = 20000;
+let cloudKind = null;
 async function loadState(){
   if (!currentUser) return false;
   cloudWasNew = false;
+  cloudKind = null;
   try{
-    const doc = await db.collection('users').doc(currentUser.uid).get();
-    if (doc.exists && doc.data().data){
-      const parsed = JSON.parse(doc.data().data);
-      if (parsed && Array.isArray(parsed.courses)){
-        parsed.schemaVersion = APP_SCHEMA_VERSION;
-        parsed.curriculumVersion = parsed.curriculumVersion || CURRICULUM_DATA_VERSION;
-        if (!parsed.planner || !Array.isArray(parsed.planner.semesters)){
-          parsed.planner = defaultPlanner();
-        }
-        if (!parsed.customCourses) {
-          parsed.customCourses = {};
-        } else {
-          // migrate old custom courses that used code as key
-          Object.keys(parsed.customCourses).forEach(k => {
-             if (!parsed.customCourses[k].isCustom) {
-                 parsed.customCourses[k].isCustom = true;
-                 parsed.customCourses[k].code = k;
-                 parsed.customCourses[k].tag = 'custom';
-             }
-          });
-        }
-        state = parsed;
-        return true;
-      }
+    if (!db) throw new Error('Firestore is not available');
+    const doc = await Persist.withTimeout(db.collection('users').doc(currentUser.uid).get(), LOAD_TIMEOUT_MS);
+    const found = Persist.classifyCloudDoc(doc.exists, doc.exists ? doc.data().data : undefined);
+    cloudKind = found.kind;
+    if (found.kind === Persist.CLOUD.UNREADABLE){
+      console.error('Saved records could not be read; saving is blocked so they are not overwritten.');
+      state = freshState();
+      return false;
     }
-    // No saved document: brand-new account. Start with the default degree's courses.
+    if (found.kind === Persist.CLOUD.OK){
+      state = normalizeLoadedState(found.state);
+      return true;
+    }
+    // No saved records: brand-new account. Start with the default degree's courses.
     cloudWasNew = true;
     state = freshState();
     loadDefaultCoursesForProgram(state.program);
     return true;
   } catch(err){
     console.error('Load failed:', err);
+    cloudKind = null;
     state = freshState();
     return false;
   }
@@ -1555,7 +1578,9 @@ document.getElementById('authForgotBtn').addEventListener('click', async () => {
 
 async function signOutUser(){
   if (!auth) return;
-  await flushSave();          // don't drop edits made in the last half-second
+  const saved = await flushSave();          // don't drop edits made in the last half-second
+  // Signing out discards what this page holds: if the server has not confirmed the latest changes, ask first.
+  if (!saved && saveQueue.hasUnsaved() && !window.confirm(Voice.SAVE.leaveUnsaved)) return;
   await auth.signOut();
 }
 
@@ -1609,6 +1634,8 @@ function setUserBar(mode){
 function enterGuest(){
   authSeq++;
   currentUser = null;
+  stateOwnerUid = null;
+  saveQueue.reset();
   isGuest = true;
   const saved = readGuest();
   const isNewGuest = !saved;
@@ -1636,6 +1663,7 @@ function enterGuest(){
   if (window.dlRender) dlRender();
   window.scrollTo(0, 0);
   if (window.gradacusProfile) window.gradacusProfile.enter({ mode:'guest' });
+  announceGuestRecovery();
 }
 
 function leaveGuestForAuth(mode){
@@ -1663,17 +1691,23 @@ let authSeq = 0;
 async function enterApp(user){
   const seq = ++authSeq;
   currentUser = user;
+  stateOwnerUid = null;
+  saveQueue.reset();                       // nothing queued for an earlier account may reach this one
+  adoptionVersion = null;
+  failureAnnounced = false;
   stateLoaded = false;
   setSyncStatus('Syncing your records\u2026', 'saving');
   const ok = await loadState();
   if (seq !== authSeq || currentUser !== user) return;   // user changed while loading
   stateLoaded = ok;
+  stateOwnerUid = ok ? user.uid : null;
   isGuest = false;
+
+  // Records saved on this device (guest mode): moved into a brand-new account, left alone if the account already has records.
+  const guest = ok ? readGuest() : null;
+  const plan = Persist.planGuestTransfer({ cloudKind, hasWork: guestHasWork(guest) });
   let adopted = false;
-  if (ok && cloudWasNew){
-    const g = readGuest();
-    if (guestHasWork(g)){ state = g; adopted = true; }
-  }
+  if (plan === 'adopt'){ state = normalizeLoadedState(guest); adopted = true; }
   if (window.dlEnsure) dlEnsure();
   if (window.gradacusPrefs) window.gradacusPrefs.apply();     // this account's preferences, before anything is shown
 
@@ -1683,10 +1717,15 @@ async function enterApp(user){
   document.getElementById('userEmail').textContent = user.email;
   setUserBar('user');
   if (window.gradacusProfile) window.gradacusProfile.prepare({ mode:'user', isNew: ok && cloudWasNew, loaded: ok });
-  if (ok && !adopted) saveState();     // refreshes the server-side reminder index (nextReminderAt) and saved time zone
-  if (adopted){ saveState(); clearGuest(); showToast('Your records from this device have been added to your account.'); }
-  document.getElementById('loadBanner').style.display = ok ? 'none' : 'flex';
-  setSyncStatus(ok ? 'All changes saved' : Voice.SAVE.statusFailed, ok ? 'saved' : 'error');
+  if (ok){
+    saveState();                           // refreshes the server-side reminder index (nextReminderAt) and saved time zone
+    if (adopted){
+      adoptionVersion = saveQueue.version();   // the device copy stays until the server confirms this save (see saveQueue.onSaved)
+      showToast(Voice.SAVE.adoptPending);
+    }
+  }
+  setLoadBanner(ok ? null : (cloudKind === Persist.CLOUD.UNREADABLE ? 'unreadable' : 'failed'));
+  if (!ok) setSyncStatus(Voice.SAVE.statusFailed, 'error');
   setAuthMessage('');
   document.getElementById('authEmail').value = '';
   document.getElementById('authPassword').value = '';
@@ -1694,6 +1733,18 @@ async function enterApp(user){
   renderPlanner();
   if (window.dlRender) dlRender();
   if (window.gradacusProfile) window.gradacusProfile.enter({ mode:'user' });
+  if (plan === 'keep-separate') showToast(Voice.SAVE.keptSeparate);
+  announceGuestRecovery();
+}
+
+// The banner shown when records could not be loaded. 'failed' = the default text in index.html; 'unreadable' = saved records
+// exist but this version cannot read them; null hides it.
+const loadBannerEl = document.getElementById('loadBanner');
+const loadBannerDefault = loadBannerEl.querySelector('span').innerHTML;
+function setLoadBanner(kind){
+  const span = loadBannerEl.querySelector('span');
+  if (kind === 'unreadable') span.textContent = Voice.SAVE.unreadableBanner; else span.innerHTML = loadBannerDefault;
+  loadBannerEl.style.display = kind ? 'flex' : 'none';
 }
 
 if (auth){
@@ -1720,10 +1771,13 @@ if (auth){
       if (window.gradacusProfile) window.gradacusProfile.hide();
       setWelcomeMode(false);
       stateLoaded = false;
+      stateOwnerUid = null;
+      saveQueue.reset();
+      adoptionVersion = null;
       setSyncStatus('Not synced');
       state = freshState();
       if (window.gradacusPrefs) window.gradacusPrefs.apply();   // one account's preferences never linger on the sign-in screen
-      document.getElementById('loadBanner').style.display = 'none';
+      setLoadBanner(null);
       document.getElementById('authOverlay').style.display = 'flex';
       document.getElementById('appRoot').style.display = 'none';
     }

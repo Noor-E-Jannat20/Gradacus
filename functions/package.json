@@ -1,0 +1,18 @@
+{
+  "name": "gradacus-reminders",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Deadline reminder runner (GitHub Actions). CommonJS on purpose: the project root is an ES-module package.",
+  "type": "commonjs",
+  "main": "run-reminders.js",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "check": "node check-deps.js",
+    "check:env": "node check-deps.js --env",
+    "test": "node check-deps.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^12.7.0",
+    "nodemailer": "^6.9.16"
+  }
+}
