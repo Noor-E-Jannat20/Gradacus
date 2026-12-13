@@ -85,6 +85,8 @@ document.addEventListener('click', e => {
   const activePage = () => (tabs.find(t => t.classList.contains('active')) || tabs[0]).dataset.page;
   let seg = null, small = null;
 
+  // colours come from the design tokens in styles.css (no hard-coded palette here)
+  const token = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   function build(){
     const isSmall = window.innerWidth <= 600;
     if (seg && small === isSmall) return;
@@ -94,7 +96,7 @@ document.addEventListener('click', e => {
     seg = window.RubberSegment(host, {
       items, defaultValue: value, ariaLabel: 'Sections',
       size: isSmall ? 'sm' : 'md', equalSlots: false, radius: 999, inset: 4,
-      trackColor: '#0c0730', thumbColor: '#5046e4', textColor: '#f4f0ff', activeTextColor: '#ffffff',
+      trackColor: token('--sb-2'), thumbColor: token('--parch-2'), textColor: token('--on-sb'), activeTextColor: token('--ink'),
       stretch: 100, squash: 3, speed: 1, glide: 75, draggable: true,
       onChange: page => { const t = tabs.find(x => x.dataset.page === page); if (t) t.click(); }
     });
@@ -104,6 +106,9 @@ document.addEventListener('click', e => {
   window.addEventListener('resize', build);
   build();
 })();
+
+/* design-token reader: colours live in styles.css (:root), never hard-coded here */
+const cssToken = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 
 const GRADE_SCALE = [
   {min:97, letter:'A+', point:4.0},
@@ -121,11 +126,8 @@ const GRADE_SCALE = [
   {min:-Infinity, letter:'F', point:0.0},
 ];
 
-const GRADE_COLOR = {
-  'A+':'#f4f0ff','A':'#f4f0ff','A-':'#ba9cff','B+':'#ba9cff','B':'#ba9cff',
-  'B-':'#9382ff','C+':'#a8a6b7','C':'#a8a6b7','C-':'#a8a6b7',
-  'D+':'#918ea0','D':'#918ea0','D-':'#918ea0','F':'#918ea0'
-};
+const GRADE_TOKEN = {'A+':'--ok','A':'--ok','A-':'--sb','B+':'--sb','B':'--sb','B-':'--med','C+':'--med','C':'--med','C-':'--med','D+':'--hi','D':'--hi','D-':'--hi','F':'--hi'};
+const GRADE_COLOR = new Proxy({}, { get: (_, k) => GRADE_TOKEN[k] ? cssToken(GRADE_TOKEN[k]) : cssToken('--muted') });
 
 function gradeFromLetter(letter){
   if (!letter) return null;
@@ -190,7 +192,7 @@ function render(){
     const grade = gradeFromLetter(c.grade);
     const pointHtml = grade
       ? `<span class="grade-pill" style="color:${GRADE_COLOR[grade.letter]}; border:1px solid ${GRADE_COLOR[grade.letter]}66; background:${GRADE_COLOR[grade.letter]}14;">${grade.point.toFixed(1)}</span>`
-      : `<span class="grade-pill" style="color:var(--text-dim); border:1px solid var(--line);">—</span>`;
+      : `<span class="grade-pill" style="color:var(--muted); border:1px solid var(--rule);">—</span>`;
 
     const gradeOptions = ['<option value="">--</option>']
       .concat(GRADE_SCALE.map(g => `<option value="${g.letter}" ${c.grade===g.letter?'selected':''}>${g.letter} (${g.point.toFixed(1)})</option>`))
@@ -267,7 +269,7 @@ function renderGradePillOnly(id){
   const pillCell = row.children[3];
   pillCell.innerHTML = grade
     ? `<span class="grade-pill" style="color:${GRADE_COLOR[grade.letter]}; border:1px solid ${GRADE_COLOR[grade.letter]}66; background:${GRADE_COLOR[grade.letter]}14;">${grade.point.toFixed(1)}</span>`
-    : `<span class="grade-pill" style="color:var(--text-dim); border:1px solid var(--line);">—</span>`;
+    : `<span class="grade-pill" style="color:var(--muted); border:1px solid var(--rule);">—</span>`;
 }
 
 function onRowAction(e){
@@ -1789,7 +1791,16 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const BASE = ['Assignment','Quiz','Exam','Project','Presentation','Other'];
 const PRIO = { low:{l:'Low',c:'#6b5d52',w:0}, medium:{l:'Med',c:'#7d420f',w:1}, high:{l:'High',c:'#b5483c',w:2} };
-const COLORS = ['#9382ff','#e59cff','#9cb2ff','#ba9cff','#cdccd0','#7d62ff','#c4b5fd','#a8a6b7'];
+// Course colours are saved with the course, so they must be literal values: this is the earth-tone
+// palette (mirrors --c1..--c8 in styles.css). Courses saved before Cycle 6 carry the old violet
+// palette; those are mapped to the matching earth tone at render time (stored data is not rewritten).
+const COLORS = ['#6b4430','#b5483c','#c9772e','#5f7d4e','#8a6b56','#a0714f','#7d8a5a','#9a8c80'];
+const LEGACY_COURSE_COLORS = ['#9382ff','#e59cff','#9cb2ff','#ba9cff','#cdccd0','#7d62ff','#c4b5fd','#a8a6b7'];
+function cColor(c){
+  const v = c && c.color; if (!v) return 'var(--muted)';
+  const i = LEGACY_COURSE_COLORS.indexOf(String(v).toLowerCase());
+  return i >= 0 ? COLORS[i] : v;
+}
 const PRESETS = [10080,4320,1440,720,60];
 const WD = ['sun','mon','tue','wed','thu','fri','sat'];
 const MON = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
@@ -1848,7 +1859,7 @@ function cd(ms){
 function cdHtml(it){
   if (it.completedAt){
     const c = new Date(it.completedAt), diff = +due(it) - +c;
-    return `<span style="color:var(--green)">✓ Completed ${fmtDate(c)}${diff >= 0 ? ' (on time)' : ' (after the due time)'}</span>`;
+    return `<span style="color:var(--ok)">✓ Completed ${fmtDate(c)}${diff >= 0 ? ' (on time)' : ' (after the due time)'}</span>`;
   }
   const ms = +due(it) - Date.now();
   return `<span class="cd ${ms < 0 ? 'over' : ms < D().prefs.urgentH*36e5 ? 'soon' : ''}" data-due="${+due(it)}">${cd(ms)}</span>`;
@@ -1904,8 +1915,8 @@ function renderViz(){
   const tip = c => `${fmtDay(c.d, 'long', 'short')}: ${c.its.length} due` + (c.its.length ? ' - ' + c.its.map(i => i.title).join(', ') : '');
   const lineChart = `<div class="vz-line">
       <svg viewBox="0 0 700 100" preserveAspectRatio="none" aria-hidden="true">
-        <defs><linearGradient id="vzArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9382ff" stop-opacity=".35"/><stop offset="1" stop-color="#9382ff" stop-opacity="0"/></linearGradient>
-          <linearGradient id="vzStroke" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9cb2ff"/><stop offset=".5" stop-color="#ba9cff"/><stop offset="1" stop-color="#e59cff"/></linearGradient></defs>
+        <defs><linearGradient id="vzArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sb)" stop-opacity=".35"/><stop offset="1" style="stop-color:var(--sb)" stop-opacity="0"/></linearGradient>
+          <linearGradient id="vzStroke" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:var(--sb)"/><stop offset="1" style="stop-color:var(--sb-hi)"/></linearGradient></defs>
         <g class="vz-grid">${grid}</g><path d="${area}" fill="url(#vzArea)"/><path d="${path}" class="vz-ln" stroke="url(#vzStroke)"/></svg>
       ${cols.map((c, k) => `<button type="button" class="vz-pt ${k === 0 ? 'vz-today' : ''}" data-vday="${c.key}" title="${esc(tip(c))}" style="left:${px(k)}%;top:${py(c.its.length)}%"><span>${c.its.length}</span></button>`).join('')}
     </div>
@@ -1921,9 +1932,9 @@ function renderViz(){
   [...doneDays].sort((x, y) => x - y).forEach(k => { run = prev !== null && k === prev + 1 ? run + 1 : 1; prev = k; if (run > best) best = run; });
   const nd = String(streak).length;
   const flame = `<svg class="vz-fire ${streak ? 'on' : ''}" viewBox="0 0 100 120" role="img" aria-label="${streak} day completion streak">
-      <defs><linearGradient id="vzFire" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#5046e4"/><stop offset=".55" stop-color="#9382ff"/><stop offset="1" stop-color="#e59cff"/></linearGradient></defs>
+      <defs><linearGradient id="vzFire" x1="0" y1="1" x2="0" y2="0"><stop offset="0" style="stop-color:var(--hi)"/><stop offset=".55" style="stop-color:var(--med)"/><stop offset="1" style="stop-color:var(--tan)"/></linearGradient></defs>
       <path class="vz-fire-o" d="M50 3C54 22 79 37 85 66C91 95 73 117 50 117C27 117 9 95 15 66C18 52 27 44 31 33C35 46 40 51 45 50C42 34 44 18 50 3Z" fill="url(#vzFire)"/>
-      <path class="vz-fire-i" d="M50 22C53 36 71 47 75 67C79 88 66 105 50 105C34 105 21 88 25 67C27 58 33 52 36 46C39 54 43 57 47 56C45 44 46 33 50 22Z" fill="var(--midnight)"/>
+      <path class="vz-fire-i" d="M50 22C53 36 71 47 75 67C79 88 66 105 50 105C34 105 21 88 25 67C27 58 33 52 36 46C39 54 43 57 47 56C45 44 46 33 50 22Z" fill="var(--card-2)"/>
       <text x="50" y="${nd > 2 ? 83 : 86}" text-anchor="middle" class="vz-fire-n" style="font-size:${nd > 2 ? 30 : nd > 1 ? 38 : 46}px">${streak}</text></svg>`;
   const streakHtml = `<div class="vz-streak">${flame}
       <div class="vz-streak-lbl">day completion streak</div>
@@ -1934,7 +1945,7 @@ function renderViz(){
   const onTime = done.filter(i => +new Date(i.completedAt) <= +due(i)).length, late = done.length - onTime;
   const started = act.filter(i => +due(i) >= now && prog(i) > 0).length;
   const notStarted = act.filter(i => +due(i) >= now && prog(i) === 0).length;
-  const st = [['Done on time', onTime, '#9382ff'], ['Done late', late, '#e59cff'], ['In progress', started, '#9cb2ff'], ['Not started', notStarted, '#54525f'], ['Overdue', over, '#a8a6b7']].filter(s => s[1] > 0);
+  const st = [['Done on time', onTime, 'var(--ok)'], ['Done late', late, 'var(--med)'], ['In progress', started, 'var(--sb)'], ['Not started', notStarted, 'var(--lo)'], ['Overdue', over, 'var(--hi)']].filter(s => s[1] > 0);
   const all = st.reduce((s, x) => s + x[1], 0) || 1;
   const pct = done.length ? Math.round(onTime / done.length * 100) : null;
 
@@ -1954,24 +1965,24 @@ function renderSummary(){
   const up = act.filter(i => +due(i) >= now).sort((a,b) => due(a)-due(b));
   const w = up.filter(i => +due(i) < now + 7*DAY);
   const tc = {}; w.forEach(i => tc[i.type] = (tc[i.type] || 0) + 1);
-  const br = Object.keys(tc).map(t => `<div>${tc[t]} ${esc(plural(t.toLowerCase(), tc[t]))}</div>`).join('') || '<div style="color:var(--text-dim)">Nothing due this week</div>';
+  const br = Object.keys(tc).map(t => `<div>${tc[t]} ${esc(plural(t.toLowerCase(), tc[t]))}</div>`).join('') || '<div style="color:var(--muted)">Nothing due this week</div>';
   const urg = up.filter(i => +due(i) < now + P.urgentH*36e5).length;
   const avg = act.length ? Math.round(act.reduce((s,i) => s + prog(i), 0) / act.length) : 0;
   const n = up[0], nc = n && course(n.courseId);
   $('dlSummary').innerHTML = `<h2><span class="dot"></span>Upcoming Workload</h2>
-    <div style="font-size:0.75rem;color:var(--text-dim)">Next 7 days</div>
+    <div style="font-size:0.75rem;color:var(--muted)">Next 7 days</div>
     <div class="dl-big">${w.length} deadline${w.length === 1 ? '' : 's'}</div>
     <div style="font-size:0.82rem;margin-top:6px">${br}</div>
     <div class="dl-tiles">
-      <div class="dl-tile"><b style="color:var(--amber)">${urg}</b><span>urgent (under ${P.urgentH}h)</span></div>
+      <div class="dl-tile"><b style="color:var(--med)">${urg}</b><span>urgent (under ${P.urgentH}h)</span></div>
       <div class="dl-tile"><b>${act.length}</b><span>incomplete</span></div>
-      <div class="dl-tile"><b style="color:var(--red)">${act.length - up.length}</b><span>overdue</span></div>
-      <div class="dl-tile"><b style="color:var(--green)">${up.length}</b><span>total upcoming</span></div>
+      <div class="dl-tile"><b style="color:var(--hi)">${act.length - up.length}</b><span>overdue</span></div>
+      <div class="dl-tile"><b style="color:var(--ok)">${up.length}</b><span>total upcoming</span></div>
     </div>
     <div class="progress-caption"><span>Overall progress (active)</span><span>${avg}%</span></div>
     <div class="progress-track"><div class="progress-fill" style="width:${avg}%"></div></div>
-    ${n ? `<div class="dl-next" data-id="${n.id}"><div style="font-size:0.7rem;color:var(--text-dim)">Up next</div>
-      <div class="dl-course" style="--cc:${nc ? nc.color : 'var(--text-dim)'}">${nc ? esc(nc.code) : 'No course'}</div>
+    ${n ? `<div class="dl-next" data-id="${n.id}"><div style="font-size:0.7rem;color:var(--muted)">Up next</div>
+      <div class="dl-course" style="--cc:${cColor(nc)}">${nc ? esc(nc.code) : 'No course'}</div>
       <div class="dl-title" style="margin-bottom:4px">${esc(n.title)}</div>${cdHtml(n)}
       <div class="dl-pct">${prog(n)}% done</div></div>` : ''}`;
 }
@@ -2001,7 +2012,7 @@ function renderToolbar(){
 
 function card(it){
   const c = course(it.courseId), d = due(it), p = it.completedAt ? 100 : prog(it), pr = PRIO[it.priority];
-  return `<div class="dl-card ${it.completedAt ? 'done' : ''}" data-id="${it.id}" style="--cc:${c ? c.color : 'var(--text-dim)'}">
+  return `<div class="dl-card ${it.completedAt ? 'done' : ''}" data-id="${it.id}" style="--cc:${cColor(c)}">
     <button type="button" class="dl-check" data-done="${it.id}" title="${it.completedAt ? 'Reopen' : 'Mark complete'}" aria-label="${it.completedAt ? 'Reopen' : 'Mark complete'}: ${esc(it.title)}">${it.completedAt ? '✓' : ''}</button>
     <div class="dl-main">
       <div class="dl-course">${c ? esc(c.code) + (c.name ? ' — ' + esc(c.name) : '') : 'No course'}</div>
@@ -2041,14 +2052,14 @@ function timelineView(){
       last = key;
     }
     const c = course(it.courseId);
-    html += `<div class="tl-item ${it.completedAt ? 'done' : ''}" data-id="${it.id}" style="--cc:${c ? c.color : 'var(--text-dim)'}">
+    html += `<div class="tl-item ${it.completedAt ? 'done' : ''}" data-id="${it.id}" style="--cc:${cColor(c)}">
       <button class="icon-btn danger dl-del" data-del="${it.id}" title="Delete deadline" aria-label="Delete deadline">✕</button>
       <div class="dl-course">${c ? esc(c.code) : 'No course'} · ${esc(it.type)} · ${fmtTime(d)}</div>
       <div class="dl-title" style="margin:2px 0">${esc(it.title)}</div>
       <div class="dl-time">${cdHtml(it)} · ${it.completedAt ? 100 : prog(it)}% done</div></div>`;
   });
   if (!nowDone) html += nowRow;
-  return `<div style="font-size:0.78rem;color:var(--text-dim);margin-bottom:8px">Overdue items appear above the current-time marker; upcoming ones below.</div><div class="tl">${html}</div>`;
+  return `<div style="font-size:0.78rem;color:var(--muted);margin-bottom:8px">Overdue items appear above the current-time marker; upcoming ones below.</div><div class="tl">${html}</div>`;
 }
 
 function calendarView(){
@@ -2060,7 +2071,7 @@ function calendarView(){
     if (day < 1 || day > dim){ cells += '<div class="cal-cell blank"></div>'; continue; }
     const key = `${y}-${pad(m+1)}-${pad(day)}`, list = by[key] || [];
     cells += `<div class="cal-cell ${key === todayKey ? 'today' : ''} ${key === calSel ? 'sel' : ''}" data-day="${key}"><div class="cal-num">${day}</div>` +
-      list.slice(0,3).map(it => { const c = course(it.courseId); return `<button class="cal-chip ${it.completedAt ? 'done' : +due(it) < Date.now() ? 'over' : ''}" data-id="${it.id}" style="--cc:${c ? c.color : 'var(--text-dim)'}">${esc(c ? c.code + ' ' : '')}${esc(it.title)}</button>`; }).join('') +
+      list.slice(0,3).map(it => { const c = course(it.courseId); return `<button class="cal-chip ${it.completedAt ? 'done' : +due(it) < Date.now() ? 'over' : ''}" data-id="${it.id}" style="--cc:${cColor(c)}">${esc(c ? c.code + ' ' : '')}${esc(it.title)}</button>`; }).join('') +
       (list.length > 3 ? `<div class="cal-more">+${list.length - 3} more</div>` : '') + '</div>';
   }
   const sel = calSel && (by[calSel] || []);
@@ -2224,7 +2235,7 @@ function openDetails(id){
   const it = find(id); if (!it) return closeModal();
   const c = course(it.courseId), d = due(it), p = it.completedAt ? 100 : prog(it), pr = PRIO[it.priority], hasSub = it.subtasks.length;
   const b = openModal(`<h2>${esc(it.title)}</h2>
-    <div class="dl-course" style="--cc:${c ? c.color : 'var(--text-dim)'}">${c ? esc(c.code) + (c.name ? ' — ' + esc(c.name) : '') : 'No course'}</div>
+    <div class="dl-course" style="--cc:${cColor(c)}">${c ? esc(c.code) + (c.name ? ' — ' + esc(c.name) : '') : 'No course'}</div>
     <div class="dl-meta" style="margin:10px 0"><span class="dl-tag">${esc(it.type)}</span><span class="dl-tag" style="color:${pr.c}">${pr.l} priority</span>${it.seriesId ? '<span class="dl-tag">🔁 repeating</span>' : ''}</div>
     <div class="field-row"><div class="stat" style="flex:1"><div class="label">Due</div><div style="font-size:0.95rem">${fmtDate(d)} · ${fmtTime(d)}</div></div>
       <div class="stat" style="flex:1"><div class="label">${it.completedAt ? 'Status' : 'Time remaining'}</div><div style="font-size:0.95rem">${cdHtml(it)}</div></div></div>
@@ -2287,7 +2298,7 @@ function openSettings(){
     ${G ? G.sectionHtml({ name, guest: isGuest, remindersHtml }) : remindersHtml}
     <section class="px-section" aria-labelledby="pxCoursesTitle"><h3 id="pxCoursesTitle">Courses and deadline types</h3>
     <fieldset class="px-group"><legend>Your courses</legend>
-      ${cs.map(c => `<div class="dl-sub"><span aria-hidden="true" style="width:12px;height:12px;border-radius:50%;background:${c.color};flex-shrink:0"></span><input type="text" data-cc="${c.id}" aria-label="Course code" value="${esc(c.code)}" style="width:110px"><input type="text" data-cn="${c.id}" aria-label="Name for ${esc(c.code)}" value="${esc(c.name)}" placeholder="Course name"><button type="button" class="icon-btn danger" data-dc="${c.id}" title="Delete course" aria-label="Delete course ${esc(c.code)}">✕</button></div>`).join('') || '<div class="hint">No courses yet.</div>'}
+      ${cs.map(c => `<div class="dl-sub"><span aria-hidden="true" style="width:12px;height:12px;border-radius:50%;background:${cColor(c)};flex-shrink:0"></span><input type="text" data-cc="${c.id}" aria-label="Course code" value="${esc(c.code)}" style="width:110px"><input type="text" data-cn="${c.id}" aria-label="Name for ${esc(c.code)}" value="${esc(c.name)}" placeholder="Course name"><button type="button" class="icon-btn danger" data-dc="${c.id}" title="Delete course" aria-label="Delete course ${esc(c.code)}">✕</button></div>`).join('') || '<div class="hint">No courses yet.</div>'}
       <div style="display:flex;gap:8px;margin-top:8px"><input type="text" id="s_code" aria-label="New course code" placeholder="Code" style="width:110px"><input type="text" id="s_name" aria-label="New course name" placeholder="Course name"><button type="button" class="btn small" data-addc>Add</button></div>
       <button type="button" class="btn small ghost" data-imp style="margin-top:8px">Import courses from my Degree Roadmap</button></fieldset>
     <fieldset class="px-group"><legend>Deadline types</legend>
@@ -2576,7 +2587,7 @@ function dbRender(){
   const next = open.slice().sort((a, b) => due(a) - due(b)).slice(0, 5);
   el('dbDeadlines').innerHTML = next.length ? next.map(it => {
     const c = course(it.courseId), d = due(it);
-    return `<div class="db-row" style="--cc:${c ? c.color : 'var(--text-dim)'}">
+    return `<div class="db-row" style="--cc:${cColor(c)}">
       <div class="db-row-main"><div class="db-row-title">${esc(it.title)}</div>
       <div class="db-row-meta">${c ? esc(c.code) + ' · ' : ''}${esc(it.type || '')} · ${fmtDate(d)}, ${fmtTime(d)}</div></div>
       <div class="db-row-side">${cdHtml(it)}</div></div>`;

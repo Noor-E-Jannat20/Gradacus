@@ -84,4 +84,4 @@ No claim of WCAG conformance is made: axe finds only part of the issues.
 - Not tested: real screen readers (NVDA/VoiceOver/TalkBack), real Firebase, real mobile devices, Firefox/Safari, Windows High Contrast, fonts (blocked in the sandbox, fallbacks used), zoom/200% browser zoom, `prefers-reduced-motion` on real hardware.
 - Dialog re-renders (e.g. after "Add" a course) move focus to the dialog title rather than the control just used.
 - Existing completion streak is kept (non-punitive wording) but is hidden when Recognition is off; owner may want to retire it.
-- `rubber-segment.js`, `comet-dial.js`, `stroke-text.js`, `grainient.js` are not active in the current UI and only read the OS motion setting.
+- `rubber-segment.js`, `comet-dial.js`, `stroke-text.js` are not active in the current UI and only read the OS motion setting.
