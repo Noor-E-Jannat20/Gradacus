@@ -74,12 +74,21 @@
     const gs = Core.groups(fact, typeof state !== 'undefined' && state ? state.progress : null);
     const snap = Core.snapshot(fact);
     const recent = Array.isArray(fact.recentCompleted) ? fact.recentCompleted.slice(0, 3) : [];
-    const fmt = iso => { const d = new Date(iso); return isNaN(d) ? '' : (prefs() ? prefs().date(d) : d.toDateString()); };
+    const nowMs = Date.now();
+    // Cycle 7: 'Today' and 'Yesterday' read more like a person than a bare date.
+    const when = iso => {
+      const d = new Date(iso);
+      if (isNaN(d)) return '';
+      return Core.dayLabel(+d, nowMs) || (prefs() ? prefs().date(d) : d.toDateString());
+    };
+    const hasAny = gs.length > 0 || recent.length > 0;
     const body = [];
+    const lead = Core.lead(fact.name, hasAny);
+    if (lead) body.push(`<p class="pace-lead">${esc(lead)}</p>`);
     if (gs.length) body.push('<div class="pace-groups">' + gs.map(g => `<div class="pace-group"><h4>${esc(g.label)}</h4><ul>${g.items.map(i => `<li>${esc(i.label)}</li>`).join('')}</ul></div>`).join('') + '</div>');
-    if (recent.length) body.push(`<div class="pace-recent"><h4>Recently completed</h4><ul>${recent.map(r => `<li><span>${esc(r.title)}${r.course ? ' \u00b7 ' + esc(r.course) : ''}</span><span>${esc(fmt(r.completedAt))}</span></li>`).join('')}</ul></div>`);
+    if (recent.length) body.push(`<div class="pace-recent"><h4>Recently completed</h4><ul>${recent.map(r => `<li><span>${esc(r.title)}${r.course ? ' \u00b7 ' + esc(r.course) : ''}</span><time datetime="${esc(r.completedAt)}">${esc(when(r.completedAt))}</time></li>`).join('')}</ul></div>`);
     if (snap.length) body.push(`<p class="pace-snap">${snap.map(esc).join(' \u00b7 ')}</p>`);
-    if (!body.length) body.push('<p class="pace-empty">Milestones will appear here as you use Gradacus, at whatever pace suits you. There is no schedule to keep.</p>');
+    if (!body.length) body.push(`<p class="pace-empty">${fact.name ? esc(fact.name) + ', your' : 'Your'} milestones will appear here as you use Gradacus, at whatever pace suits you. There is no schedule to keep.</p>`);
     el.innerHTML = `<div class="pace-head"><h3 id="dbPaceTitle">Your Progress, Your Pace</h3><button type="button" class="text-link" id="dbPaceHide" aria-label="Hide the Your Progress, Your Pace section">Hide</button></div>${body.join('')}`;
     el.setAttribute('aria-labelledby', 'dbPaceTitle');
     el.hidden = false;

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Josefin+Sans:wght@700&family=Inter:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=eaebb2e0">
+<link rel="stylesheet" href="styles.css?v=c7ba149f">
 </head>
 <body>
 
@@ -119,12 +119,10 @@
     <div class="editorial-pagehead">
       <div class="db-hero">
         <p class="db-eyebrow" id="dbEyebrow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>A moment to take stock.</span></p>
-        <h2 id="dbHeadTitle">Your academic space.</h2>
+        <h2 id="dbHeadTitle" tabindex="-1">Your academic space.</h2>
         <p class="db-support" id="dbSupport"></p>
         <p class="db-desc" id="dbDesc">See where you stand and what deserves your attention.</p>
-        <div class="db-message" id="dbMessage" hidden></div>
-        <p class="db-context" id="dbContext" hidden></p>
-        <div class="db-direction" id="dbDirection" hidden></div></div>
+        <div class="db-message" id="dbMessage" hidden></div></div>
     </div>
     <div class="db-nudge" id="dbNudge" hidden></div>
     <section class="db-top" aria-label="Academic progress">
@@ -134,10 +132,11 @@
         <div class="db-sub" id="dbCgpaNote"></div>
         <div class="db-sub db-trend" id="dbCgpaTrend" hidden></div>
       </div>
-      <div class="db-streak" id="dbStreak">
-        <svg class="flame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 01-10 0c0-2 1-3.4 2-4.5.3 1.2 1 2 2 2.2C11 8 11 5.5 12 3z"/></svg>
-        <div><b id="dbStreakN">Completion streak</b><span id="dbStreakNote">Complete a deadline to begin one.</span></div>
-      </div>
+      <aside class="db-you" id="dbYou" aria-labelledby="dbYouTitle" hidden>
+        <h3 id="dbYouTitle">Your direction</h3>
+        <p class="db-context" id="dbContext" hidden></p>
+        <div class="db-direction" id="dbDirection" hidden></div>
+      </aside>
     </section>
     <section class="db-progress-block" aria-label="Degree progress">
       <div class="db-prog-top"><h3>Academic Progress</h3><strong id="dbPct">0%</strong></div>
@@ -370,17 +369,18 @@
 <script src="rubber-segment.js?v=c825fcf7"></script>
 <script src="comet-dial.js?v=066576af"></script>
 <script src="stroke-text.js?v=7bd61e23"></script>
+<script src="focus-restore.js?v=d09ffbc3"></script>
 <script src="curriculum-data.js?v=42ff7f24"></script>
-<script src="brand-voice.js?v=1ed9a00b"></script>
+<script src="brand-voice.js?v=f456b848"></script>
 <script src="persistence-core.js?v=20d07677"></script>
 <script src="preferences-core.js?v=a4d5bb6e"></script>
-<script src="progress-core.js?v=354006fb"></script>
+<script src="progress-core.js?v=bcb70528"></script>
 <script src="preferences.js?v=dda7c9db"></script>
-<script src="progress.js?v=4bd899be"></script>
+<script src="progress.js?v=0ab3ac2e"></script>
 <script src="profile-core.js?v=585ddc50"></script>
-<script src="dashboard-core.js?v=9503f9f0"></script>
-<script src="dashboard.js?v=688425f9"></script>
-<script src="onboarding.js?v=9702bf2f"></script>
-<script src="app.js?v=a322c573"></script>
+<script src="dashboard-core.js?v=59de74a4"></script>
+<script src="dashboard.js?v=07b6cf4d"></script>
+<script src="onboarding.js?v=5a346f6d"></script>
+<script src="app.js?v=fd17f226"></script>
 </body>
 </html>

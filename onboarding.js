@@ -81,6 +81,17 @@
     });
     if (first) first.focus();
   }
+  // Cycle 7: moving Back used to rebuild the previous screen from the last SUBMITTED values, so anything typed
+  // since was lost. Read the visible form into the draft before leaving a screen.
+  function rememberDraft() {
+    if (!ob) return;
+    const form = $('onboardOverlay') && $('onboardOverlay').querySelector('form[data-form]');
+    if (!form) return;
+    const f = readFields(form);
+    if (form.dataset.form === 's1') { ob.draft.name = f.name; ob.draft.program = f.program || ob.draft.program; ob.draft.semester = f.semester; }
+    else if (form.dataset.form === 's2') { const r = form.querySelector('input[name="records"]:checked'); if (r) ob.records = r.value; }
+    else if (form.dataset.form === 's3') { ob.draft.gradYear = f.gradYear; ob.draft.interests = f.interests; ob.draft.goals = f.goals; }
+  }
   const yearSelect = (prefix, selected, lo) =>
     `<select id="${prefix}Year" name="gradYear"><option value="">Not sure yet</option>${Core.yearOptions(lo).map(y => `<option value="${y}"${selected === y ? ' selected' : ''}>${y}</option>`).join('')}</select>`;
 
@@ -142,7 +153,7 @@
       <form class="ob-form" data-form="s1" novalidate>
         <div class="ob-field">
           <label for="obName">What should we call you?</label>
-          <input id="obName" name="name" type="text" maxlength="${Core.LIMITS.name}" autocomplete="given-name" required aria-describedby="obNameHint obNameErr" value="${esc(d.name)}">
+          <input id="obName" name="name" type="text" maxlength="${Core.LIMITS.name}" autocomplete="given-name" enterkeyhint="next" required aria-describedby="obNameHint obNameErr" value="${esc(d.name)}">
           <p class="ob-hint" id="obNameHint">Your first name or a nickname, whatever feels right.</p>${fieldErr('obName')}
         </div>
         <fieldset class="ob-field" id="obProgGroup" aria-describedby="obProgHint obProgErr">
@@ -152,7 +163,7 @@
         </fieldset>
         <div class="ob-field ob-narrow">
           <label for="obSem">Which semester are you in?</label>
-          <input id="obSem" name="semester" type="number" inputmode="numeric" min="1" max="${Core.LIMITS.semesterMax}" step="1" required aria-describedby="obSemHint obSemErr" value="${esc(d.semester)}">
+          <input id="obSem" name="semester" type="number" inputmode="numeric" min="1" max="${Core.LIMITS.semesterMax}" step="1" enterkeyhint="done" required aria-describedby="obSemHint obSemErr" value="${esc(d.semester)}">
           <p class="ob-hint" id="obSemHint">Count every semester you have been enrolled in, including this one. You can change it any time.</p>${fieldErr('obSem')}
         </div>
         <div class="ob-actions between">
@@ -197,7 +208,7 @@
         </div>
         <div class="ob-field">
           <label for="obInterests">Academic interests <span class="ob-opt">optional</span></label>
-          <input id="obInterests" name="interests" type="text" maxlength="${Core.LIMITS.interests}" aria-describedby="obInterestsHint" value="${esc(d.interests)}">
+          <input id="obInterests" name="interests" type="text" maxlength="${Core.LIMITS.interests}" enterkeyhint="next" aria-describedby="obInterestsHint" value="${esc(d.interests)}">
           <p class="ob-hint" id="obInterestsHint">For example: machine learning, web development, robotics.</p>
         </div>
         <div class="ob-field">
@@ -233,6 +244,7 @@
     if (window.dlRender) window.dlRender();
     refresh();
     window.scrollTo(0, 0);
+    if (!goManual && window.GradacusFocus) window.GradacusFocus.toHeading();   // the removed overlay held focus; without this it fell to the page body
     const name = displayName();
     showToast(kind === 'explore'
       ? 'Welcome. You can set up your profile any time from the account menu.'
@@ -253,7 +265,7 @@
       saveState();
       finish('explore');
     }
-    else if (act === 'back') go(ob.stage === 'stage1' ? 'welcome' : ob.stage === 'stage2' ? 'stage1' : 'stage2');
+    else if (act === 'back') { rememberDraft(); go(ob.stage === 'stage1' ? 'welcome' : ob.stage === 'stage2' ? 'stage1' : 'stage2'); }
     else if (act === 'skip') { if (ob.stage === 'stage2') go('stage3'); else finish('done'); }
   }
 
@@ -334,6 +346,8 @@
     api.q('[data-pf="save"]').addEventListener('click', save);
     api.q('[data-pf="cancel"]').addEventListener('click', api.close);
     form.addEventListener('submit', e => { e.preventDefault(); save(); });
+    form.addEventListener('input', clearErrorOnEdit);
+    form.addEventListener('change', clearErrorOnEdit);
   }
 
   /* ======================================================================
@@ -359,6 +373,8 @@
       dir.innerHTML = (goal ? `<p class="db-goal"><span>Goal</span> ${esc(goal)}</p>` : '') + (interests.length ? `<p class="db-interests"><span>Interested in</span> ${interests.map(esc).join(', ')}</p>` : '');
       dir.hidden = !(goal || interests.length);
     }
+    const you = $('dbYou');                       // the card is shown only when it has something to say
+    if (you) you.hidden = !(ctx && !ctx.hidden) && !(dir && !dir.hidden);
     const nudge = $('dbNudge');
     if (nudge) {
       const show = nudgeOpen && !p;
@@ -422,8 +438,26 @@
     welcomeBack() { const n = displayName(); return n ? `Welcome back, ${n}.` : 'Welcome back.'; }
   };
 
+  // An error message disappears as soon as the field is edited, rather than waiting for the next Continue.
+  function clearErrorOnEdit(e) {
+    const t = e.target;
+    if (!t || !t.closest) return;
+    const root = t.closest('.ob-form, .pf-form');
+    if (!root) return;
+    const group = t.closest('fieldset[aria-describedby], .ob-field, .field');
+    if (!group) return;
+    group.querySelectorAll('.ob-err:not([hidden])').forEach(err => { err.hidden = true; err.textContent = ''; });
+    group.querySelectorAll('[aria-invalid]').forEach(x => x.removeAttribute('aria-invalid'));
+    if (group.hasAttribute && group.hasAttribute('aria-invalid')) group.removeAttribute('aria-invalid');
+  }
+
   const overlay = $('onboardOverlay');
-  if (overlay) { overlay.addEventListener('click', onOverlayClick); overlay.addEventListener('submit', onOverlaySubmit); }
+  if (overlay) {
+    overlay.addEventListener('click', onOverlayClick);
+    overlay.addEventListener('submit', onOverlaySubmit);
+    overlay.addEventListener('input', clearErrorOnEdit);
+    overlay.addEventListener('change', clearErrorOnEdit);
+  }
   const nudgeEl = $('dbNudge');
   if (nudgeEl) nudgeEl.addEventListener('click', onNudgeClick);
 })();

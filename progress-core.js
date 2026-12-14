@@ -112,9 +112,26 @@
     const f = normaliseFacts(factsIn), out = [];
     const planned = f.plannedSemesters.filter(s => s.total > 0);
     if (planned.length) out.push(plural(planned.length, 'semester', 'semesters') + ' planned \u00b7 ' + plural(planned.reduce((a, s) => a + s.total, 0), 'course', 'courses') + ' placed');
-    if (f.courseRows > 0 && f.gradedCount > 0) out.push(plural(f.courseRows, 'course record', 'course records') + ' \u00b7 ' + f.gradedCount + ' with a grade');
+    // Graded courses only: the total of course records includes the whole degree list, which says nothing about progress.
+    if (f.gradedCount > 0) out.push(plural(f.gradedCount, 'course', 'courses') + ' graded');
     return out;
   }
 
-  root.GradacusProgressCore = { SEVERAL_TASKS, GROUPS, ACHIEVEMENTS, normaliseFacts, sanitize, reached, detect, groups, snapshot };
+  // Cycle 7: 'Today' / 'Yesterday' for a recent completion, otherwise null (the caller formats the date).
+  function dayLabel(ms, nowMs) {
+    if (!Number.isFinite(ms) || !Number.isFinite(nowMs)) return null;
+    const start = t => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
+    const diff = Math.round((start(nowMs) - start(ms)) / 864e5);
+    return diff === 0 ? 'Today' : diff === 1 ? 'Yesterday' : null;
+  }
+
+  // The one opening line of the section: addressed to the student by name when there is one, and only when
+  // something has actually been reached (an empty section says nothing about what is missing).
+  function lead(name, hasAny) {
+    if (!hasAny) return '';
+    const nm = String(name == null ? '' : name).replace(/\s+/g, ' ').trim().slice(0, 40);
+    return nm ? 'This is what you\u2019ve done so far, ' + nm + '.' : 'This is what you\u2019ve done so far.';
+  }
+
+  root.GradacusProgressCore = { SEVERAL_TASKS, GROUPS, ACHIEVEMENTS, normaliseFacts, sanitize, reached, detect, groups, snapshot, dayLabel, lead };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

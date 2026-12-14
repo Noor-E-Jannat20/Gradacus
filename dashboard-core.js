@@ -141,7 +141,9 @@
   //  { now, hasProfileName, semester (explicit integer >= 1 or null),
   //    courseRows, gradedCount, hasStanding, priorPartial,
   //    deadlines: { open, overdue, approaching, completed },
-  //    plannedSemesters: [{ number, total, graded }] }
+  //    plannedSemesters: [{ number, total, graded }],
+  //    Cycle 7 (all optional; the generic wording is used when they are missing):
+  //    now (ms), nextOverdue / nextDue: { title, course, ms }, lastCompleted: { title, course, ms } }
   function normaliseFacts(f) {
     const x = f || {};
     const d = x.deadlines || {};
@@ -154,30 +156,98 @@
       hasStanding: !!x.hasStanding,
       priorPartial: !!x.priorPartial,
       deadlines: { open: n(d.open), overdue: n(d.overdue), approaching: n(d.approaching), completed: n(d.completed) },
-      plannedSemesters: Array.isArray(x.plannedSemesters) ? x.plannedSemesters.filter(s => s && Number.isInteger(s.number)).map(s => ({ number: s.number, total: n(s.total), graded: n(s.graded) })) : []
+      plannedSemesters: Array.isArray(x.plannedSemesters) ? x.plannedSemesters.filter(s => s && Number.isInteger(s.number)).map(s => ({ number: s.number, total: n(s.total), graded: n(s.graded) })) : [],
+      now: Number.isFinite(x.now) ? x.now : null,
+      nextOverdue: item(x.nextOverdue),
+      nextDue: item(x.nextDue),
+      lastCompleted: item(x.lastCompleted)
     };
   }
+
+  /* ---------- naming a real deadline in a sentence (Cycle 7) ---------- */
+
+  const oneLine = (v, max) => { const t = String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); return t.length > max ? t.slice(0, max - 1).trimEnd() + '\u2026' : t; };
+  // { title, course, ms } or null. A deadline without a usable time cannot be placed on a calendar day, so it is ignored.
+  function item(x) {
+    if (!x || typeof x !== 'object' || !Number.isFinite(x.ms)) return null;
+    return { title: oneLine(x.title, 48), course: oneLine(x.course, 12), ms: x.ms };
+  }
+  // \u201cLab 3\u201d (CSE220). Falls back to \u201cdeadline\u201d wording when a title is missing.
+  const label = it => (it.title ? '\u201c' + it.title + '\u201d' : 'a deadline') + (it.course ? ' (' + it.course + ')' : '');
+  // Whole local calendar days from `fromMs` to `toMs` (negative when it is in the past).
+  function calendarDays(toMs, fromMs) {
+    const a = dayNumber(localDay(new Date(fromMs))), b = dayNumber(localDay(new Date(toMs)));
+    return a === null || b === null ? null : b - a;
+  }
+  function whenDue(d) { return d <= 0 ? 'today' : d === 1 ? 'tomorrow' : 'in ' + d + ' days'; }
+  function whenPast(d) { return d >= 0 ? 'earlier today' : d === -1 ? 'yesterday' : -d + ' days ago'; }
+  const RECENT_COMPLETION_DAYS = 3;     // a completion is worth mentioning for this many calendar days
 
   // Records the student has really started: a counted CGPA, any graded course, or a prior CGPA/credits entry (even if only half filled in).
   const recordsStarted = f => f.hasStanding || f.gradedCount > 0 || f.priorPartial;
 
-  // One message, chosen by priority from real data. Returns { id, text } or null. (The calls to action live in the
-  // quick actions below it, so nothing is offered twice.)
+  // One message, chosen by priority from real data. Returns { id, text, action? } or null.
+  // Cycle 7: messages name the real deadline or semester they are about, every claim comes from the student's
+  // records, and a message that would repeat unchanged every day (the old "completed tasks are adding up") is gone.
   function contextMessage(facts, kind) {
     const f = normaliseFacts(facts);
     const k = kind || 'regular';
+    const review = { goto: 'page-deadlines', label: 'Review deadlines' };
+
     if (k === 'new' && !recordsStarted(f) && f.deadlines.open === 0 && f.deadlines.completed === 0)
       return { id: 'first-time', text: 'Every academic journey starts somewhere. Let\u2019s establish your records.' };
-    if (f.deadlines.overdue > 0)
-      return { id: 'overdue', text: (f.deadlines.overdue === 1 ? V.OVERDUE.title : f.deadlines.overdue + ' deadlines have passed.') + ' ' + (f.deadlines.overdue === 1 ? V.OVERDUE.text : 'You can still update their status or review your schedule.') };
-    if (f.deadlines.approaching > 0)
-      return { id: 'approaching', text: (f.deadlines.approaching === 1 ? 'One deadline is' : f.deadlines.approaching + ' deadlines are') + ' coming up in the next ' + APPROACHING_DAYS + ' days.' };
-    if (f.deadlines.completed > 0)
-      return { id: 'completed', text: 'Your completed tasks are adding up. Take things at your own pace.' };
-    if (recordsStarted(f) && (f.priorPartial || f.courseRows > f.gradedCount))
-      return { id: 'incomplete', text: 'Your course history is taking shape. Add your remaining course records whenever you\u2019re ready.' };
-    // No "schedule is clear" message here any more: the Upcoming Deadlines card already says so when nothing is open,
-    // and saying it twice on one screen was redundant.
+
+    if (f.deadlines.overdue > 0) {
+      const o = f.nextOverdue, n = f.deadlines.overdue;
+      const d = o && f.now !== null ? calendarDays(o.ms, f.now) : null;
+      let text;
+      if (o && d !== null) {
+        text = n === 1
+          ? label(o) + ' was due ' + whenPast(d) + '. ' + V.OVERDUE.text
+          : n + ' deadlines have passed, the most recent being ' + label(o) + '. You can still update their status or review your schedule.';
+      } else {
+        text = (n === 1 ? V.OVERDUE.title : n + ' deadlines have passed.') + ' ' + (n === 1 ? V.OVERDUE.text : 'You can still update their status or review your schedule.');
+      }
+      return { id: 'overdue', text, action: o ? review : undefined };
+    }
+
+    if (f.deadlines.approaching > 0) {
+      const u = f.nextDue, n = f.deadlines.approaching;
+      const d = u && f.now !== null ? calendarDays(u.ms, f.now) : null;
+      if (u && d !== null) {
+        const more = n - 1;
+        return { id: 'approaching', action: review,
+          text: label(u) + ' is due ' + whenDue(d) + (more > 0 ? ', and ' + more + ' more ' + (more === 1 ? 'is' : 'are') + ' coming up in the next ' + APPROACHING_DAYS + ' days.' : '.') };
+      }
+      return { id: 'approaching', text: (n === 1 ? 'One deadline is' : n + ' deadlines are') + ' coming up in the next ' + APPROACHING_DAYS + ' days.' };
+    }
+
+    // Someone back after a few days is told their records are untouched, not how long they were away.
+    if (k === 'returning' || k === 'inactive')
+      return { id: 'returned', text: 'Your records are just as you left them.' };
+
+    if (f.lastCompleted && f.now !== null) {
+      const d = calendarDays(f.lastCompleted.ms, f.now);
+      if (d !== null && d <= 0 && -d < RECENT_COMPLETION_DAYS) {
+        const when = d === 0 ? 'today' : d === -1 ? 'yesterday' : -d + ' days ago';
+        const tail = f.nextDue && calendarDays(f.nextDue.ms, f.now) !== null
+          ? ' Your next deadline is ' + label(f.nextDue) + ', due ' + whenDue(calendarDays(f.nextDue.ms, f.now)) + '.'
+          : f.deadlines.open === 0 ? ' Nothing else is open right now.' : '';
+        return { id: 'completed', text: 'You finished ' + label(f.lastCompleted) + ' ' + when + '.' + tail };
+      }
+    }
+
+    // Records that really are unfinished, said specifically. Never about future semesters (those are blank by design).
+    if (f.priorPartial)
+      return { id: 'incomplete', text: 'Your previous CGPA details are only partly filled in, so they aren\u2019t counted yet. Add the rest whenever you\u2019re ready.' };
+    if (f.semester) {
+      const past = f.plannedSemesters.filter(s => s.number < f.semester && s.total > s.graded).sort((x, y) => x.number - y.number)[0];
+      if (past) {
+        const gap = past.total - past.graded;
+        return { id: 'incomplete', text: 'Semester ' + past.number + ' still has ' + gap + ' course' + (gap === 1 ? '' : 's') + ' without a grade. Adding ' + (gap === 1 ? 'it' : 'them') + ' keeps your CGPA accurate.' };
+      }
+    }
+    // No "schedule is clear" message here: the Upcoming Deadlines card already says so when nothing is open.
     return null;
   }
 
@@ -213,6 +283,6 @@
   root.GradacusDashboardCore = {
     LABEL, DESCRIPTION, EMPTY, RETURNING_AFTER_DAYS, INACTIVE_AFTER_DAYS, APPROACHING_DAYS,
     localDay, daysBetween, timeOfDay, sanitizeActivity, touchActivity, visitKind,
-    greeting, normaliseFacts, contextMessage, milestones, contextActions, profileComplete
+    greeting, normaliseFacts, contextMessage, milestones, contextActions, profileComplete, calendarDays
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

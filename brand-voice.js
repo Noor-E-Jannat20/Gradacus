@@ -65,8 +65,10 @@
   };
 
   // Used as a toast when the student marks a deadline complete. title is the deadline's own title.
-  function completedToast(title) {
+  // `remaining` (optional) is how many open deadlines are left; at zero the toast says so instead of repeating itself.
+  function completedToast(title, remaining) {
     const t = clean(title);
+    if (remaining === 0) return 'Your ' + (t || 'deadline') + ' has been marked complete. That was the last open deadline.';
     return 'Your ' + (t || 'deadline') + ' has been marked complete. One less thing to worry about.';
   }
   function reopenedToast(title) {

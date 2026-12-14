@@ -60,6 +60,9 @@
   function renderActions(facts) {
     const wrap = $('dbActions');
     if (!wrap) return;
+    // These buttons are rebuilt on every render. If one of them has focus, put it back on its twin (Cycle 7).
+    const act = document.activeElement;
+    const had = act && wrap.contains(act) && act.dataset && act.dataset.ctx ? (act.dataset.dash ? 'dash:' + act.dataset.dash : 'goto:' + act.dataset.goto) : null;
     wrap.querySelectorAll('[data-ctx]').forEach(b => b.remove());
     const extra = Core.contextActions(facts, Core.profileComplete(facts));
     const frag = document.createDocumentFragment();
@@ -73,6 +76,10 @@
       frag.appendChild(b);
     });
     wrap.insertBefore(frag, wrap.firstChild);
+    if (had) {
+      const twin = Array.from(wrap.querySelectorAll('[data-ctx]')).find(b => (b.dataset.dash ? 'dash:' + b.dataset.dash : 'goto:' + b.dataset.goto) === had);
+      if (twin) twin.focus({ preventScroll: true });
+    }
   }
 
   function render(facts) {

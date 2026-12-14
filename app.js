@@ -1286,7 +1286,9 @@ function deleteCustomCourse(id){
 /* ---------------- modal helper (stackable, Esc closes the top one) ---------------- */
 const rmModalStack = [];
 function rmOpenModal({ title, body, footer, wide, focus }){
-  const prevFocus = document.activeElement;
+  const GF = window.GradacusFocus;
+  const anchor = GF ? GF.capture() : null;                 // Cycle 7: survives re-renders and closed menus
+  const prevFocus = GF ? null : document.activeElement;
   const uid = 'rmM' + Math.random().toString(36).slice(2, 8);
   const overlay = document.createElement('div');
   overlay.className = 'rm-modal';
@@ -1307,7 +1309,8 @@ function rmOpenModal({ title, body, footer, wide, focus }){
       if (i >= 0) rmModalStack.splice(i, 1);
       overlay.remove();
       if (!rmModalStack.length) document.body.classList.remove('rm-modal-open');
-      if (prevFocus && prevFocus.focus && document.contains(prevFocus)) prevFocus.focus();
+      if (GF) GF.restore(anchor);
+      else if (prevFocus && prevFocus.focus && document.contains(prevFocus)) prevFocus.focus();
     }
   };
   rmModalStack.push(api);
@@ -1321,12 +1324,15 @@ document.addEventListener('keydown', e => {
   if (!rmModalStack.length) return;
   const top = rmModalStack[rmModalStack.length - 1];
   if (e.key === 'Escape'){ e.preventDefault(); top.close(); return; }
-  if (e.key === 'Tab'){                                   // keep focus inside the dialog
-    const f = Array.from(top.el.querySelectorAll('button:not([disabled]), input, select, [tabindex]:not([tabindex="-1"])'));
-    if (!f.length) return;
-    const a = f[0], z = f[f.length - 1];
-    if (e.shiftKey && document.activeElement === a){ e.preventDefault(); z.focus(); }
-    else if (!e.shiftKey && document.activeElement === z){ e.preventDefault(); a.focus(); }
+  if (e.key === 'Tab'){                                   // keep focus inside the dialog (textareas and links count too)
+    if (window.GradacusFocus) window.GradacusFocus.trap(e, top.el.querySelector('.rm-mbox') || top.el);
+    else {
+      const f = Array.from(top.el.querySelectorAll('button:not([disabled]), input, select, [tabindex]:not([tabindex="-1"])'));
+      if (!f.length) return;
+      const a = f[0], z = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === a){ e.preventDefault(); z.focus(); }
+      else if (!e.shiftKey && document.activeElement === z){ e.preventDefault(); a.focus(); }
+    }
   }
 });
 
@@ -1922,25 +1928,7 @@ function renderViz(){
     </div>
     <div class="vz-xl">${cols.map((c, k) => `<div class="${k === 0 ? 'vz-today' : ''}"><b>${c.d.getDate()}</b><small>${k === 0 ? 'today' : WD[c.d.getDay()]}</small></div>`).join('')}</div>`;
 
-  /* 2. completion streak (consecutive days with at least one academic task completed) */
-  const dn = d => Math.round(+sod(d) / DAY);               // day number, DST-safe
-  const doneDays = new Set(items.filter(i => i.completedAt).map(i => dn(new Date(i.completedAt))));
-  const t0 = dn(today), doneToday = doneDays.has(t0);
-  let streak = 0;
-  for (let k = doneToday ? t0 : t0 - 1; doneDays.has(k); k--) streak++;   // today not done yet? the streak is still alive until midnight
-  let best = 0, run = 0, prev = null;
-  [...doneDays].sort((x, y) => x - y).forEach(k => { run = prev !== null && k === prev + 1 ? run + 1 : 1; prev = k; if (run > best) best = run; });
-  const nd = String(streak).length;
-  const flame = `<svg class="vz-fire ${streak ? 'on' : ''}" viewBox="0 0 100 120" role="img" aria-label="${streak} day completion streak">
-      <defs><linearGradient id="vzFire" x1="0" y1="1" x2="0" y2="0"><stop offset="0" style="stop-color:var(--hi)"/><stop offset=".55" style="stop-color:var(--med)"/><stop offset="1" style="stop-color:var(--tan)"/></linearGradient></defs>
-      <path class="vz-fire-o" d="M50 3C54 22 79 37 85 66C91 95 73 117 50 117C27 117 9 95 15 66C18 52 27 44 31 33C35 46 40 51 45 50C42 34 44 18 50 3Z" fill="url(#vzFire)"/>
-      <path class="vz-fire-i" d="M50 22C53 36 71 47 75 67C79 88 66 105 50 105C34 105 21 88 25 67C27 58 33 52 36 46C39 54 43 57 47 56C45 44 46 33 50 22Z" fill="var(--card-2)"/>
-      <text x="50" y="${nd > 2 ? 83 : 86}" text-anchor="middle" class="vz-fire-n" style="font-size:${nd > 2 ? 30 : nd > 1 ? 38 : 46}px">${streak}</text></svg>`;
-  const streakHtml = `<div class="vz-streak">${flame}
-      <div class="vz-streak-lbl">day completion streak</div>
-      <div class="vz-best">Longest streak <b>${best} day${best === 1 ? '' : 's'}</b></div></div>`;
-
-  /* 3. status breakdown */
+  /* 2. status breakdown */
   const done = items.filter(i => i.completedAt);
   const onTime = done.filter(i => +new Date(i.completedAt) <= +due(i)).length, late = done.length - onTime;
   const started = act.filter(i => +due(i) >= now && prog(i) > 0).length;
@@ -1948,11 +1936,19 @@ function renderViz(){
   const st = [['Done on time', onTime, 'var(--ok)'], ['Done late', late, 'var(--med)'], ['In progress', started, 'var(--sb)'], ['Not started', notStarted, 'var(--lo)'], ['Overdue', over, 'var(--hi)']].filter(s => s[1] > 0);
   const all = st.reduce((s, x) => s + x[1], 0) || 1;
   const pct = done.length ? Math.round(onTime / done.length * 100) : null;
+  // Plain facts about what the student has finished. No run lengths, no "best", nothing that rewards or
+  // punishes a day without activity (Cycle 7).
+  const latest = done.slice().sort((a, b) => +new Date(b.completedAt) - +new Date(a.completedAt))[0];
+  const lc = latest && course(latest.courseId);
+  const completedHtml = done.length
+    ? `<div class="vz-stat"><b>${done.length}</b><span>deadline${done.length === 1 ? '' : 's'} completed</span></div>
+       <div class="vz-last"><small>Most recent</small><b>${esc(latest.title || 'Untitled deadline')}</b><span>${lc ? esc(lc.code) + ' · ' : ''}${esc(fmtDate(new Date(latest.completedAt)))}</span></div>`
+    : `<div class="vz-empty">Deadlines you complete will be listed here, whenever you get to them.</div>`;
 
   el.innerHTML = `<div class="panel vz-wide"><h2><span class="dot"></span>Next ${DAYS} days</h2>
       <div class="vz-sub">${nextN} due${over ? ` · <b>${over} overdue</b>` : ''} · click a day to open it in the calendar</div>
       ${lineChart}</div>
-    <div class="panel"><h2><span class="dot"></span>Completion Streak</h2>${streakHtml}</div>
+    <div class="panel"><h2><span class="dot"></span>Completed</h2>${completedHtml}</div>
     <div class="panel"><h2><span class="dot"></span>Status</h2>
       <div class="vz-stat"><b>${pct === null ? '—' : pct + '%'}</b><span>completed on time</span></div>
       <div class="vz-seg">${st.map(s => `<i style="flex:${s[1]};background:${s[2]}" title="${s[0]}: ${s[1]}"></i>`).join('')}</div>
@@ -2083,7 +2079,7 @@ function calendarView(){
 }
 
 /* ---------- modal helpers ---------- */
-let modalOpener = null, lblSeq = 0;
+let modalOpener = null, modalAnchor = null, lblSeq = 0;
 // Older field markup uses <label> next to a control without a for= link. Tie them together here so every field has a real name.
 function linkLabels(root){
   root.querySelectorAll('label:not([for]):not([id])').forEach(l => {
@@ -2096,7 +2092,10 @@ function linkLabels(root){
 }
 function openModal(html){
   const m = $('dlModal'), box = m.querySelector('.dl-mbox'), b = $('dlMbody');
-  if (!m.classList.contains('open')) modalOpener = document.activeElement;     // where focus returns to on close
+  if (!m.classList.contains('open')){                                          // where focus returns to on close
+    modalAnchor = window.GradacusFocus ? window.GradacusFocus.capture() : null;
+    modalOpener = document.activeElement;
+  }
   b.innerHTML = html; b.onclick = b.onchange = b.oninput = b.onkeydown = null;
   box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
   const h = b.querySelector('h2');
@@ -2108,8 +2107,9 @@ function openModal(html){
 }
 function closeModal(){
   $('dlModal').classList.remove('open'); $('dlMbody').innerHTML = ''; document.body.style.overflow = '';
-  const o = modalOpener; modalOpener = null;
-  if (o && o.focus && document.contains(o)) o.focus();
+  const o = modalOpener, a = modalAnchor; modalOpener = null; modalAnchor = null;
+  if (window.GradacusFocus && a) window.GradacusFocus.restore(a);
+  else if (o && o.focus && document.contains(o)) o.focus();
 }
 function armed(b, label){
   if (b.dataset.arm) return true;
@@ -2271,7 +2271,7 @@ function openDetails(id){
 function toggleDone(id){
   const it = find(id); if (!it) return;
   it.completedAt = it.completedAt ? null : new Date().toISOString();
-  commit(); showToast(it.completedAt ? Voice.completedToast(it.title) : Voice.reopenedToast(it.title));
+  commit(); showToast(it.completedAt ? Voice.completedToast(it.title, D().items.filter(x => !x.completedAt).length) : Voice.reopenedToast(it.title));
 }
 
 /* ---------- courses / types / preferences ---------- */
@@ -2410,14 +2410,10 @@ function init(){
   $('dlClose').onclick = closeModal;
   $('dlModal').addEventListener('mousedown', e => { if (e.target === $('dlModal')) closeModal(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('dlModal').classList.contains('open')) closeModal(); });
-  // keep keyboard focus inside the open dialog
+  // keep keyboard focus inside the open dialog (shared trap, focus-restore.js)
   document.addEventListener('keydown', e => {
     if (e.key !== 'Tab' || !$('dlModal').classList.contains('open') || document.querySelector('.rm-modal')) return;
-    const f = Array.from($('dlModal').querySelectorAll('button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])')).filter(x => x.offsetParent !== null);
-    if (!f.length) return;
-    const a = f[0], z = f[f.length - 1], cur = document.activeElement;
-    if (e.shiftKey && (cur === a || !$('dlModal').contains(cur) || cur.id === 'dlMTitle' || cur.classList.contains('dl-mbox'))){ e.preventDefault(); z.focus(); }
-    else if (!e.shiftKey && (cur === z || !$('dlModal').contains(cur))){ e.preventDefault(); a.focus(); }
+    if (window.GradacusFocus) window.GradacusFocus.trap(e, $('dlModal').querySelector('.dl-mbox'));
   });
   $('dlAddBtn').onclick = () => openForm(null, {});
   $('dlSetBtn').onclick = openSettings;
@@ -2489,7 +2485,16 @@ function collectFacts(){
   const hasPriorInput = String(state.priorCgpa == null ? '' : state.priorCgpa) !== '' || String(state.priorCredits == null ? '' : state.priorCredits) !== '';
   const priorUsable = !isNaN(parseFloat(state.priorCgpa)) && parseFloat(state.priorCredits) > 0;
   const name = profile ? profile.preferredName : '';
+  // Cycle 7: the real deadlines behind the counts, so messages can name them.
+  const brief = (i, ms) => ({ title: i.title || 'Untitled deadline', course: (course(i.courseId) || {}).code || '', ms });
+  const pastOpen = open.map(i => [i, +due(i)]).filter(x => isFinite(x[1]) && x[1] < nowMs).sort((a, b) => b[1] - a[1])[0];
+  const nextOpen = open.map(i => [i, +due(i)]).filter(x => isFinite(x[1]) && x[1] >= nowMs).sort((a, b) => a[1] - b[1])[0];
+  const lastDone = items.filter(i => i.completedAt && isFinite(+new Date(i.completedAt))).sort((a, b) => +new Date(b.completedAt) - +new Date(a.completedAt))[0];
   return {
+    now: nowMs,
+    nextOverdue: pastOpen ? brief(pastOpen[0], pastOpen[1]) : null,
+    nextDue: nextOpen ? brief(nextOpen[0], nextOpen[1]) : null,
+    lastCompleted: lastDone ? brief(lastDone, +new Date(lastDone.completedAt)) : null,
     name,
     hasProfileName: !!name,
     profileComplete: !!(name && semNow),
@@ -2570,17 +2575,6 @@ function dbRender(){
     [ti('<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>'), curBlock ? curBlock.codes.length : '--', 'Courses this semester'],
     [ti('<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>'), semNow ? semNow : '--', 'Current semester']
   ].map(t => `<div class="stat">${t[0]}<div class="val">${t[1]}</div><div class="label">${t[2]}</div></div>`).join('');
-
-  // completion streak (consecutive days with at least one academic task completed)
-  const dn = d => Math.round(+sod(d) / DAY);
-  const doneDays = new Set(D().items.filter(i => i.completedAt).map(i => dn(new Date(i.completedAt))));
-  const t0 = dn(new Date());
-  let streak = 0;
-  for (let k = doneDays.has(t0) ? t0 : t0 - 1; doneDays.has(k); k--) streak++;
-  el('dbStreakN').textContent = streak ? streak + '-day completion streak' : 'Completion streak';
-  el('dbStreakNote').textContent = streak ? 'Consecutive days with at least one completed deadline.' : 'Complete a deadline to begin one.';
-  el('dbStreak').classList.toggle('on', streak > 0);
-  el('dbStreak').hidden = !!window.gradacusPrefs && window.gradacusPrefs.get('recognition') === 'off';   // students who want minimal messaging can switch this off
 
   // upcoming deadlines
   const open = D().items.filter(i => !i.completedAt);
@@ -2742,8 +2736,8 @@ init();
     const b = e.target.closest('[data-act]'); if (!b) return;
     close(pops[1]);
     switch (b.dataset.act){
-      case 'profile': uBtn.focus(); if (window.gradacusProfile) window.gradacusProfile.openProfile(); break;
-      case 'settings': if (window.dlOpenSettings) window.dlOpenSettings(); break;
+      case 'profile': if (window.GradacusFocus) window.GradacusFocus.returnTo(uBtn); else uBtn.focus(); if (window.gradacusProfile) window.gradacusProfile.openProfile(); break;
+      case 'settings': if (window.GradacusFocus) window.GradacusFocus.returnTo(uBtn); if (window.dlOpenSettings) window.dlOpenSettings(); break;
       case 'welcome': showWelcomePage(); break;
       case 'signout': signOutUser(); break;
       case 'login': leaveGuestForAuth('login'); break;
@@ -2753,7 +2747,7 @@ init();
 
   // the sidebar's Settings entry opens the same Settings dialog as the account menu
   const sideSet = $('sideSettingsBtn');
-  if (sideSet) sideSet.addEventListener('click', () => { if (window.dlOpenSettings) window.dlOpenSettings(); });
+  if (sideSet) sideSet.addEventListener('click', () => { if (window.dlOpenSettings) window.dlOpenSettings(); });   // the sidebar button is itself the opener
 
   /* ---------- notifications ---------- */
   const readKey = () => 'gradacus-notif-read:' + (isGuest ? 'guest' : (currentUser && currentUser.uid) || 'anon');
@@ -2787,7 +2781,7 @@ init();
     const read = getRead(); read.add(it.dataset.nid); setRead(read); refreshBadge();
     close(pops[0]);
     gotoPage('page-deadlines');
-    setTimeout(() => { if (window.dlOpenDetails) window.dlOpenDetails(it.dataset.item); }, 120);
+    setTimeout(() => { if (window.GradacusFocus) window.GradacusFocus.returnTo(nBtn); if (window.dlOpenDetails) window.dlOpenDetails(it.dataset.item); }, 120);
   });
 
   window.tbRefresh = function(){ refreshBadge(); if (!nPanel.hidden) buildNotifs(); };

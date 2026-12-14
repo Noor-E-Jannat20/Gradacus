@@ -98,11 +98,26 @@ describe('what the section shows', () => {
   });
   it('snapshot states present facts only, with correct singular/plural', () => {
     expect(C.snapshot(none)).toEqual([]);
-    expect(C.snapshot(f({ courseRows: 1, gradedCount: 1, plannedSemesters: [{ total: 1, graded: 0 }] }))).toEqual(['1 semester planned \u00b7 1 course placed', '1 course record \u00b7 1 with a grade']);
-    expect(C.snapshot(f({ courseRows: 12, gradedCount: 7, plannedSemesters: [{ total: 3 }, { total: 4 }, { total: 0 }] }))).toEqual(['2 semesters planned \u00b7 7 courses placed', '12 course records \u00b7 7 with a grade']);
+    expect(C.snapshot(f({ courseRows: 1, gradedCount: 1, plannedSemesters: [{ total: 1, graded: 0 }] }))).toEqual(['1 semester planned \u00b7 1 course placed', '1 course graded']);
+    expect(C.snapshot(f({ courseRows: 12, gradedCount: 7, plannedSemesters: [{ total: 3 }, { total: 4 }, { total: 0 }] }))).toEqual(['2 semesters planned \u00b7 7 courses placed', '7 courses graded']);
   });
   it('wording never compares, ranks or pressures', () => {
     const text = JSON.stringify(C.ACHIEVEMENTS.map(a => [a.label, a.toast || '']));
     expect(text).not.toMatch(/rank|leaderboard|behind|ahead of|streak|compared|top \d|only \d|hurry|don.t miss/i);
+  });
+});
+
+describe('Cycle 7: personal wording in the Progress section', () => {
+  const noon = new Date(2026, 11, 14, 12, 0).getTime();
+  it('dayLabel names today and yesterday only, by local calendar day', () => {
+    expect(C.dayLabel(new Date(2026, 11, 14, 0, 5).getTime(), noon)).toBe('Today');
+    expect(C.dayLabel(new Date(2026, 11, 13, 23, 55).getTime(), noon)).toBe('Yesterday');
+    expect(C.dayLabel(new Date(2026, 11, 11, 9, 0).getTime(), noon)).toBeNull();
+    expect(C.dayLabel(NaN, noon)).toBeNull();
+  });
+  it('the opening line uses the name, and is empty when nothing has been reached', () => {
+    expect(C.lead('Rafi', true)).toBe('This is what you\u2019ve done so far, Rafi.');
+    expect(C.lead('', true)).toBe('This is what you\u2019ve done so far.');
+    expect(C.lead('Rafi', false)).toBe('');
   });
 });

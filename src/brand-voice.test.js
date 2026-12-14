@@ -180,3 +180,12 @@ describe('academic precision', () => {
     expect(read('app.js')).toContain('Estimated from ${earned} credits earned');
   });
 });
+
+describe('Cycle 7: completion toast knows when nothing is left', () => {
+  const V = globalThis.GradacusVoice || globalThis.GradacusBrandVoice;
+  it('keeps the usual line while other deadlines are open, and changes it at zero', () => {
+    expect(V.completedToast('Lab 3', 2)).toBe('Your Lab 3 has been marked complete. One less thing to worry about.');
+    expect(V.completedToast('Lab 3')).toBe('Your Lab 3 has been marked complete. One less thing to worry about.');
+    expect(V.completedToast('Lab 3', 0)).toBe('Your Lab 3 has been marked complete. That was the last open deadline.');
+  });
+});

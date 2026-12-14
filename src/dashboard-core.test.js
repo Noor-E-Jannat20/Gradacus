@@ -116,12 +116,11 @@ describe('contextMessage', () => {
     expect(m.text).toBe('This deadline has passed. You can still update its status or review your schedule.');
     expect(C.contextMessage(facts({ deadlines: { open: 3, overdue: 2 } }), 'regular').text).toBe('2 deadlines have passed. You can still update their status or review your schedule.');
   });
-  it('completed tasks', () => {
-    expect(C.contextMessage(facts({ deadlines: { completed: 3 } }), 'regular').id).toBe('completed');
+  it('a long-ago completion no longer produces a message that would repeat unchanged every day', () => {
+    expect(C.contextMessage(facts({ deadlines: { completed: 3 } }), 'regular')).toBeNull();
   });
-  it('incomplete records: some graded, some rows still blank', () => {
-    const m = C.contextMessage(facts({ gradedCount: 4, hasStanding: true, courseRows: 30 }), 'regular');
-    expect(m.id).toBe('incomplete');
+  it('some graded and the rest still blank is normal (the degree list is mostly future courses): no message', () => {
+    expect(C.contextMessage(facts({ gradedCount: 4, hasStanding: true, courseRows: 30 }), 'regular')).toBeNull();
   });
   it('a half-filled prior CGPA entry counts as records started (so it is not called a first visit)', () => {
     expect(C.contextMessage(facts({ priorPartial: true }), 'new').id).toBe('incomplete');
@@ -132,9 +131,9 @@ describe('contextMessage', () => {
   it('no upcoming deadlines: no hero message (the Upcoming Deadlines card already says the schedule is clear)', () => {
     expect(C.contextMessage(facts({ gradedCount: 3, hasStanding: true, courseRows: 3 }), 'regular')).toBeNull();
   });
-  it('the incomplete-records message does not reuse the profile wording', () => {
-    const m = C.contextMessage(facts({ gradedCount: 4, hasStanding: true, courseRows: 30 }), 'regular');
-    expect(m.text).toBe('Your course history is taking shape. Add your remaining course records whenever you\u2019re ready.');
+  it('a half-filled previous CGPA entry is explained plainly', () => {
+    const m = C.contextMessage(facts({ gradedCount: 1, hasStanding: true, courseRows: 1, priorPartial: true }), 'regular');
+    expect(m.text).toBe('Your previous CGPA details are only partly filled in, so they aren\u2019t counted yet. Add the rest whenever you\u2019re ready.');
   });
   it('does not claim a clear schedule while deadlines are open but not near', () => {
     expect(C.contextMessage(facts({ gradedCount: 3, hasStanding: true, courseRows: 3, deadlines: { open: 4 } }), 'regular')).toBeNull();
@@ -217,5 +216,64 @@ describe('greeting style (Cycle 4 preference)', () => {
         expect(g.heading).not.toMatch(/undefined|,\s*\./);
       });
     });
+  });
+});
+
+describe('Cycle 7: messages name the real deadline or semester', () => {
+  const day = 864e5, now = new Date(2026, 11, 14, 10, 0).getTime();
+  const at = (days, title, course) => ({ title, course, ms: now + days * day });
+  const f7 = o => facts(Object.assign({ now }, o));
+  it('one overdue deadline is named, with how long ago', () => {
+    const m = C.contextMessage(f7({ deadlines: { open: 1, overdue: 1 }, nextOverdue: at(-2, 'Lab 3', 'CSE220') }), 'regular');
+    expect(m.id).toBe('overdue');
+    expect(m.text).toBe('\u201cLab 3\u201d (CSE220) was due 2 days ago. You can still update its status or review your schedule.');
+    expect(m.action.goto).toBe('page-deadlines');
+  });
+  it('several overdue deadlines give a count and name the most recent', () => {
+    const m = C.contextMessage(f7({ deadlines: { open: 3, overdue: 3 }, nextOverdue: at(-1, 'Quiz 2', '') }), 'regular');
+    expect(m.text).toContain('3 deadlines have passed, the most recent being \u201cQuiz 2\u201d.');
+  });
+  it('overdue without details keeps the plain wording', () => {
+    const m = C.contextMessage(facts({ deadlines: { open: 1, overdue: 1 } }), 'regular');
+    expect(m.id).toBe('overdue');
+    expect(m.action).toBeUndefined();
+  });
+  it('an approaching deadline is named with a relative day, and the rest are counted', () => {
+    const one = C.contextMessage(f7({ deadlines: { open: 1, approaching: 1 }, nextDue: at(1, 'Quiz 2', 'MAT215') }), 'regular');
+    expect(one.text).toBe('\u201cQuiz 2\u201d (MAT215) is due tomorrow.');
+    const three = C.contextMessage(f7({ deadlines: { open: 3, approaching: 3 }, nextDue: at(0, 'Essay', '') }), 'regular');
+    expect(three.text).toBe('\u201cEssay\u201d is due today, and 2 more are coming up in the next 7 days.');
+  });
+  it('a student who has been away is told their records are untouched, not how long they were gone', () => {
+    const m = C.contextMessage(f7({}), 'inactive');
+    expect(m).toEqual({ id: 'returned', text: 'Your records are just as you left them.' });
+  });
+  it('a recent completion is acknowledged once, with the next deadline', () => {
+    const m = C.contextMessage(f7({ deadlines: { open: 1, completed: 2 }, lastCompleted: at(-1, 'Project', 'CSE110'), nextDue: at(5, 'Report', '') }), 'regular');
+    expect(m.id).toBe('completed');
+    expect(m.text).toBe('You finished \u201cProject\u201d (CSE110) yesterday. Your next deadline is \u201cReport\u201d, due in 5 days.');
+  });
+  it('says nothing else is open only when that is true', () => {
+    const none = C.contextMessage(f7({ deadlines: { open: 0, completed: 1 }, lastCompleted: at(0, 'Project', '') }), 'regular');
+    expect(none.text).toBe('You finished \u201cProject\u201d today. Nothing else is open right now.');
+    const far = C.contextMessage(f7({ deadlines: { open: 2, completed: 1 }, lastCompleted: at(0, 'Project', '') }), 'regular');
+    expect(far.text).toBe('You finished \u201cProject\u201d today.');
+  });
+  it('a completion older than three days is not mentioned', () => {
+    expect(C.contextMessage(f7({ deadlines: { completed: 1 }, lastCompleted: at(-3, 'Old', '') }), 'regular')).toBeNull();
+  });
+  it('an earlier semester with ungraded courses is named', () => {
+    const m = C.contextMessage(f7({ plannedSemesters: [{ number: 1, total: 4, graded: 4 }, { number: 2, total: 5, graded: 3 }, { number: 3, total: 5, graded: 0 }] }), 'regular');
+    expect(m.text).toBe('Semester 2 still has 2 courses without a grade. Adding them keeps your CGPA accurate.');
+    const one = C.contextMessage(f7({ plannedSemesters: [{ number: 2, total: 5, graded: 4 }] }), 'regular');
+    expect(one.text).toBe('Semester 2 still has 1 course without a grade. Adding it keeps your CGPA accurate.');
+  });
+  it('the current and future semesters are never nagged about', () => {
+    expect(C.contextMessage(f7({ plannedSemesters: [{ number: 3, total: 5, graded: 0 }, { number: 4, total: 5, graded: 0 }] }), 'regular')).toBeNull();
+  });
+  it('long titles are shortened and whitespace is collapsed', () => {
+    const m = C.contextMessage(f7({ deadlines: { open: 1, approaching: 1 }, nextDue: at(1, 'A  very\nlong title '.repeat(8), '') }), 'regular');
+    expect(m.text).not.toMatch(/\n|  /);
+    expect(m.text).toContain('\u2026');
   });
 });
