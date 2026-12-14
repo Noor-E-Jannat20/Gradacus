@@ -286,7 +286,7 @@ function onRowAction(e){
     }
     state.courses.splice(idx, 1);
     render();
-    showToast('Course removed from your Course History');
+    showToast('Course removed from your Course History.');
   } else if (action === 'repeat'){
     course.replaced = true;
     course.included = false;
@@ -888,10 +888,9 @@ function rmRenderTrack(){
           <span class="rm-codes">${n ? codes.map(c => `<span class="rm-code">${rmEsc(c)}</span>`).join('<i class="rm-dot">·</i>') : '<span class="rm-empty">No courses yet</span>'}</span>
           <span class="rm-card-foot"><span class="rm-count">${n} / ${RM_MAX} courses</span><span class="rm-pips" aria-hidden="true">${pips}</span></span>
         </button>
-        <button type="button" class="rm-card-add" data-add="${sem.id}">${full ? 'Full · 5 / 5' : '+ Add course'}</button>
+        <button type="button" class="rm-card-add" data-add="${sem.id}">${full ? 'Full · 5 / 5' : '+ Add Course'}</button>
       </article>`;
   });
-  html += `<div class="rm-link"></div><button type="button" class="rm-add-card" data-add-semester>+ Add semester</button>`;
   track.innerHTML = html;
 }
 
@@ -922,7 +921,7 @@ function rmRenderDetail(){
       <span class="rm-row-cr">${c ? c.credits : 0} cr</span>
       <button type="button" class="icon-btn danger" data-remove="${rmEsc(code)}" aria-label="Remove ${rmEsc(c ? c.code : code)} from Semester ${sem.number}" title="Remove from this semester">✕</button>
     </div>`;
-  }).join('') : `<div class="rm-detail-empty">No courses are planned for this semester yet. Use “Add course” to plan it.</div>`;
+  }).join('') : `<div class="rm-detail-empty">No courses are planned for this semester yet. Use “Add Course” to plan it.</div>`;
 
   box.innerHTML = `
     <div class="rm-detail-head">
@@ -930,8 +929,8 @@ function rmRenderDetail(){
         <input type="number" id="rmNumInput" min="1" step="1" value="${sem.number}" aria-label="Semester number">
       </label>
       <div class="rm-detail-actions">
-        <button type="button" class="btn small" id="rmDetailAdd">+ Add course</button>
-        <button type="button" class="btn small ghost danger" id="rmDetailDelete">Delete semester</button>
+        <button type="button" class="btn small" id="rmDetailAdd">+ Add Course</button>
+        <button type="button" class="btn small ghost danger" id="rmDetailDelete">Delete Semester</button>
       </div>
     </div>
     <div class="rm-alert" id="rmAlert" role="status" aria-live="polite" ${rmNotice ? '' : 'hidden'}>${rmEsc(rmNotice || '')}</div>
@@ -975,7 +974,7 @@ function rmAddSemester(){
   state.planner.activeSemesterId = sem.id;
   renderPlanner();
   saveState();
-  showToast(`Added Semester ${number}`);
+  showToast(`Added Semester ${number}.`);
   const card = document.querySelector(`.rm-card[data-id="${sem.id}"]`);
   if (card && card.scrollIntoView) card.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: smoothBehavior() });
 }
@@ -999,7 +998,7 @@ function rmInsertBefore(beforeId){
   state.planner.activeSemesterId = sem.id;
   renderPlanner();
   saveState();
-  showToast(shifted ? `Inserted Semester ${candidate}. Later semesters moved up by one.` : `Inserted Semester ${candidate}`);
+  showToast(shifted ? `Inserted Semester ${candidate}. Later semesters moved up by one.` : `Inserted Semester ${candidate}.`);
 }
 
 function rmChangeNumber(raw){
@@ -1023,7 +1022,7 @@ function rmChangeNumber(raw){
   sem.number = n;                       // only the label/order changes; courses stay with the block
   renderPlanner();
   saveState();
-  showToast(`Renumbered to Semester ${n}`);
+  showToast(`Renumbered to Semester ${n}.`);
 }
 
 function rmDeleteSemester(id){
@@ -1038,7 +1037,7 @@ function rmDeleteSemester(id){
   rmNotice = null;
   renderPlanner();
   saveState();
-  showToast(`Deleted Semester ${removed.number}`);
+  showToast(`Deleted Semester ${removed.number}.`);
 }
 
 function rmRequestDelete(id){
@@ -1050,7 +1049,7 @@ function rmRequestDelete(id){
     body: `<p>Semester ${sem.number} has <b>${sem.codes.length}</b> planned course${sem.codes.length === 1 ? '' : 's'}
       (${sem.codes.map(c => rmEsc(courseLabel(c))).join(', ')}).</p>
       <p>Deleting it removes this block and its plan from your roadmap. The courses themselves are not deleted and can be added to another semester.</p>`,
-    footer: `<button type="button" class="btn ghost" data-act="cancel">Cancel</button><button type="button" class="btn danger" data-act="delete">Delete semester</button>`,
+    footer: `<button type="button" class="btn ghost" data-act="cancel">Cancel</button><button type="button" class="btn danger" data-act="delete">Delete Semester</button>`,
     focus: '[data-act="cancel"]'
   });
   m.q('[data-act="cancel"]').addEventListener('click', m.close);
@@ -1066,7 +1065,7 @@ function rmRemoveCourse(code){
   rmNotice = null;
   renderPlanner();
   saveState();
-  showToast(`Removed ${courseLabel(code)} from Semester ${sem.number}`);
+  showToast(`Removed ${courseLabel(code)} from Semester ${sem.number}.`);
 }
 
 /* ---------------- adding a course ---------------- */
@@ -1085,7 +1084,7 @@ function rmAddCourseToSemester(sem, code){
   state.planner.activeSemesterId = sem.id;
   renderPlanner();
   saveState();
-  showToast(`Added ${courseLabel(code)} to Semester ${sem.number}`);
+  showToast(`Added ${courseLabel(code)} to Semester ${sem.number}.`);
   return true;
 }
 
@@ -1280,7 +1279,7 @@ function deleteCustomCourse(id){
   state.planner.semesters.forEach(sem => { sem.codes = sem.codes.filter(c => c !== id); });
   renderPlanner();
   saveState();
-  showToast(`Deleted custom course ${info.code || ''}`.trim());
+  showToast(`Deleted custom course ${info.code || ''}`.trim() + '.');
 }
 
 /* ---------------- modal helper (stackable, Esc closes the top one) ---------------- */
@@ -1545,6 +1544,7 @@ async function submitAuth(){
   }
 
   submitBtn.disabled = true;
+  submitBtn.setAttribute('aria-busy', 'true');
   // Any auth-state change from here on is the direct result of this click, not
   // a session Firebase silently restored on page load — so it should never
   // trigger the old-session migration sign-out below.
@@ -1561,6 +1561,7 @@ async function submitAuth(){
     setAuthMessage(friendlyAuthError(err));
   } finally {
     submitBtn.disabled = false;
+    submitBtn.removeAttribute('aria-busy');
   }
 }
 
@@ -1991,7 +1992,7 @@ function renderToolbar(){
   const tabs = [['active','Active',act]].concat(['today','tomorrow','week','later','over','done'].map(k => [k, BK[k], cnt[k] || 0]));
   const nFilters = [F.course, F.type, F.prio, F.status].filter(Boolean).length + (F.sort && F.sort !== 'due' ? 1 : 0);
   $('dlToolbar').innerHTML =
-    `<div class="dl-views">${[['list','☰ List'],['calendar','▦ Calendar']].map(x => `<button class="btn small ${v === x[0] ? 'on' : ''}" data-v="${x[0]}">${x[1]}</button>`).join('')}
+    `<div class="dl-views">${[['list','☰ List'],['calendar','▦ Calendar']].map(x => `<button type="button" class="btn small ${v === x[0] ? 'on' : ''}" data-v="${x[0]}" aria-pressed="${v === x[0]}">${x[1]}</button>`).join('')}
       <div class="dl-sortwrap">
         <button type="button" class="btn small ghost dl-sortbtn" data-sortbtn aria-haspopup="true" aria-expanded="${sortOpen}">Sort by${nFilters ? ` (${nFilters})` : ''} ▾</button>
         <div class="dl-sortpop" role="dialog" aria-label="Sort and filter" ${sortOpen ? '' : 'hidden'}>

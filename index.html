@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Josefin+Sans:wght@700&family=Inter:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=c7ba149f">
+<link rel="stylesheet" href="styles.css?v=052ec7a9">
 </head>
 <body>
 
@@ -96,19 +96,19 @@
   <h1 class="sr-only">Gradacus</h1>
   <div class="load-banner" id="loadBanner">
     <span>We couldn&rsquo;t load your saved records, so changes <b>aren&rsquo;t being saved</b> right now. Your existing records have not been changed. Check your connection, then press Retry.</span>
-    <button class="btn small" id="retryLoadBtn">Retry</button>
+    <button class="btn small" id="retryLoadBtn" type="button">Retry</button>
   </div>
   <div class="topbar" aria-hidden="false">
     <span class="cgpa-display"><span class="value" id="cgpaValue">--</span></span>
     <div class="tb-wrap" id="notifWrap">
-      <button type="button" class="tb-bell" id="notifBtn" aria-label="Notifications" aria-haspopup="true" aria-expanded="false" aria-controls="notifPanel">
+      <button type="button" class="tb-bell" id="notifBtn" aria-label="Notifications" title="Notifications" aria-haspopup="true" aria-expanded="false" aria-controls="notifPanel">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17h12l-1.5-2.5V10a4.5 4.5 0 00-9 0v4.5z"/><path d="M10 20a2 2 0 004 0"/></svg>
         <span class="tb-badge" id="notifBadge" hidden>0</span>
       </button>
       <div class="tb-pop notif-panel" id="notifPanel" role="region" aria-label="Notifications" hidden></div>
     </div>
     <div class="tb-wrap" id="userWrap">
-      <button type="button" class="tb-avatar" id="userMenuBtn" aria-label="Account menu" aria-haspopup="menu" aria-expanded="false" aria-controls="userMenu">
+      <button type="button" class="tb-avatar" id="userMenuBtn" aria-label="Account menu" title="Account menu" aria-haspopup="menu" aria-expanded="false" aria-controls="userMenu">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="9" r="4"/><path d="M4 21c1-4.5 4-6 8-6s7 1.5 8 6z"/></svg>
       </button>
       <div class="tb-pop user-menu" id="userMenu" role="menu" aria-label="Account" hidden></div>
@@ -147,11 +147,11 @@
     <div class="db-tiles editorial-metrics" id="dbTiles"></div>
     <div class="db-grid editorial-columns">
       <section class="editorial-list-section">
-        <div class="section-heading"><h3>Current Semester</h3><button class="text-link" data-goto="page-planner" type="button">View all →</button></div>
+        <div class="section-heading"><h3>Current Semester</h3><button class="text-link" data-goto="page-planner" type="button">View Roadmap →</button></div>
         <div id="dbSemester"></div>
       </section>
       <section class="editorial-list-section">
-        <div class="section-heading"><h3>Upcoming Deadlines</h3><button class="text-link" data-goto="page-deadlines" type="button">View all →</button></div>
+        <div class="section-heading"><h3>Upcoming Deadlines</h3><button class="text-link" data-goto="page-deadlines" type="button">View Deadlines →</button></div>
         <div id="dbDeadlines"></div>
       </section>
     </div>
@@ -165,7 +165,6 @@
         <div class="db-actions" id="dbActions">
           <button class="quick-action" data-goto="page-deadlines" data-quick="add" type="button">New Deadline</button>
           <button class="quick-action" data-goto="page-planner" type="button">Plan Courses</button>
-          <button class="quick-action" data-goto="page-links" type="button">Reference Desk</button>
         </div>
       </section>
     </div>
@@ -173,9 +172,9 @@
   </div>
 
   <div id="page-links" class="page-section">
+    <div class="editorial-pagehead"><div><h2>Find your academic bearings.</h2><p>Official resources to help inform your academic decisions.</p></div></div>
     <div class="panel links-panel">
-      <div class="editorial-pagehead"><div><h2>Find your academic bearings.</h2><p>Official resources to help inform your academic decisions.</p></div></div>
-      <p class="planner-note" style="margin-top:0">Curricula and course lists change from time to time. Check these official pages and your advising sheet before registering. Links open in a new tab.</p>
+      <p class="planner-note">Curricula and course lists change from time to time. Check these official pages and your advising sheet before registering. Links open in a new tab.</p>
 
       <h3 class="links-group">University</h3>
       <div class="links-grid">
@@ -197,9 +196,23 @@
     <div class="editorial-pagehead">
       <div><h2>Know your bearings.</h2><p>Understand your academic standing with clarity.</p></div>
     </div>
+    <div class="stats-row cgpa-summary" aria-label="CGPA summary">
+      <div class="stat">
+        <div class="label">Overall CGPA</div>
+        <div class="val accent" id="statCgpaMirror">--</div>
+      </div>
+      <div class="stat">
+        <div class="label">Active Course Credits</div>
+        <div class="val" id="statTableCredits">0</div>
+      </div>
+      <div class="stat">
+        <div class="label">Courses in History</div>
+        <div class="val" id="statCourseCount">0</div>
+      </div>
+    </div>
     <div class="cgpa-settings-row">
         <div class="panel">
-          <h2><span class="dot"></span>Degree Program</h2>
+          <h2>Degree Program</h2>
           <div class="field">
             <label for="program">Degree</label>
             <select id="program">
@@ -219,7 +232,7 @@
           <div class="hint">Enter the CGPA and credits you completed before the courses listed below. Leave both blank to build your CGPA from scratch using only your Course History.</div>
         </div>
       <div class="panel cgpa-progress-panel">
-          <h2><span class="dot"></span>Credit Progress</h2>
+          <h2>Credit Progress</h2>
           <div class="progress-summary-line"><div><div class="label">Completed Credits</div><div class="val" id="creditsEarned">0</div></div><div class="progress-track"><div class="progress-fill" id="gradFill" style="width:0%"></div></div><div class="progress-caption"><span id="gradPct">0%</span><span id="gradRemainText">-- credits remaining</span></div></div>
           <div class="stat-inline"><span>Estimated Courses Remaining <small>(estimate, at 3 credits each)</small></span><strong id="coursesLeft">--</strong></div>
       </div>
@@ -231,14 +244,9 @@
           <button class="btn full" id="wiBtn" type="button">Calculate</button>
           <div class="wi-result" id="wiResult" aria-live="polite"></div>
       </div>
-      <div class="panel ring-panel">
-          <h2>Degree progress</h2>
-          <div class="ring" id="cgpaRing" role="img" aria-label="Degree progress"><span id="cgpaRingPct">0%</span></div>
-          <div class="ring-cap" id="cgpaRingCap">0 / 0 credits</div>
-      </div>
     </div>
     <div class="panel course-table-panel">
-          <div class="section-heading"><h2><span class="dot"></span>Course History</h2></div>
+          <div class="section-heading"><h2>Course History</h2></div>
           <table id="courseTable">
             <thead>
               <tr>
@@ -252,13 +260,15 @@
             </thead>
             <tbody id="courseBody"></tbody>
           </table>
-          <div style="display:flex; gap:10px; margin-top:14px;">
-            <button class="btn full" id="addCourseBtn">+ Add course</button>
-            <button class="btn full ghost" id="loadDefaultCoursesBtn" title="Add any of this degree's suggested courses that aren't in your Course History yet">Load Suggested Courses</button>
+          <div class="btn-row">
+            <button class="btn full" id="addCourseBtn" type="button">+ Add Course</button>
+            <button class="btn full ghost" id="loadDefaultCoursesBtn" type="button" title="Add any of this degree's suggested courses that aren't in your Course History yet">Load Suggested Courses</button>
           </div>
-          <div class="hint" style="margin-top:8px;">Switching degree swaps the suggested courses: untouched ones that aren't in the new degree are removed and missing ones are added. Courses with a grade, retakes, and courses you added yourself are always kept.</div>
+          <div class="hint hint-after">Switching degree swaps the suggested courses: untouched ones that aren't in the new degree are removed and missing ones are added. Courses with a grade, retakes, and courses you added yourself are always kept.</div>
 
-          <button class="scale-toggle" id="scaleToggle">View Grading Scale</button>
+          <div class="hint hint-after">Repeated courses replace the old grade in your CGPA. Click <b>Undo Repeat</b> on the old attempt to undo it. Uncheck &ldquo;Count toward CGPA&rdquo; to preview dropping a course&rsquo;s GPA without losing it; check it again to restore.</div>
+
+          <button class="scale-toggle" id="scaleToggle" type="button">View Grading Scale</button>
           <div class="scale-table" id="scaleTable">
             <table>
               <thead><tr><th>Score</th><th>Grade</th><th>Point</th></tr></thead>
@@ -266,20 +276,6 @@
             </table>
           </div>
 
-          <div class="stats-row">
-            <div class="stat">
-              <div class="label">Courses in History</div>
-              <div class="val" id="statCourseCount">0</div>
-            </div>
-            <div class="stat">
-              <div class="label">Active Course Credits</div>
-              <div class="val" id="statTableCredits">0</div>
-            </div>
-            <div class="stat">
-              <div class="label">Overall CGPA</div>
-              <div class="val accent" id="statCgpaMirror">--</div>
-            </div>
-          </div>
         </div>
   </div>
 
@@ -288,9 +284,9 @@
       <div><h2>The road ahead.</h2><p>Plan your semesters with a clearer sense of direction.</p></div>
     </div>
     <div class="panel planner-main-panel">
-      <h2><span class="dot"></span>Degree Roadmap</h2>
+      <h2>Degree Roadmap</h2>
       <p class="planner-note">Plan which courses you intend to take in each upcoming semester (up to 5 per semester). Course lists are a planning reference only, based on BRAC University's CSE department, and may not be equally complete for every program. Curricula are occasionally revised, so verify your degree requirements with the university's official pages and your advising sheet before registering.</p>
-      <div class="source-links"><span>Curriculum References:</span> <a href="#" data-goto="page-links">see the Reference Desk ↗</a></div>
+      <div class="source-links"><span>Curriculum References:</span> <a href="#" data-goto="page-links">Open the Reference Desk →</a></div>
 
       <div class="rm-toolbar">
         <div class="field">
@@ -314,7 +310,7 @@
       <div class="rm-track" id="rmTrack" role="group" aria-label="Degree roadmap"></div>
       <section class="rm-detail" id="rmDetail" aria-live="polite"></section>
 
-      <div class="stats-row" style="margin-top:20px;">
+      <div class="stats-row stats-row-spaced">
         <div class="stat">
           <div class="label">Completed Credits (from Course History)</div>
           <div class="val" id="plannerCompleted">0</div>
@@ -338,10 +334,10 @@
     <div class="dl-top">
       <div class="dl-quick">
         <input type="text" id="dlQuick" placeholder='Quick entry: "CSE422 assignment due Friday at 11:59 PM"'>
-        <button class="btn" id="dlQuickBtn">Quick Entry</button>
+        <button class="btn ghost" id="dlQuickBtn" type="button" aria-label="Add quick entry">Add</button>
       </div>
-      <button class="btn" id="dlAddBtn">+ New Deadline</button>
-      <button class="btn ghost" id="dlSetBtn"><span aria-hidden="true">⚙</span> Settings</button>
+      <button class="btn" type="button" id="dlAddBtn">+ New Deadline</button>
+      <button class="btn ghost dl-settings-btn" id="dlSetBtn" type="button"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>Settings</button>
     </div>
     <div class="dl-viz" id="dlViz" hidden></div>
     <div class="grid dl-single">
@@ -350,9 +346,8 @@
     </div>
   </div>
 
-  <footer style="margin-top:44px; text-align:center; color:var(--muted); font-size:0.78rem; padding-bottom: 20px;">
-    Repeated courses replace the old grade in your CGPA — click <b>Undo Repeat</b> on the old attempt to undo it. Uncheck "Include" to preview dropping a course's GPA without losing it; check it again to restore.
-    <br>Always verify against the <a href="https://www.bracu.ac.bd/academics/schools-and-departments/school-data-computational-sciences/computer-science-and/degree" target="_blank" rel="noopener noreferrer" style="color:var(--sb);">official BRACU degree plans</a>.
+  <footer class="app-foot">
+    Always verify against the <a href="https://www.bracu.ac.bd/academics/schools-and-departments/school-data-computational-sciences/computer-science-and/degree" target="_blank" rel="noopener noreferrer">official BRACU degree plans</a>.
   </footer>
   </main>
   </div>
@@ -381,6 +376,6 @@
 <script src="dashboard-core.js?v=59de74a4"></script>
 <script src="dashboard.js?v=07b6cf4d"></script>
 <script src="onboarding.js?v=5a346f6d"></script>
-<script src="app.js?v=fd17f226"></script>
+<script src="app.js?v=9e4c8b91"></script>
 </body>
 </html>
