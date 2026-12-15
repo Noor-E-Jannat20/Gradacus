@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Josefin+Sans:wght@700&family=Inter:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=052ec7a9">
+<link rel="stylesheet" href="styles.css?v=dfed8079">
 </head>
 <body>
 
@@ -98,6 +98,7 @@
     <span>We couldn&rsquo;t load your saved records, so changes <b>aren&rsquo;t being saved</b> right now. Your existing records have not been changed. Check your connection, then press Retry.</span>
     <button class="btn small" id="retryLoadBtn" type="button">Retry</button>
   </div>
+  <div class="load-banner" id="syncBanner" role="status"><span id="syncBannerText"></span><button class="btn small" id="syncBannerBtn" type="button"></button></div>
   <div class="topbar" aria-hidden="false">
     <span class="cgpa-display"><span class="value" id="cgpaValue">--</span></span>
     <div class="tb-wrap" id="notifWrap">
@@ -227,9 +228,10 @@
           </div>
           <div class="field">
             <label for="priorCredits">Previously Completed Credits</label>
-            <input type="number" id="priorCredits" step="0.5" min="0" placeholder="e.g. 60">
+            <input type="number" id="priorCredits" step="0.5" min="0" max="400" placeholder="e.g. 60">
           </div>
           <div class="hint">Enter the CGPA and credits you completed before the courses listed below. Leave both blank to build your CGPA from scratch using only your Course History.</div>
+          <div class="data-check" id="dataCheck" role="status" aria-live="polite" hidden></div>
         </div>
       <div class="panel cgpa-progress-panel">
           <h2>Credit Progress</h2>
@@ -366,8 +368,9 @@
 <script src="stroke-text.js?v=7bd61e23"></script>
 <script src="focus-restore.js?v=d09ffbc3"></script>
 <script src="curriculum-data.js?v=42ff7f24"></script>
-<script src="brand-voice.js?v=f456b848"></script>
-<script src="persistence-core.js?v=20d07677"></script>
+<script src="brand-voice.js?v=fce6cc69"></script>
+<script src="integrity-core.js?v=d08d88b3"></script>
+<script src="persistence-core.js?v=8ea9d1f0"></script>
 <script src="preferences-core.js?v=a4d5bb6e"></script>
 <script src="progress-core.js?v=bcb70528"></script>
 <script src="preferences.js?v=dda7c9db"></script>
@@ -376,6 +379,6 @@
 <script src="dashboard-core.js?v=59de74a4"></script>
 <script src="dashboard.js?v=07b6cf4d"></script>
 <script src="onboarding.js?v=5a346f6d"></script>
-<script src="app.js?v=9e4c8b91"></script>
+<script src="app.js?v=75370058"></script>
 </body>
 </html>

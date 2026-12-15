@@ -1,14 +1,63 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /users/{uid} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
 
-      // Deadline-email bookkeeping (which reminders were already emailed). Written only by the
-      // scheduled Cloud Function through the Admin SDK, which bypasses these rules.
+    // One document per account: users/{uid}. Only that account may touch it, and only in the shapes the app writes.
+    //
+    // Fields the web app writes (and nothing else):
+    //   data            string  the records as JSON (what the app saves)
+    //   rev             int     revision counter. Every write must be exactly the stored revision + 1, so a save made from an
+    //                           out-of-date copy is refused by the server itself, not only by the app (no silent overwrite)
+    //   updatedAt       string  ISO time of the write
+    //   writerId        string  random id of the tab that wrote (lets a retry recognise its own write)
+    //   schemaVersion   int
+    //   nextReminderAt  number  epoch ms of the next reminder; the reminder runner queries this field
+    //   adoptedGuestFp  string  fingerprint of the device copy moved into this account (recognises an interrupted move)
+    // The reminder runner uses the Admin SDK, which bypasses these rules.
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function validFields() {
+      let d = request.resource.data;
+      return d.data is string && d.data.size() > 0 && d.data.size() <= 900000
+        && d.rev is int && d.rev >= 1
+        && d.updatedAt is string && d.updatedAt.size() <= 40
+        && d.writerId is string && d.writerId.size() <= 100
+        && d.schemaVersion is int
+        && (!('nextReminderAt' in d) || d.nextReminderAt is number)
+        && (!('adoptedGuestFp' in d) || (d.adoptedGuestFp is string && d.adoptedGuestFp.size() <= 32));
+    }
+
+    match /users/{uid} {
+      allow get: if isOwner(uid);
+      // No `list`: nobody can enumerate accounts.
+
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['data', 'rev', 'updatedAt', 'writerId', 'schemaVersion', 'nextReminderAt', 'adoptedGuestFp'])
+        && validFields()
+        && request.resource.data.rev == 1;
+
+      // A document saved before revisions existed has no `rev`: it counts as revision 0, so its first new save is revision 1.
+      allow update: if isOwner(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['data', 'rev', 'updatedAt', 'writerId', 'schemaVersion', 'nextReminderAt', 'adoptedGuestFp'])
+        && validFields()
+        && request.resource.data.rev == resource.data.get('rev', 0) + 1;
+
+      // Account deletion removes the records document.
+      allow delete: if isOwner(uid);
+
+      // Deadline-email bookkeeping (which reminders were already emailed). Written only by the scheduled runner through the
+      // Admin SDK, which bypasses these rules.
       match /reminderLog/{entry} {
         allow read, write: if false;
       }
+    }
+
+    // Everything else is closed.
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

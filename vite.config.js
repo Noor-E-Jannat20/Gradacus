@@ -51,6 +51,7 @@ export default defineConfig({
     })
   ],
   test: {
-    environment: 'node'
+    environment: 'node',
+    exclude: ['**/node_modules/**', 'rules-test/**']   // the rules tests need the Firestore emulator: npm run test:rules
   }
 });

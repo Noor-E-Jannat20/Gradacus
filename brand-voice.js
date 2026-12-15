@@ -155,7 +155,57 @@
     // Saved records exist but this version cannot read them. app.js blocks every save in this state.
     unreadableBanner: 'Your saved records are in a form this version can’t read, so saving is paused and they have not been changed. Please contact the site owner before making changes.',
     // Shown only while saving is blocked because the load failed (app.js never writes in that state).
-    loadFailedBanner: 'We couldn’t load your saved records, so changes aren’t being saved right now. Your existing records have not been changed. Check your connection, then press Retry.'
+    loadFailedBanner: 'We couldn’t load your saved records, so changes aren’t being saved right now. Your existing records have not been changed. Check your connection, then press Retry.',
+
+    /* ---- Cycle 9: conflicts, sessions, recovery, export, deletion ---- */
+    statusConflict: 'Saving paused: review needed',
+    statusAuth: 'Sign in again to save',
+    // Said only when nothing was written: a conflict is detected before the write, so the account copy is untouched.
+    conflictBanner: 'Your account was changed somewhere else, so saving is paused. Nothing has been overwritten. Choose which version to keep.',
+    conflictReview: 'Review',
+    conflictTitle: 'Two versions of your records',
+    conflictIntro: 'These records were changed on another device or tab since you opened them here. To protect both, nothing has been saved from this page. Choose the version to keep.',
+    conflictRecoveredIntro: 'Changes made on this device last time were never confirmed by your account, and your account has changed since. Nothing has been overwritten. Choose the version to keep.',
+    conflictDiscardNote: 'The version you don’t keep is discarded. Download it first if you want a copy.',
+    keepSaved: 'Keep the saved version',
+    keepDevice: 'Keep this page’s version',
+    decideLater: 'Decide later',
+    keptSavedDone: 'Showing the version saved in your account. The other version was discarded.',
+    keptDeviceDone: 'Saving this page’s version to your account.',
+    remoteUnreadable: 'The saved version can’t be read by this version of Gradacus, so it can’t be shown. Download it before choosing anything.',
+    // A save that is rejected for a reason a retry cannot fix.
+    cloudTooLarge: 'Your records have grown too large to save in one piece. Your latest changes are not saved. Export your records, then remove some old entries.',
+    cloudRejected: 'Your account refused the latest changes, so they aren’t saved. Your earlier records are unchanged. Export your records to keep a copy.',
+    notSavable: 'Your records are in a form that can’t be saved safely, so saving is paused. Your earlier records are unchanged. Export your records to keep a copy.',
+    // Session
+    authExpired: 'We couldn’t save because your session may have ended or no longer has permission. Your latest changes are kept on this device. Sign in again to save them.',
+    authBanner: 'Saving is paused because your session may have ended. Your latest changes are kept on this device. Sign in again to save them.',
+    authSignInAgain: 'Sign in again',
+    sessionEndedKept: 'Your session ended. Changes made since the last confirmed save were kept on this device. Sign in to the same account to be offered them again.',
+    sessionEndedNotKept: 'Your session ended, and we couldn’t keep your latest unsaved changes on this device. Changes the server confirmed are safe.',
+    sessionEnded: 'Your session ended. Sign in again to continue.',
+    // Recovery of changes that only ever reached this device
+    restoredDraft: 'Restored changes from this device that your account had not confirmed. Saving them now.',
+    // Migration
+    alreadyAdopted: 'Your records from this device were already in your account, so the copy on this device was removed.',
+    // Another device saved while this page was idle and nothing here was unsaved
+    refreshedFromAccount: 'Your account was updated on another device. Showing the latest saved version.',
+    guestChangedElsewhere: 'The records on this device were changed in another tab. Showing the current copy.',
+    // Checks on the records themselves
+    creditsInvalid: 'Credits must be a number above 0 and up to 30. This value isn’t saved yet.',
+    creditsRestored: 'That credit value wasn’t valid, so it was put back as it was.',
+    priorCgpaInvalid: 'Previous CGPA must be a number from 0 to 4. This value isn’t saved yet.',
+    priorCreditsInvalid: 'Previous credits must be a number from 0 to 400. This value isn’t saved yet.',
+    priorRestored: 'That value wasn’t valid, so it was put back as it was.',
+    // Export and account removal
+    exportDone: 'Your records were downloaded as a file.',
+    exportFailed: 'We couldn’t create the download. Your records are unchanged.',
+    deleteGuestDone: 'The records on this device were removed.',
+    deleteNeedsPassword: 'Enter your password to confirm.',
+    deleteWrongPassword: 'That password isn’t right. Nothing was deleted.',
+    deleteNetwork: 'We couldn’t reach the server, so nothing was deleted. Check your connection and try again.',
+    deleteRecordsGoneAuthKept: 'Your records were deleted, but we couldn’t remove your sign-in. Sign in and choose Delete account again.',
+    deleteDone: 'Your account and its saved records were deleted.'
   };
 
   root.GradacusVoice = {

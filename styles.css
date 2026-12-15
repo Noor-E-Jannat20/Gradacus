@@ -1880,3 +1880,28 @@ input[type=number],input[type=text],input[type=password],input[type=email],texta
   .btn[aria-busy="true"]::after{left:auto;right:auto;top:auto;height:14px;transform:none}
   .quick-action,.btn:not(.small){min-height:var(--hit)}
 }
+
+
+/* ======================================================================
+   Cycle 9 — data reliability: record checks, sync banner, conflict dialog
+   ====================================================================== */
+.data-check{margin-top:12px;padding:10px 12px;border:1px solid var(--tan);border-radius:6px;background:var(--card);color:var(--ink);font-size:.86rem;line-height:1.45}
+.data-check[hidden]{display:none}
+.data-check b{display:block;margin-bottom:4px}
+.data-check ul{margin:4px 0 0;padding-left:18px}
+.credit-input[aria-invalid="true"],#priorCgpa[aria-invalid="true"],#priorCredits[aria-invalid="true"]{border-color:var(--hi)!important;outline:1px solid var(--hi)}
+#syncBanner{margin-bottom:12px}
+.sync-dialog .sd-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.sync-dialog .sd-col{border:1px solid var(--rule);border-radius:8px;padding:12px;background:var(--card)}
+.sync-dialog .sd-col h3{margin:0 0 6px;font-size:.95rem;color:var(--ink)}
+.sync-dialog .sd-col dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:.85rem}
+.sync-dialog .sd-col dt{color:var(--muted)}
+.sync-dialog .sd-col dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.sync-dialog .sd-when{font-size:.8rem;color:var(--muted);margin:0 0 8px}
+.sync-dialog .sd-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.sync-dialog .sd-note{font-size:.82rem;color:var(--muted);margin:10px 0 0}
+.sync-dialog .sd-dl{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.px-data .px-danger{border-color:var(--hi)}
+.px-data .px-pw{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.px-data .px-msg{margin:8px 0 0;font-size:.85rem}
+@media (max-width:640px){.sync-dialog .sd-cols{grid-template-columns:1fr}}

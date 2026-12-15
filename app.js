@@ -21,7 +21,7 @@ try {
   // stays open. Closing it (or reopening the app later) requires logging in
   // again, rather than staying signed in indefinitely.
   auth.setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(err => {
-    console.error('Could not set session persistence:', err);
+    console.error('Could not set session persistence:', err && err.code);
   });
   db = firebase.firestore();
 } catch (err) {
@@ -249,6 +249,16 @@ function onFieldChange(e){
   const field = e.target.dataset.field;
   const course = state.courses.find(c => c.id === id);
   if (!course) return;
+  if (field === 'credits'){
+    // Only a usable credit value is ever stored: an invalid one is shown as such, left out of the calculation and not saved.
+    if (!Integrity.parseCredits(e.target.value).ok){
+      if (e.type === 'change'){ e.target.value = course.credits; e.target.removeAttribute('aria-invalid'); fieldNote = Voice.SAVE.creditsRestored; }
+      else { e.target.setAttribute('aria-invalid', 'true'); fieldNote = Voice.SAVE.creditsInvalid; }
+      updateDataCheck();
+      return;
+    }
+    e.target.removeAttribute('aria-invalid'); fieldNote = '';
+  }
   if (field === 'included'){
     course.included = e.target.checked;
   } else {
@@ -305,10 +315,11 @@ function onRowAction(e){
 
 // Single source of truth for CGPA + credits, used by BOTH tabs so they can never disagree.
 // Only included, graded courses count; a grade of F earns no credits.
+// Values that are not valid (a previous CGPA of 9, credits of "abc") are left out and reported in the CGPA tab, never calculated with.
 function computeStats(){
-  const priorCgpa = parseFloat(state.priorCgpa);
-  const priorCredits = parseFloat(state.priorCredits);
-  const hasPrior = !isNaN(priorCgpa) && !isNaN(priorCredits) && priorCredits > 0;
+  const prior = Integrity.effectivePrior(state);
+  const hasPrior = prior.usable;
+  const priorCgpa = prior.cgpa, priorCredits = prior.credits;
 
   let qualityPoints = hasPrior ? priorCgpa * priorCredits : 0;
   let attemptedCredits = hasPrior ? priorCredits : 0;
@@ -316,9 +327,9 @@ function computeStats(){
   let tableActiveCredits = 0;
 
   state.courses.forEach(c => {
-    if (!c.included || c.replaced) return;
-    const credits = parseFloat(c.credits);
-    if (isNaN(credits) || credits <= 0) return;
+    const status = Integrity.courseStatus(c);
+    if (!status.counts) return;
+    const credits = status.credits;
     const grade = gradeFromLetter(c.grade);
     if (!grade) return;
     qualityPoints += grade.point * credits;
@@ -369,6 +380,21 @@ function computeAndDisplay(){
 
   // keep the planner tab in sync on every edit, not only on full re-renders
   renderPlannerSummary();
+  updateDataCheck();
+}
+
+// Says what is left out of the CGPA and why. A note about the value being typed comes first. Reads the records, changes nothing.
+let fieldNote = '';
+function updateDataCheck(){
+  const el = document.getElementById('dataCheck');
+  if (!el || !state) return;
+  const issues = Integrity.inspectState(state).filter(i => i.area === 'prior' || i.area === 'course' || i.area === 'program' || i.area === 'records').filter(i => i.severity === 'excluded');
+  const lines = [];
+  if (fieldNote) lines.push(fieldNote);
+  issues.slice(0, 4).forEach(i => lines.push(Integrity.describeIssue(i)));
+  if (issues.length > 4) lines.push(`and ${issues.length - 4} more.`);
+  el.hidden = lines.length === 0;
+  el.innerHTML = lines.length ? `<b>${issues.length || fieldNote ? 'Check these values' : ''}</b><ul>${lines.map(l => `<li>${rmEsc(l)}</li>`).join('')}</ul>` : '';
 }
 
 // ---- What-if scenario: swap one course's grade and compare the resulting CGPA ----
@@ -590,6 +616,7 @@ let stateLoaded = false;
 // loaded for (or left over from) one account can never be written under another (sign-out in another tab, switching accounts).
 let stateOwnerUid = null;
 const Persist = window.GradacusPersistence;
+const Integrity = window.GradacusIntegrity;
 
 function setSyncStatus(text, cls=''){
   const el = document.getElementById('syncStatus');
@@ -602,21 +629,36 @@ function setSyncStatus(text, cls=''){
 const GUEST_KEY = 'gradacus-guest-state';
 let isGuest = false;
 let cloudWasNew = false;
+// What this tab last wrote to (or read from) device storage. An identical write is skipped, and the raw text is what a
+// device copy is recognised by if its move into an account is interrupted.
+let lastGuestWrite = null, guestRaw = null, guestFailureAnnounced = false;
 function writeGuest(){
-  try { localStorage.setItem(GUEST_KEY, JSON.stringify(state)); setSyncStatus('Saved locally', 'saved'); }
-  catch(err){ console.error('Guest save failed:', err); setSyncStatus(Voice.SAVE.statusFailed, 'error'); showToast(Voice.SAVE.guestFailed); }
+  let text;
+  try { text = JSON.stringify(state); }
+  catch(err){ console.error('Guest save failed:', err && err.name); setSyncStatus(Voice.SAVE.statusFailed, 'error'); return; }
+  if (text === lastGuestWrite){ setSyncStatus('Saved locally', 'saved'); return; }
+  try {
+    localStorage.setItem(GUEST_KEY, text);
+    lastGuestWrite = text; guestFailureAnnounced = false;
+    setSyncStatus('Saved locally', 'saved');           // shown only after the browser accepted the write
+  } catch(err){
+    console.error('Guest save failed:', err && err.name);
+    setSyncStatus(Voice.SAVE.statusFailed, 'error');
+    if (!guestFailureAnnounced){ guestFailureAnnounced = true; showToast(Voice.SAVE.guestFailed); }
+  }
 }
 // Records on this device that cannot be read are never silently discarded: a copy is kept under GUEST_KEY + '.unreadable'
 // before anything can overwrite them, and the student is told once.
 let guestUnreadableNotice = false;
 function readGuest(){
   let raw = null;
+  guestRaw = null;
   try {
     raw = localStorage.getItem(GUEST_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    if (parsed && Array.isArray(parsed.courses)) return parsed;
-  } catch(err){ console.error('Guest load failed:', err); }
+    if (parsed && Array.isArray(parsed.courses)){ guestRaw = raw; return parsed; }
+  } catch(err){ console.error('Guest load failed:', err && err.name); }   // the error text can quote the stored data, so only its name is logged
   if (raw){ Persist.preserveUnreadable(localStorage, GUEST_KEY, raw); guestUnreadableNotice = true; }
   return null;
 }
@@ -639,54 +681,302 @@ function saveState(){
 // All account saves go through one queue (persistence-core.js): one write at a time, in order, and "saved" is shown
 // only once the server has confirmed the write. If no confirmation arrives the status says so, the changes stay marked
 // as unsaved, and the save is retried (and re-sent the moment the browser reports it is back online).
+//
+// Every write is a compare-and-set on the account document's revision (`rev`): it succeeds only if nobody else has saved since
+// this page loaded or last wrote. If someone has, nothing is written, saving pauses, and the student chooses which version to keep
+// (openSyncChoice). Identical records are never re-sent. See PERSISTENCE-ARCHITECTURE.md.
+const writerId = (() => { try { return crypto.randomUUID(); } catch (_) { return 'w' + Math.random().toString(36).slice(2) + Date.now().toString(36); } })();   // names this tab in the document it saves
+let baseRev = 0;                   // revision of the account document that this page last loaded or wrote (0 = no records yet)
+let cloudRev = 0, cloudRaw = null, cloudUpdatedAt = null, cloudAdoptedFp = null;   // what the last load found
 let adoptionVersion = null;        // the save that carries records moved in from this device; the device copy is removed only after it is confirmed
+let adoptingFp = null;             // fingerprint of the device copy being moved in (stored with that save)
 let failureAnnounced = false;      // one message per run of failures, not one per retry
-function onSaveStatus(status){
+let authRetried = false;           // a refreshed sign-in token is tried once before the student is asked to sign in again
+let signingOut = false;            // the student asked to sign out (or delete the account): not an "expired session"
+let authNotice = '';               // a message for the sign-in screen after the next sign-out
+let pendingChoice = null;          // { remote, localJson, reason } while the student has not yet chosen between two versions
+const sigOf = (json, nra) => json + '|' + (nra === null || nra === undefined ? 'null' : nra);
+
+// Changes this device holds that the server has not confirmed. Said plainly: this is a copy on THIS device, not a promise about the server.
+function keepDraft(uid, json){
+  if (!uid) return false;
+  let text = json;
+  if (text == null){ try { text = JSON.stringify(state); } catch(_) { return false; } }
+  return Persist.writePending(localStorage, uid, { json: text, baseRev, at: new Date().toISOString(), adoptFp: adoptingFp });
+}
+const dropDraft = uid => Persist.clearPending(localStorage, uid);
+function keepDraftOnExit(){
+  if (currentUser && !isGuest && stateLoaded && stateOwnerUid === currentUser.uid && saveQueue.hasUnsaved()) keepDraft(stateOwnerUid);
+}
+
+const syncBannerEl = document.getElementById('syncBanner');
+let syncBannerAction = null;
+function showSyncBanner(text, label, action){
+  document.getElementById('syncBannerText').textContent = text;
+  const btn = document.getElementById('syncBannerBtn');
+  btn.textContent = label || ''; btn.style.display = label ? '' : 'none';
+  syncBannerAction = action || null;
+  syncBannerEl.style.display = 'flex';
+}
+function hideSyncBanner(){ syncBannerEl.style.display = 'none'; syncBannerAction = null; }
+document.getElementById('syncBannerBtn').addEventListener('click', () => { if (syncBannerAction) syncBannerAction(); });
+
+function onSaveStatus(status, info, detail){
   if (!currentUser || isGuest) return;
-  if (status === 'saved'){ failureAnnounced = false; setSyncStatus('All changes saved', 'saved'); }
+  const kind = detail && detail.kind;
+  if (status === 'saved'){
+    failureAnnounced = false; authRetried = false;
+    if (!pendingChoice) dropDraft(stateOwnerUid);        // the server holds these changes now, so the device copy is no longer needed
+    if (!pendingChoice) hideSyncBanner();
+    setSyncStatus('All changes saved', 'saved');
+  }
   else if (status === 'saving'){ setSyncStatus('Saving changes\u2026', 'saving'); }
+  else if (status === 'conflict'){
+    setSyncStatus(Voice.SAVE.statusConflict, 'error');
+    keepDraft(stateOwnerUid);
+    if (info && info.remote && !pendingChoice){
+      openSyncChoice({ remote: info.remote, localJson: null, reason: 'conflict' });
+    }
+  }
+  else if (status === 'auth'){
+    setSyncStatus(Voice.SAVE.statusAuth, 'error');
+    keepDraft(stateOwnerUid);
+    handleAuthProblem();
+  }
   else if (status === 'waiting' || status === 'failed'){
     setSyncStatus(status === 'waiting' ? Voice.SAVE.statusWaiting : Voice.SAVE.statusFailed, status === 'waiting' ? 'saving' : 'error');
     if (!failureAnnounced){
       failureAnnounced = true;
-      showToast(adoptionVersion !== null ? Voice.SAVE.adoptFailed : (status === 'waiting' ? Voice.SAVE.cloudWaiting : Voice.SAVE.cloudFailed));
+      let msg = status === 'waiting' ? Voice.SAVE.cloudWaiting : Voice.SAVE.cloudFailed;
+      if (status === 'failed' && kind === 'too-large') msg = Voice.SAVE.cloudTooLarge;
+      else if (status === 'failed' && kind === 'rejected') msg = (info && info.code === 'gradacus/invalid') ? Voice.SAVE.notSavable : Voice.SAVE.cloudRejected;
+      if (adoptionVersion !== null && kind !== 'too-large' && kind !== 'rejected') msg = Voice.SAVE.adoptFailed;
+      showToast(msg);
     }
   }
 }
+// The sign-in could not be used to save. A refreshed token fixes the common case; if not, say so and ask the student to sign in again.
+function handleAuthProblem(){
+  const u = auth && auth.currentUser;
+  if (u && !authRetried){
+    authRetried = true;
+    u.getIdToken(true).then(() => { if (currentUser === u) saveQueue.resume(); }, () => askToSignInAgain());
+    return;
+  }
+  askToSignInAgain();
+}
+function askToSignInAgain(){
+  showToast(Voice.SAVE.authExpired);
+  showSyncBanner(Voice.SAVE.authBanner, Voice.SAVE.authSignInAgain, () => { if (auth) auth.signOut(); });   // the draft stays on this device (keepDraft above)
+}
+
 const saveQueue = Persist.makeSaveQueue({
   getSnapshot: () => {
     if (!currentUser || isGuest || !stateLoaded || stateOwnerUid !== currentUser.uid) return null;   // nothing may be written
     state.schemaVersion = APP_SCHEMA_VERSION;
     state.curriculumVersion = CURRICULUM_DATA_VERSION;
-    return { uid: currentUser.uid, json: JSON.stringify(state), nextReminderAt: Persist.nextReminderAt(state, Date.now()) };
+    const nra = Persist.nextReminderAt(state, Date.now());
+    const gate = Integrity.checkWritable(state);
+    if (!gate.ok) return { uid: currentUser.uid, json: '', invalid: gate.reason, nextReminderAt: null };
+    const json = JSON.stringify(state);
+    return { uid: currentUser.uid, json, sig: sigOf(json, nra), nextReminderAt: nra, adoptedFp: adoptingFp };
   },
-  // Resolves only when Firestore has acknowledged the write (this app does not enable offline persistence).
-  write: snap => db.collection('users').doc(snap.uid).set(
-    { data: snap.json,
-      nextReminderAt: snap.nextReminderAt === null ? firebase.firestore.FieldValue.delete() : snap.nextReminderAt },
-    { merge: true }),
+  // Resolves only when Firestore has acknowledged the transaction (this app does not enable offline persistence).
+  write: snap => {
+    if (snap.invalid){ console.error('Records not in a savable shape:', snap.invalid); return Promise.reject(Object.assign(new Error('Records not savable'), { code: 'gradacus/invalid' })); }
+    keepDraft(snap.uid, snap.json);                          // before the network: if this page dies now, the edit is still on this device
+    const ref = db.collection('users').doc(snap.uid);
+    const ctx = { baseRev, writerId, nowIso: new Date().toISOString(), schemaVersion: APP_SCHEMA_VERSION, deleteField: firebase.firestore.FieldValue.delete() };
+    return db.runTransaction(tx => Persist.commitWithRevision(tx, ref, snap, ctx)).then(r => {
+      if (stateOwnerUid === snap.uid) baseRev = r.rev;
+      return r;
+    });
+  },
   onStatus: onSaveStatus,
   isOnline: () => navigator.onLine !== false
 });
 saveQueue.onSaved(version => {
   if (adoptionVersion !== null && version >= adoptionVersion){
-    adoptionVersion = null;
-    clearGuest();                                   // the account now holds these records: only now is the device copy removed
+    adoptionVersion = null; adoptingFp = null;
+    clearGuest(); lastGuestWrite = null;            // the account now holds these records: only now is the device copy removed
     showToast(Voice.SAVE.adoptSaved);
   }
 });
 const flushSave = () => saveQueue.flush();
-window.addEventListener('online', () => saveQueue.notifyOnline());
+window.addEventListener('online', () => { saveQueue.notifyOnline(); checkForRemoteChanges(); });
 window.addEventListener('offline', () => { if (saveQueue.hasUnsaved()) setSyncStatus(Voice.SAVE.statusWaiting, 'saving'); });
-// Closing the tab with changes the server has not confirmed: let the browser ask first.
+// Closing the tab with changes the server has not confirmed: keep them on this device, and let the browser ask first.
 window.addEventListener('beforeunload', e => {
-  if (currentUser && !isGuest && saveQueue.hasUnsaved()){ e.preventDefault(); e.returnValue = ''; }
+  if (currentUser && !isGuest && saveQueue.hasUnsaved()){ keepDraftOnExit(); e.preventDefault(); e.returnValue = ''; }
+});
+window.addEventListener('pagehide', keepDraftOnExit);
+
+// Don't lose the last few edits when the tab is closed or hidden; look for newer records when it comes back.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden'){ keepDraftOnExit(); flushSave(); }
+  else checkForRemoteChanges();
 });
 
-// Don't lose the last few edits when the tab is closed or hidden.
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden') flushSave();
-});
+// Same-account changes made elsewhere while this page had nothing unsaved are picked up quietly. If this page HAS unsaved
+// changes, nothing is fetched: the revision check at the moment of saving is what protects both sides.
+let lastRemoteCheck = 0, checkingRemote = false;
+async function checkForRemoteChanges(){
+  if (checkingRemote || !currentUser || isGuest || !stateLoaded || !db || stateOwnerUid !== currentUser.uid) return;
+  if (saveQueue.hasUnsaved() || saveQueue.blockedKind() || pendingChoice) return;
+  if (document.querySelector('.dl-modal.open, .rm-modal')) return;               // never replace records under an open dialog
+  if (Date.now() - lastRemoteCheck < 15000) return;
+  lastRemoteCheck = Date.now(); checkingRemote = true;
+  const uid = stateOwnerUid, seq = authSeq;
+  try {
+    const doc = await Persist.withTimeout(db.collection('users').doc(uid).get({ source: 'server' }), 10000);
+    if (seq !== authSeq || stateOwnerUid !== uid || saveQueue.hasUnsaved() || pendingChoice) return;
+    const d = doc.exists ? doc.data() : null;
+    const rev = d && Number.isInteger(d.rev) && d.rev >= 0 ? d.rev : 0;
+    if (rev > baseRev){
+      const found = Persist.classifyCloudDoc(true, d.data);
+      if (found.kind === Persist.CLOUD.OK){
+        state = normalizeLoadedState(found.state);
+        baseRev = rev;
+        saveQueue.reset();
+        saveQueue.setBaseline(sigOf(d.data, d.nextReminderAt === undefined ? null : d.nextReminderAt));
+        rerenderAll();
+        setSyncStatus('All changes saved', 'saved');
+        showToast(Voice.SAVE.refreshedFromAccount);
+      }
+    }
+  } catch(_) { /* offline or slow: looked at again the next time the page is shown */ }
+  finally { checkingRemote = false; }
+}
+
+// Redraw everything from `state` (after the records were replaced by a version the student chose, or by a newer saved one).
+function rerenderAll(){
+  if (window.gradacusPrefs) window.gradacusPrefs.apply();
+  if (window.dlEnsure) dlEnsure();
+  render();
+  renderPlanner();
+  if (window.dlRender) dlRender();
+  if (window.tbRefresh) window.tbRefresh();
+}
+
+/* ---- two versions of the records: the student decides, nothing is overwritten silently ---- */
+function summarizeRecordsJson(json){
+  const r = Persist.classifyCloudDoc(true, json);
+  if (r.kind !== Persist.CLOUD.OK) return null;
+  const st = r.state;
+  return {
+    courses: st.courses.length,
+    graded: st.courses.filter(c => c && c.grade).length,
+    semesters: ((st.planner && st.planner.semesters) || []).length,
+    deadlines: ((st.deadlines && st.deadlines.items) || []).length
+  };
+}
+function whenText(iso){ try { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString(); } catch(_) { return ''; } }
+function downloadFile(name, text){
+  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+// json: a records string (or null = what is on screen now). source says where the copy came from.
+function exportRecords(source, json){
+  try {
+    let records;
+    if (json == null) records = state;
+    else { try { records = JSON.parse(json); } catch(_) { records = null; } }
+    const payload = { app: 'Gradacus', format: 1, exportedAt: new Date().toISOString(), source, schemaVersion: APP_SCHEMA_VERSION };
+    if (records) payload.records = records; else payload.unreadableText = json;   // a copy we cannot read is still handed over untouched
+    const day = new Date().toISOString().slice(0, 10);
+    downloadFile('gradacus-records-' + source + '-' + day + '.json', JSON.stringify(payload, null, 2));
+    showToast(Voice.SAVE.exportDone);
+  } catch(err){ console.error('Export failed:', err && err.name); showToast(Voice.SAVE.exportFailed); }
+}
+
+let syncChoiceFocus = null;
+function closeSyncChoice(){
+  const el = document.getElementById('syncDialog');
+  if (el) el.remove();
+  document.body.style.overflow = '';
+  const f = syncChoiceFocus; syncChoiceFocus = null;
+  if (f && f.focus && document.contains(f)) f.focus();
+}
+function openSyncChoice(opts){
+  pendingChoice = opts;
+  saveQueue.hold();                                         // nothing is written while the choice is open
+  closeSyncChoice();
+  syncChoiceFocus = document.activeElement;
+  const draft = opts.reason === 'draft';
+  const localJson = opts.localJson != null ? opts.localJson : (() => { try { return JSON.stringify(state); } catch(_) { return null; } })();
+  opts.localJson = localJson;
+  const loc = localJson ? summarizeRecordsJson(localJson) : null, rem = opts.remote.json ? summarizeRecordsJson(opts.remote.json) : null;
+  const col = (title, sum, when) => `<div class="sd-col"><h3>${title}</h3>${when ? `<p class="sd-when">${rmEsc(when)}</p>` : ''}${sum
+    ? `<dl><dt>Courses</dt><dd>${sum.courses}</dd><dt>With a grade</dt><dd>${sum.graded}</dd><dt>Roadmap semesters</dt><dd>${sum.semesters}</dd><dt>Deadlines</dt><dd>${sum.deadlines}</dd></dl>`
+    : '<p class="sd-when">Can’t be read by this version.</p>'}</div>`;
+  const remoteWhen = opts.remote.updatedAt ? 'Saved ' + whenText(opts.remote.updatedAt) : '';
+  const wrap = document.createElement('div');
+  wrap.className = 'dl-modal open sync-dialog'; wrap.id = 'syncDialog';
+  wrap.innerHTML = `<div class="dl-mbox" role="alertdialog" aria-modal="true" aria-labelledby="sdTitle" aria-describedby="sdIntro" tabindex="-1">
+    <h2 id="sdTitle" tabindex="-1">${Voice.SAVE.conflictTitle}</h2>
+    <p id="sdIntro">${draft ? Voice.SAVE.conflictRecoveredIntro : Voice.SAVE.conflictIntro}</p>
+    <div class="sd-cols">${col(draft ? 'Unsaved changes on this device' : 'This page', loc, '')}${col('Saved in your account', rem, remoteWhen)}</div>
+    ${rem ? '' : `<p class="sd-note">${Voice.SAVE.remoteUnreadable}</p>`}
+    <div class="sd-dl"><button type="button" class="btn small ghost" data-sd="dl-local">Download ${draft ? 'the device' : 'this page’s'} version</button><button type="button" class="btn small ghost" data-sd="dl-remote">Download the saved version</button></div>
+    <p class="sd-note">${Voice.SAVE.conflictDiscardNote}</p>
+    <div class="sd-actions"><button type="button" class="btn" data-sd="saved" ${rem ? '' : 'disabled'}>${Voice.SAVE.keepSaved}</button><button type="button" class="btn" data-sd="device">${draft ? 'Keep the device version' : Voice.SAVE.keepDevice}</button>${draft ? '' : `<button type="button" class="btn ghost" data-sd="later">${Voice.SAVE.decideLater}</button>`}</div>
+  </div>`;
+  document.body.appendChild(wrap);
+  document.body.style.overflow = 'hidden';
+  const box = wrap.querySelector('.dl-mbox');
+  wrap.addEventListener('click', e => {
+    const b = e.target.closest('[data-sd]'); if (!b || !pendingChoice) return;
+    const a = b.dataset.sd;
+    if (a === 'saved') chooseSavedVersion();
+    else if (a === 'device') chooseDeviceVersion();
+    else if (a === 'later') decideLater();
+    else if (a === 'dl-local') exportRecords(draft ? 'this-device-unsaved' : 'this-page-unsaved', pendingChoice.localJson);
+    else if (a === 'dl-remote') exportRecords('account-saved', pendingChoice.remote.json);
+  });
+  wrap.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !draft){ e.preventDefault(); decideLater(); }
+    else if (e.key === 'Tab' && window.GradacusFocus) window.GradacusFocus.trap(e, box);
+  });
+  const h = wrap.querySelector('h2'); (h || box).focus({ preventScroll: true });
+  setSyncStatus(Voice.SAVE.statusConflict, 'error');
+}
+function decideLater(){
+  closeSyncChoice();
+  showSyncBanner(Voice.SAVE.conflictBanner, Voice.SAVE.conflictReview, () => { if (pendingChoice) openSyncChoice(pendingChoice); });
+}
+function chooseSavedVersion(){
+  const c = pendingChoice; if (!c) return;
+  const found = Persist.classifyCloudDoc(true, c.remote.json);
+  if (found.kind !== Persist.CLOUD.OK) return;
+  const uid = stateOwnerUid;
+  pendingChoice = null; closeSyncChoice(); hideSyncBanner();
+  saveQueue.reset();                                         // this page's unsaved edits are dropped: the student chose the saved version
+  dropDraft(uid);
+  state = normalizeLoadedState(found.state);
+  baseRev = c.remote.rev;
+  adoptionVersion = null; adoptingFp = null; failureAnnounced = false; authRetried = false;
+  saveQueue.setBaseline(sigOf(c.remote.json, c.remote.nextReminderAt));
+  rerenderAll();
+  setSyncStatus('All changes saved', 'saved');
+  showToast(Voice.SAVE.keptSavedDone);
+}
+function chooseDeviceVersion(){
+  const c = pendingChoice; if (!c) return;
+  if (c.reason === 'draft'){
+    const f = Persist.classifyCloudDoc(true, c.localJson);
+    if (f.kind !== Persist.CLOUD.OK) return;
+    state = normalizeLoadedState(f.state);
+  }
+  pendingChoice = null; closeSyncChoice(); hideSyncBanner();
+  baseRev = c.remote.rev;                                    // from now on this version is saved on top of the one the student has just seen
+  failureAnnounced = false;
+  showToast(Voice.SAVE.keptDeviceDone);
+  if (c.reason === 'draft') rerenderAll();
+  saveQueue.resume();
+  saveQueue.markDirty();
+}
 
 // Brings an older or hand-edited saved state up to the shape this version expects (used for cloud records and for
 // records moved in from this device). Only fills in what is missing; never removes anything.
@@ -708,6 +998,9 @@ function normalizeLoadedState(parsed){
        }
     });
   }
+  // Duplicate ids, missing containers, impossible preference values. Never deletes a record that has content.
+  const rep = Integrity.repairShape(parsed);
+  if (rep.repairs.length) console.info('Record repairs applied (counts only):', JSON.stringify(Integrity.summarize(rep.repairs)));
   return parsed;
 }
 
@@ -719,18 +1012,27 @@ async function loadState(){
   if (!currentUser) return false;
   cloudWasNew = false;
   cloudKind = null;
+  cloudRev = 0; cloudRaw = null; cloudUpdatedAt = null; cloudAdoptedFp = null; baseRev = 0;
   try{
     if (!db) throw new Error('Firestore is not available');
     const doc = await Persist.withTimeout(db.collection('users').doc(currentUser.uid).get(), LOAD_TIMEOUT_MS);
-    const found = Persist.classifyCloudDoc(doc.exists, doc.exists ? doc.data().data : undefined);
+    const d = doc.exists ? doc.data() : null;
+    const found = Persist.classifyCloudDoc(doc.exists, d ? d.data : undefined);
     cloudKind = found.kind;
     if (found.kind === Persist.CLOUD.UNREADABLE){
       console.error('Saved records could not be read; saving is blocked so they are not overwritten.');
       state = freshState();
       return false;
     }
+    cloudRev = d && Number.isInteger(d.rev) && d.rev >= 0 ? d.rev : 0;     // documents saved before Cycle 9 have no revision: 0
+    cloudRaw = d && typeof d.data === 'string' ? d.data : null;
+    cloudUpdatedAt = d && d.updatedAt || null;
+    cloudAdoptedFp = d && d.adoptedGuestFp || null;
+    baseRev = cloudRev;
     if (found.kind === Persist.CLOUD.OK){
       state = normalizeLoadedState(found.state);
+      // What the server holds, so that identical records are not sent again just because the app opened.
+      saveQueue.setBaseline(sigOf(cloudRaw, d.nextReminderAt === undefined ? null : d.nextReminderAt));
       return true;
     }
     // No saved records: brand-new account. Start with the default degree's courses.
@@ -739,7 +1041,7 @@ async function loadState(){
     loadDefaultCoursesForProgram(state.program);
     return true;
   } catch(err){
-    console.error('Load failed:', err);
+    console.error('Load failed:', err && err.code ? err.code : (err && err.name));
     cloudKind = null;
     state = freshState();
     return false;
@@ -1454,8 +1756,20 @@ document.getElementById('loadDefaultCoursesBtn').addEventListener('click', () =>
   saveState();
   showToast(added ? `Added ${added} suggested course${added===1?'':'s'} to your Course History. Add your grades whenever you\u2019re ready.` : 'All suggested courses for this degree are already in your Course History.');
 });
-document.getElementById('priorCgpa').addEventListener('input', e => { state.priorCgpa = e.target.value; computeAndDisplay(); saveState(); });
-document.getElementById('priorCredits').addEventListener('input', e => { state.priorCredits = e.target.value; computeAndDisplay(); saveState(); });
+function bindPriorInput(id, field, parse, badMsg){
+  const el = document.getElementById(id);
+  el.addEventListener('input', () => {
+    const r = el.validity && el.validity.badInput ? { ok: false } : parse(el.value);
+    if (r.ok){ el.removeAttribute('aria-invalid'); fieldNote = ''; state[field] = el.value; computeAndDisplay(); saveState(); }
+    else { el.setAttribute('aria-invalid', 'true'); fieldNote = badMsg; updateDataCheck(); }          // not stored, not calculated with
+  });
+  el.addEventListener('change', () => {
+    if (el.getAttribute('aria-invalid') !== 'true') return;
+    el.value = state[field]; el.removeAttribute('aria-invalid'); fieldNote = Voice.SAVE.priorRestored; updateDataCheck();
+  });
+}
+bindPriorInput('priorCgpa', 'priorCgpa', Integrity.parsePriorCgpa, Voice.SAVE.priorCgpaInvalid);
+bindPriorInput('priorCredits', 'priorCredits', Integrity.parsePriorCredits, Voice.SAVE.priorCreditsInvalid);
 
 document.getElementById('addCourseBtn').addEventListener('click', () => {
   state.courses.push(newCourse('', 3));
@@ -1557,7 +1871,7 @@ async function submitAuth(){
     }
   } catch(err){
     justSignedIn = false;
-    console.error('Auth error:', err);
+    console.error('Auth error:', err && err.code);
     setAuthMessage(friendlyAuthError(err));
   } finally {
     submitBtn.disabled = false;
@@ -1580,17 +1894,61 @@ document.getElementById('authForgotBtn').addEventListener('click', async () => {
     await auth.sendPasswordResetEmail(email);
     setAuthMessage(Voice.AUTH.resetSent, true);
   } catch(err){
-    console.error('Reset error:', err);
+    console.error('Reset error:', err && err.code);
     setAuthMessage(friendlyAuthError(err));
   }
 });
 
+// Deletes the saved records first, then the sign-in. If the records cannot be deleted nothing else happens. If only the
+// sign-in removal fails afterwards, the student is signed out so that nothing can write the records back, and told what to do.
+async function deleteAccount(password, msgEl, btn){
+  const say = t => { if (msgEl) msgEl.textContent = t; };
+  const user = auth && auth.currentUser;
+  if (!user || isGuest){ return; }
+  if (!password){ say(Voice.SAVE.deleteNeedsPassword); return; }
+  btn.disabled = true; say('');
+  const uid = user.uid;
+  try {
+    await user.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(user.email, password));
+  } catch(err){
+    btn.disabled = false;
+    const code = err && err.code || '';
+    say(code === 'auth/network-request-failed' ? Voice.SAVE.deleteNetwork : Voice.SAVE.deleteWrongPassword);
+    return;
+  }
+  saveQueue.reset();                       // nothing may be written back while the account is being removed
+  signingOut = true;
+  try {
+    await db.collection('users').doc(uid).delete();
+  } catch(err){
+    signingOut = false; btn.disabled = false;
+    stateOwnerUid = uid; saveQueue.markDirty();     // writing resumes: the records are still there
+    say(Voice.SAVE.deleteNetwork);
+    return;
+  }
+  dropDraft(uid);
+  stateLoaded = false;
+  try {
+    authNotice = Voice.SAVE.deleteDone;       // set first: the sign-out notification can arrive before user.delete() resolves
+    await user.delete();
+    if (window.dlCloseModal) window.dlCloseModal();
+  } catch(err){
+    console.error('Account removal failed:', err && err.code);
+    authNotice = Voice.SAVE.deleteRecordsGoneAuthKept;
+    if (window.dlCloseModal) window.dlCloseModal();
+    try { await auth.signOut(); } catch(_) { /* ignore */ }
+  } finally { signingOut = false; }
+}
+
 async function signOutUser(){
   if (!auth) return;
+  const uid = stateOwnerUid;
   const saved = await flushSave();          // don't drop edits made in the last half-second
   // Signing out discards what this page holds: if the server has not confirmed the latest changes, ask first.
   if (!saved && saveQueue.hasUnsaved() && !window.confirm(Voice.SAVE.leaveUnsaved)) return;
-  await auth.signOut();
+  if (uid) dropDraft(uid);                  // the student chose to leave: nothing is kept on this device either
+  signingOut = true;
+  try { await auth.signOut(); } finally { signingOut = false; }
 }
 
 // "Return to Welcome Page" for a signed-in user: show the landing page without
@@ -1648,12 +2006,9 @@ function enterGuest(){
   isGuest = true;
   const saved = readGuest();
   const isNewGuest = !saved;
+  lastGuestWrite = saved ? guestRaw : null;
   if (saved){
-    state = saved;
-    state.schemaVersion = APP_SCHEMA_VERSION;
-    state.curriculumVersion = state.curriculumVersion || CURRICULUM_DATA_VERSION;
-    if (!state.planner || !Array.isArray(state.planner.semesters)) state.planner = defaultPlanner();
-    if (!state.customCourses) state.customCourses = {};
+    state = normalizeLoadedState(saved);
   } else {
     state = freshState();
     loadDefaultCoursesForProgram(state.program);
@@ -1691,6 +2046,19 @@ function leaveGuestForAuth(mode){
 
 document.getElementById('guestBtn').addEventListener('click', enterGuest);
 
+// Guest records live in this browser and every tab shares them. When another tab changes them, this tab shows that copy
+// instead of later writing over it from an older one.
+window.addEventListener('storage', e => {
+  if (e.storageArea !== localStorage || e.key !== GUEST_KEY || !isGuest || !stateLoaded) return;
+  if (e.newValue === lastGuestWrite) return;
+  const saved = readGuest();
+  lastGuestWrite = saved ? guestRaw : null;
+  if (saved) state = normalizeLoadedState(saved);
+  else { state = freshState(); loadDefaultCoursesForProgram(state.program); }   // the copy was moved into an account or removed in another tab
+  rerenderAll();
+  showToast(Voice.SAVE.guestChangedElsewhere);
+});
+
 buildScaleTable();
 
 let authSeq = 0;
@@ -1702,8 +2070,9 @@ async function enterApp(user){
   currentUser = user;
   stateOwnerUid = null;
   saveQueue.reset();                       // nothing queued for an earlier account may reach this one
-  adoptionVersion = null;
-  failureAnnounced = false;
+  adoptionVersion = null; adoptingFp = null;
+  failureAnnounced = false; authRetried = false;
+  pendingChoice = null; closeSyncChoice(); hideSyncBanner();
   stateLoaded = false;
   setSyncStatus('Syncing your records\u2026', 'saving');
   const ok = await loadState();
@@ -1712,11 +2081,32 @@ async function enterApp(user){
   stateOwnerUid = ok ? user.uid : null;
   isGuest = false;
 
-  // Records saved on this device (guest mode): moved into a brand-new account, left alone if the account already has records.
+  // 1. Changes this device kept from an earlier visit that the server never confirmed (closed tab, ended session, lost connection).
+  let draft = null, draftPlan = { action: 'none' }, restoredDraft = false, draftConflict = null;
+  if (ok){
+    draft = Persist.readPending(localStorage, user.uid);
+    draftPlan = Persist.planRecovery(draft, { rev: cloudRev, json: cloudRaw });
+    if (draftPlan.action === 'discard') dropDraft(user.uid);          // the account already holds exactly these changes
+    else if (draftPlan.action === 'restore'){
+      const f = Persist.classifyCloudDoc(true, draft.json);
+      if (f.kind === Persist.CLOUD.OK){ state = normalizeLoadedState(f.state); restoredDraft = true; }
+    }
+    else if (draftPlan.action === 'conflict') draftConflict = { remote: { rev: cloudRev, json: cloudRaw, updatedAt: cloudUpdatedAt, nextReminderAt: null }, localJson: draft.json };
+  }
+
+  // 2. Records saved on this device (guest mode): moved into a brand-new account, left alone if the account already has records.
   const guest = ok ? readGuest() : null;
-  const plan = Persist.planGuestTransfer({ cloudKind, hasWork: guestHasWork(guest) });
+  const guestFp = guestRaw ? Persist.fingerprint(guestRaw) : null;
+  let plan = Persist.planGuestTransfer({ cloudKind, hasWork: guestHasWork(guest), alreadyAdopted: !!(guestFp && cloudAdoptedFp && cloudAdoptedFp === guestFp) });
   let adopted = false;
-  if (plan === 'adopt'){ state = normalizeLoadedState(guest); adopted = true; }
+  if (restoredDraft || draftConflict){
+    // Unconfirmed changes from an earlier visit come first; the device copy is never merged into them.
+    if (restoredDraft && draft.adoptFp && guestFp && draft.adoptFp === guestFp){ adoptingFp = guestFp; adopted = true; plan = 'none'; }   // the interrupted move continues
+    else if (plan === 'adopt') plan = 'keep-separate';
+  }
+  if (plan === 'adopt'){ state = normalizeLoadedState(guest); adopted = true; adoptingFp = guestFp; }
+  else if (plan === 'already-synced'){ clearGuest(); lastGuestWrite = null; }
+
   if (window.dlEnsure) dlEnsure();
   if (window.gradacusPrefs) window.gradacusPrefs.apply();     // this account's preferences, before anything is shown
 
@@ -1727,10 +2117,12 @@ async function enterApp(user){
   setUserBar('user');
   if (window.gradacusProfile) window.gradacusProfile.prepare({ mode:'user', isNew: ok && cloudWasNew, loaded: ok });
   if (ok){
-    saveState();                           // refreshes the server-side reminder index (nextReminderAt) and saved time zone
+    if (draftConflict) saveQueue.hold();   // no write until the student has chosen between the two versions
+    saveState();                           // refreshes the server-side reminder index (nextReminderAt) and saved time zone; writes nothing if identical
+    if (restoredDraft) showToast(Voice.SAVE.restoredDraft);
     if (adopted){
       adoptionVersion = saveQueue.version();   // the device copy stays until the server confirms this save (see saveQueue.onSaved)
-      showToast(Voice.SAVE.adoptPending);
+      if (!restoredDraft) showToast(Voice.SAVE.adoptPending);
     }
   }
   setLoadBanner(ok ? null : (cloudKind === Persist.CLOUD.UNREADABLE ? 'unreadable' : 'failed'));
@@ -1742,7 +2134,9 @@ async function enterApp(user){
   renderPlanner();
   if (window.dlRender) dlRender();
   if (window.gradacusProfile) window.gradacusProfile.enter({ mode:'user' });
+  if (draftConflict) openSyncChoice({ remote: draftConflict.remote, localJson: draftConflict.localJson, reason: 'draft' });
   if (plan === 'keep-separate') showToast(Voice.SAVE.keptSeparate);
+  if (plan === 'already-synced') showToast(Voice.SAVE.alreadyAdopted);
   announceGuestRecovery();
 }
 
@@ -1774,6 +2168,13 @@ if (auth){
       justSignedIn = false;
       enterApp(user);
     } else {
+      // Signed out. If the student did not ask for that (the session ended or was revoked), keep what was not yet confirmed
+      // on this device before the records are cleared from the page, and say so. Only what is really kept is promised.
+      const prevUid = stateOwnerUid, intentional = signingOut;
+      let notice = authNotice; authNotice = '';
+      if (prevUid && !intentional && !isGuest){
+        notice = saveQueue.hasUnsaved() ? (keepDraft(prevUid) ? Voice.SAVE.sessionEndedKept : Voice.SAVE.sessionEndedNotKept) : Voice.SAVE.sessionEnded;
+      }
       authSeq++;
       currentUser = null;
       if (isGuest) return;   // a guest session is running; don't tear it down
@@ -1782,13 +2183,15 @@ if (auth){
       stateLoaded = false;
       stateOwnerUid = null;
       saveQueue.reset();
-      adoptionVersion = null;
+      adoptionVersion = null; adoptingFp = null;
+      pendingChoice = null; closeSyncChoice(); hideSyncBanner();
       setSyncStatus('Not synced');
       state = freshState();
       if (window.gradacusPrefs) window.gradacusPrefs.apply();   // one account's preferences never linger on the sign-in screen
       setLoadBanner(null);
       document.getElementById('authOverlay').style.display = 'flex';
       document.getElementById('appRoot').style.display = 'none';
+      if (notice) setAuthMessage(notice, notice === Voice.SAVE.deleteDone);
     }
   });
 }
@@ -2305,6 +2708,16 @@ function openSettings(){
     <fieldset class="px-group"><legend>Deadline types</legend>
       ${BASE.map(t => `<span class="dl-chip">${esc(t)}</span>`).join('')}${D().customTypes.map((t, i) => `<button type="button" class="dl-chip on" data-dt="${i}" title="Delete type" aria-label="Delete type ${esc(t)}">${esc(t)} <span aria-hidden="true">✕</span></button>`).join('')}
       <div style="display:flex;gap:8px;margin-top:4px"><input type="text" id="s_type" aria-label="New deadline type" placeholder="New type, e.g. Lab report"><button type="button" class="btn small" data-addt>Add</button></div></fieldset>
+    </section>
+    <section class="px-section px-data" aria-labelledby="pxDataTitle"><h3 id="pxDataTitle">Your data</h3>
+      <p class="px-hint">${isGuest ? 'Guest records are stored only in this browser, on this device. Clearing browser data, or opening Gradacus on another device or browser, means they are not there. Create an account to keep them safe across devices.' : 'Your records are saved to your account and follow you to other devices. The saving status at the top tells you whether the latest changes are confirmed.'}</p>
+      <p class="px-hint">The download is one file with your courses, grades, roadmap, deadlines, preferences and profile. It does not contain your password.</p>
+      <button type="button" class="btn small" data-export>Download my records</button>
+      <fieldset class="px-group px-danger"><legend>${isGuest ? 'Remove records from this device' : 'Delete account'}</legend>
+        ${isGuest
+          ? '<p class="px-hint">Permanently removes the guest records stored in this browser. This cannot be undone. Download a copy first if you want one.</p><button type="button" class="btn small ghost" data-delguest>Remove records from this device</button>'
+          : '<p class="px-hint">Permanently deletes your account and every record saved to it, including deadline reminders. This cannot be undone, and other devices will lose access. Records kept in guest mode on this device are not affected. Download a copy first if you want one.</p><div class="px-pw"><input type="password" id="s_delpw" autocomplete="current-password" aria-label="Your password, to confirm deleting your account" placeholder="Your password"><button type="button" class="btn small ghost" data-delacct>Delete account</button></div>'}
+        <p class="px-msg" id="s_delmsg" role="status"></p></fieldset>
     </section>`);
   remWidget('s_rem', P.defRem, saveState);
   b.onchange = e => {
@@ -2321,6 +2734,19 @@ function openSettings(){
   };
   b.onclick = e => {
     const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.export !== undefined){ exportRecords(isGuest ? 'this-device' : 'account', null); return; }
+    if (t.dataset.delguest !== undefined){
+      if (!armed(t, 'Confirm: remove from this device')) return;
+      clearGuest(); lastGuestWrite = null;
+      state = freshState(); loadDefaultCoursesForProgram(state.program);
+      rerenderAll(); closeModal(); showToast(Voice.SAVE.deleteGuestDone);
+      return;
+    }
+    if (t.dataset.delacct !== undefined){
+      if (!armed(t, 'Confirm: delete everything')) return;
+      deleteAccount($('s_delpw').value, $('s_delmsg'), t);
+      return;
+    }
     if (t.dataset.pxReset !== undefined){
       if (!armed(t, 'Confirm: reset to defaults')) return;
       // The display and experience choices, plus the default reminder times and the "urgent" window. The email on/off
@@ -2660,6 +3086,7 @@ window.dlNotifications = function(){
 };
 window.dlOpenDetails = id => { if (state && state.deadlines && find(id)) openDetails(id); };
 window.dlOpenSettings = () => { if (state && state.deadlines){ ensure(); openSettings(); } };
+window.dlCloseModal = () => closeModal();
 
 window.dlEnsure = ensure; window.dbRender = dbRender; window.dlRender = function(){ render(); dbRender(); };
 init();

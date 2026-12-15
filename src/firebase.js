@@ -1,3 +1,6 @@
+// NOT LOADED BY THE APP (noted in Cycle 9). index.html loads the classic scripts (app.js and friends), not this module.
+// Its save logic is the older, unsafe pre-Cycle-5 version (no confirmation, no revision check): do not wire it back in.
+// Kept only so nothing is deleted without the owner deciding; see cycle-9/UNRESOLVED-LIMITATIONS.md.
 import firebase from 'firebase/compat/app';
 import 'firebase/compat/auth';
 import 'firebase/compat/firestore';

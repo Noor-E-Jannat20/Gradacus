@@ -210,7 +210,9 @@ describe('save queue', () => {
   it('is not "saved" while a newer edit is still unsent', async () => {
     const first = deferred(); let calls = 0;
     writeImpl = () => (++calls === 1 ? first.promise : new Promise(() => {}));
+    snap = { uid: 'u1', json: 'v1' };
     q.markDirty(); await tick(500);
+    snap = { uid: 'u1', json: 'v2' };                  // a genuinely newer state (an identical one would need no write at all)
     q.markDirty();
     first.resolve(); await tick(0);
     expect(q.status()).not.toBe('saved');
