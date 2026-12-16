@@ -1097,6 +1097,38 @@ function rmSemesterOf(code){
   return state.planner.semesters.find(s => s.codes.includes(code)) || null;
 }
 
+/* ---------------- planning model (Cycle 10) ----------------
+   plan-core.js decides; this builds its input from the student's records and reads nothing else.
+   "Completed" uses the same test as the CGPA's earned credits: counted, graded, and above zero points. */
+function rmCompletedCourses(){
+  const out = [];
+  state.courses.forEach(c => {
+    const st = Integrity.courseStatus(c);
+    if (!st.counts) return;
+    const g = gradeFromLetter(c.grade);
+    if (g && g.point > 0) out.push({ code: String(c.code || '').trim().toUpperCase(), credits: st.credits });
+  });
+  return out;
+}
+function rmGradedCount(){ return state.courses.filter(c => Integrity.courseStatus(c).counts).length; }
+function rmPlanContext(){
+  const prog = state.planner.program === 'CS' ? 'CS' : 'CSE';
+  const cur = window.GRADACUS_CURRICULUM || { foundation: [], pools: {} };
+  const pool = (cur.pools && cur.pools[prog]) || { core: [], elective: [] };
+  const prior = Integrity.effectivePrior(state);
+  return {
+    program: prog, required: rmRequiredCredits(), earned: computeStats().earnedCredits,
+    priorCredits: prior.usable ? prior.credits : 0,
+    completedCourses: rmCompletedCourses(), currentSemester: rmCurrentSemester(),
+    curriculum: { foundation: cur.foundation || [], core: pool.core, elective: pool.elective },
+    info: id => getCourseInfo(id),
+    semesters: state.planner.semesters.map(s => ({ id: s.id, number: s.number, codes: s.codes })),
+    customNamePlaceholder: CUSTOM_NAME_PLACEHOLDER,
+    options: { maxCoursesPerSemester: RM_MAX, semestersToGraduate: RM_SEMESTERS_TO_GRADUATE }
+  };
+}
+function rmModel(){ return window.GradacusPlanCore.buildModel(rmPlanContext()); }
+
 // Makes the stored planner data valid (older saves have only {id,label,codes}); idempotent.
 // Returns true if it just generated the default blocks.
 function rmNormalize(){
@@ -1175,24 +1207,29 @@ function rmRenderTrack(){
   const sel = state.planner.activeSemesterId;
   const cur = rmCurrentSemester();
 
-  let html = `<div class="rm-now" title="Your current semester"><span class="rm-now-dot"></span><span class="rm-now-label">Now</span><span class="rm-now-val">${cur ? 'Sem ' + cur : 'Start'}</span></div>`;
+  const model = rmModel(), PV = window.GradacusPlanView;
+  const byId = new Map(model.semesters.map(x => [x.id, x]));
+  let html = PV.startNodeHtml(model, { gradedCount: rmGradedCount() });
   sems.forEach((sem, i) => {
+    const sm = byId.get(sem.id);
     const n = sem.codes.length, full = n >= RM_MAX;
     const codes = sem.codes.map(courseLabel);
     const pips = Array.from({ length: RM_MAX }, (_, k) => `<i class="${k < n ? 'on' : ''}"></i>`).join('');
     const chip = sem.number === cur ? '<span class="rm-chip-now">current</span>' : (sem.number < cur ? '<span class="rm-chip-past">earlier</span>' : '');
     html += `
       <div class="rm-link">${i === 0 ? '' : `<button type="button" class="rm-insert" data-insert="${sem.id}" aria-label="Insert a semester before Semester ${sem.number}" title="Insert a semester here">+</button>`}</div>
-      <article class="rm-card${sel === sem.id ? ' selected' : ''}${full ? ' full' : ''}" data-id="${sem.id}">
+      <article class="rm-card rm-${sm ? sm.status : 'future'}${sel === sem.id ? ' selected' : ''}${full ? ' full' : ''}" data-id="${sem.id}">
         <button type="button" class="rm-card-main" data-select="${sem.id}" aria-expanded="${sel === sem.id}" aria-controls="rmDetail">
           <span class="rm-card-top"><span class="rm-sem-label">Semester</span>${chip}</span>
           <span class="rm-sem-num">${sem.number}</span>
           <span class="rm-codes">${n ? codes.map(c => `<span class="rm-code">${rmEsc(c)}</span>`).join('<i class="rm-dot">·</i>') : '<span class="rm-empty">No courses yet</span>'}</span>
-          <span class="rm-card-foot"><span class="rm-count">${n} / ${RM_MAX} courses</span><span class="rm-pips" aria-hidden="true">${pips}</span></span>
+          <span class="rm-card-foot"><span class="rm-count">${n} / ${RM_MAX} courses · ${round1(sm ? sm.credits : 0)} cr</span><span class="rm-pips" aria-hidden="true">${pips}</span></span>
+          ${sm ? `<span class="rm-flags">${PV.cardFlagsHtml(sm, model)}</span>` : ''}
         </button>
         <button type="button" class="rm-card-add" data-add="${sem.id}">${full ? 'Full · 5 / 5' : '+ Add Course'}</button>
       </article>`;
   });
+  html += PV.endNodeHtml(model);
   track.innerHTML = html;
 }
 
@@ -1204,6 +1241,10 @@ function rmRenderDetail(){
     box.innerHTML = `<div class="rm-detail-empty">Select a semester block above to see its courses, totals and edit options.</div>`;
     return;
   }
+  const model = rmModel(), PV = window.GradacusPlanView;
+  const sm = model.semesters.find(x => x.id === sem.id);
+  const targets = model.semesters.filter(x => x.status !== 'past' && x.id !== sem.id && x.courses.length < RM_MAX).map(x => ({ id: x.id, number: x.number }));
+  const noteFor = code => { const cm = sm && sm.courses.find(k => k.id === code); return cm ? PV.rowNoteHtml(cm, sm, targets) : ''; };
   const rows = sem.codes.length ? sem.codes.map(code => {
     const c = getCourseInfo(code);
     if (c && c.isCustom){
@@ -1213,6 +1254,7 @@ function rmRenderDetail(){
         <span class="rm-row-tags"><span class="tag custom">custom</span></span>
         <input class="custom-edit rm-in-cr" type="number" min="0" step="0.5" data-id="${rmEsc(code)}" data-field="credits" value="${rmEsc(c.credits)}" aria-label="Credits">
         <button type="button" class="icon-btn danger" data-remove="${rmEsc(code)}" aria-label="Remove from Semester ${sem.number}" title="Remove from this semester">✕</button>
+        ${noteFor(code)}
       </div>`;
     }
     const tags = `${c && c.lab ? '<span class="tag lab" title="Runs with a lab component">lab</span>' : ''}${c && c.project ? '<span class="tag project" title="Project-centered course">project</span>' : ''}`;
@@ -1222,6 +1264,7 @@ function rmRenderDetail(){
       <span class="rm-row-tags">${tags}</span>
       <span class="rm-row-cr">${c ? c.credits : 0} cr</span>
       <button type="button" class="icon-btn danger" data-remove="${rmEsc(code)}" aria-label="Remove ${rmEsc(c ? c.code : code)} from Semester ${sem.number}" title="Remove from this semester">✕</button>
+      ${noteFor(code)}
     </div>`;
   }).join('') : `<div class="rm-detail-empty">No courses are planned for this semester yet. Use “Add Course” to plan it.</div>`;
 
@@ -1236,6 +1279,7 @@ function rmRenderDetail(){
       </div>
     </div>
     <div class="rm-alert" id="rmAlert" role="status" aria-live="polite" ${rmNotice ? '' : 'hidden'}>${rmEsc(rmNotice || '')}</div>
+    ${sm ? `<div class="rm-notices" id="rmNotices">${PV.semesterNoticeHtml(sm, model)}</div>` : ''}
     <div class="rm-rows">${rows}</div>
     <div id="rmSummary">${rmSummaryHtml(sem)}</div>`;
 }
@@ -1422,8 +1466,8 @@ function rmOpenPrereqConfirm(sem, code, prereqs, onAdded){
     body: `<div class="rm-sel"><b>${rmEsc(info.code)}</b> <span>${rmEsc(info.name)}</span></div>
       <p class="rm-mlabel">Required prerequisite course${many ? 's' : ''}${many ? ` (${prereqs.length})` : ''}</p>
       <ul class="rm-prereqs">${items}</ul>
-      <p class="rm-warn">Only add this course if you have <b>already completed ${many ? 'all of these prerequisites' : 'this prerequisite'}</b>.
-      Gradacus can’t check this for you. Choosing “Confirm &amp; Add” means you confirm that you have completed ${many ? 'them' : 'it'}.</p>`,
+      <p class="rm-warn">Gradacus can’t find ${many ? 'every one of these' : 'this prerequisite'} in your Course History or your plan. Only add this course if you have <b>already completed ${many ? 'all of these prerequisites' : 'this prerequisite'}</b>.
+      Choosing “Confirm &amp; Add” means you confirm that you have completed ${many ? 'them' : 'it'}.</p>`,
     footer: `<button type="button" class="btn ghost" data-act="cancel">Cancel</button><button type="button" class="btn" data-act="ok">Confirm &amp; Add</button>`,
     focus: '[data-act="cancel"]'
   });
@@ -1434,12 +1478,27 @@ function rmOpenPrereqConfirm(sem, code, prereqs, onAdded){
   });
 }
 
-function rmChooseCourse(semId, code, onAdded){
+// Why a course cannot go in a semester right now, or '' when it can. Only an OBVIOUS violation blocks: a prerequisite
+// planned in the same or a later semester, or a course that needs this one planned in the same or an earlier semester.
+// A prerequisite that is simply not recorded does not block (it may have been completed before Gradacus); it asks for confirmation.
+function rmBlockedReason(sem, code){
+  const P = window.GradacusPlanCore, ctx = rmPlanContext();
+  const check = P.checkPlacement(ctx, code, sem.number);
+  return check.ok ? '' : check.blockers.map(b => P.blockerMessage(ctx, b)).join(' ');
+}
+
+function rmChooseCourse(semId, code, onAdded, onBlocked){
   const sem = state.planner.semesters.find(s => s.id === semId);
   if (!sem) return;
   if (sem.codes.length >= RM_MAX){ rmNotify(rmMaxMessage(sem)); if (onAdded) onAdded(true); return; }
+  const blocked = rmBlockedReason(sem, code);
+  if (blocked){ rmNotice = blocked; rmRenderDetail(); if (onBlocked) onBlocked(blocked); else showToast(blocked); return; }
   const prereqs = prereqsOf(code);
-  if (prereqs.length === 0){
+  // Every listed prerequisite is completed in Course History or planned in an earlier semester: Gradacus has checked it, so
+  // there is nothing to confirm. The confirmation stays only for a prerequisite it cannot verify (not recorded anywhere).
+  const states = window.GradacusPlanCore.prereqStates(rmPlanContext(), code, sem.number);
+  const verified = states.known && states.items.every(p => p.state === 'done' || p.state === 'planned');
+  if (prereqs.length === 0 || verified){
     if (rmAddCourseToSemester(sem, code) && onAdded) onAdded();
     return;
   }
@@ -1506,13 +1565,13 @@ function rmOpenPicker(semId){
         : 'No courses match your search.'}</div>`;
       return;
     }
-    const doneCodes = new Set(state.courses.filter(c => { const g = gradeFromLetter(c.grade); return !c.replaced && g && g.point > 0; })
-      .map(c => String(c.code || '').trim().toUpperCase()));
+    const doneCodes = window.GradacusPlanCore.completedSet(rmPlanContext());
     list.innerHTML = items.map(i => {
       const info = getCourseInfo(i.code) || { code: i.code, name: 'Unknown', credits: 3 };
       const np = prereqsOf(i.code).length;
       const completed = doneCodes.has(String(info.code).toUpperCase());
-      return `<div class="rm-pick-item${full ? ' is-full' : ''}">
+      const why = full ? '' : rmBlockedReason(sem, i.code);
+      return `<div class="rm-pick-item${full ? ' is-full' : ''}${why ? ' is-blocked' : ''}">
         <div class="rm-pick-info">
           <div class="rm-pick-line">
             <span class="code">${rmEsc(info.code)}</span>
@@ -1523,9 +1582,10 @@ function rmOpenPicker(semId){
             ${completed ? '<span class="rm-prq done" title="Already graded in your Course History">completed</span>' : ''}
           </div>
           <div class="name">${rmEsc(info.name === CUSTOM_NAME_PLACEHOLDER ? '' : info.name)}</div>
+          ${why ? `<div class="rm-why">Cannot go in Semester ${sem.number}: ${rmEsc(why)}</div>` : ''}
         </div>
         <div class="pool-actions">
-          <button type="button" class="btn small" data-pick="${rmEsc(i.code)}">+ Add</button>
+          <button type="button" class="btn small" data-pick="${rmEsc(i.code)}"${why ? ' disabled' : ''}>+ Add</button>
           ${i.tag === 'custom' ? `<button type="button" class="icon-btn text-btn danger" data-delete-custom="${rmEsc(i.code)}">Delete</button>` : ''}
         </div>
       </div>`;
@@ -1541,7 +1601,7 @@ function rmOpenPicker(semId){
     const del = e.target.closest('[data-delete-custom]');
     if (pick){
       showBanner('');
-      rmChooseCourse(semId, pick.dataset.pick, full => { if (!full) showBanner(''); renderList(); });
+      rmChooseCourse(semId, pick.dataset.pick, full => { if (!full) showBanner(''); renderList(); }, msg => showBanner(msg));
       return;
     }
     if (del){
@@ -1659,6 +1719,8 @@ rmEl('rmDetail').addEventListener('click', e => {
 });
 rmEl('rmDetail').addEventListener('change', e => {
   if (e.target.id === 'rmNumInput') rmChangeNumber(e.target.value);
+  const mv = e.target.closest && e.target.closest('select[data-move]');
+  if (mv && mv.value) rmMoveCourse(mv.dataset.move, mv.value);
 });
 rmEl('rmDetail').addEventListener('keydown', e => {
   if (e.target.id === 'rmNumInput' && e.key === 'Enter'){ e.preventDefault(); e.target.blur(); }
@@ -1677,6 +1739,38 @@ rmEl('rmDetail').addEventListener('input', e => {
   renderPlannerSummary();
 });
 
+// Move a planned course to another semester. The plan changes; Course History never does.
+function rmMoveCourse(id, toSemId){
+  const P = window.GradacusPlanCore, ctx = rmPlanContext();
+  const from = state.planner.semesters.find(s => s.codes.includes(id));
+  const to = state.planner.semesters.find(s => s.id === toSemId);
+  const r = P.placeCourse(ctx, id, toSemId);
+  if (!r.ok){
+    const msg = r.reason === 'blocked' ? r.blockers.map(b => P.blockerMessage(ctx, b)).join(' ')
+      : r.reason === 'full' ? rmMaxMessage(to)
+      : r.reason === 'already-planned' ? `${courseLabel(id)} is already planned in Semester ${r.where}.` : 'That move is not possible.';
+    rmNotify(msg);
+    return;
+  }
+  r.semesters.forEach(ns => { const s0 = state.planner.semesters.find(s => s.id === ns.id); if (s0) s0.codes = ns.codes.slice(); });
+  rmNotice = null;
+  state.planner.activeSemesterId = to.id;
+  renderPlanner();
+  saveState();
+  showToast(`Moved ${courseLabel(id)} from Semester ${from ? from.number : '?'} to Semester ${to.number}.`);
+}
+
+// Overview: "Add to Sem N" on a suggested course, and links that open a semester
+document.getElementById('plOverview').addEventListener('click', e => {
+  const add = e.target.closest('[data-pl-add]');
+  const jump = e.target.closest('[data-pl-sem]');
+  const go = e.target.closest('[data-goto]');
+  if (add){ rmChooseCourse(add.dataset.plTo, add.dataset.plAdd, null, msg => showToast(msg)); return; }
+  if (jump){ rmSelect(jump.dataset.plSem); const d = rmEl('rmDetail'); if (d && d.scrollIntoView) d.scrollIntoView({ block: 'nearest' }); return; }
+  if (go && typeof gotoPage === 'function'){ e.preventDefault(); gotoPage(go.dataset.goto); }
+});
+document.querySelectorAll('.nav-tab[data-page="page-planner"]').forEach(t => t.addEventListener('click', () => renderPlanner()));
+
 rmEl('rmAddSemester').addEventListener('click', rmAddSemester);
 rmEl('rmCurrent').addEventListener('change', e => {
   const n = parseInt(e.target.value, 10);
@@ -1691,23 +1785,21 @@ rmEl('rmCurrentAuto').addEventListener('click', () => {
   saveState();
 });
 
+// The overview at the top of the Degree Roadmap page. Completed, in-progress, planned and not-yet-planned credits
+// are four separate figures (see plan-core.js); this replaces the old three-tile summary that added every planned
+// course together, including ones already completed.
 function renderPlannerSummary(){
-  const completed = computeStats().earnedCredits;
-
-  const planned = state.planner.semesters.reduce((sum, sem) =>
-    sum + sem.codes.reduce((s2, c) => {
-      const info = getCourseInfo(c);
-      return s2 + (info?.credits || 0);
-    }, 0), 0);
-
-  const required = rmRequiredCredits();
-  const remaining = Math.max(required - completed - planned, 0);
-
-  const completedEl = document.getElementById('plannerCompleted');
-  if (!completedEl) return;
-  completedEl.textContent = round1(completed);
-  document.getElementById('plannerPlanned').textContent = round1(planned);
-  document.getElementById('plannerRemaining').textContent = `${round1(remaining)} / ${required}`;
+  const box = document.getElementById('plOverview');
+  if (!box || !window.GradacusPlanCore || !window.GradacusPlanView) return;
+  const m = rmModel();
+  const expected = state.planner.program === 'CS' ? '124' : '136';
+  const meta = window.GRADACUS_CURRICULUM || {};
+  box.innerHTML = window.GradacusPlanView.overviewHtml(m, {
+    gradedCount: rmGradedCount(), priorCredits: Integrity.effectivePrior(state).usable ? Integrity.effectivePrior(state).credits : 0,
+    programMismatch: String(state.program) !== expected
+      ? `The CGPA page is set to the ${state.program}-credit degree, but this roadmap uses ${state.planner.program} (${expected} credits). Figures here follow the roadmap's program.` : '',
+    dataNote: meta.version ? `Curriculum data: version ${meta.version}, compiled from public BRACU pages. Confirm with advising.` : ''
+  });
 }
 
 document.getElementById('plannerProgram').addEventListener('change', e => {

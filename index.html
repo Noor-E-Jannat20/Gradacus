@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Josefin+Sans:wght@700&family=Inter:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=dfed8079">
+<link rel="stylesheet" href="styles.css?v=c10bf8f6">
 </head>
 <body>
 
@@ -285,9 +285,10 @@
     <div class="editorial-pagehead">
       <div><h2>The road ahead.</h2><p>Plan your semesters with a clearer sense of direction.</p></div>
     </div>
+    <section class="panel pl-overview" id="plOverview" aria-label="Where you stand in your degree"></section>
     <div class="panel planner-main-panel">
       <h2>Degree Roadmap</h2>
-      <p class="planner-note">Plan which courses you intend to take in each upcoming semester (up to 5 per semester). Course lists are a planning reference only, based on BRAC University's CSE department, and may not be equally complete for every program. Curricula are occasionally revised, so verify your degree requirements with the university's official pages and your advising sheet before registering.</p>
+      <p class="planner-note">Plan which courses you intend to take in each upcoming semester (up to 5 per semester). A course can only go after its listed prerequisites. Course lists are a planning reference only, based on BRAC University's CSE department, and may not be equally complete for every program. Curricula are occasionally revised, so verify your degree requirements with the university's official pages and your advising sheet before registering.</p>
       <div class="source-links"><span>Curriculum References:</span> <a href="#" data-goto="page-links">Open the Reference Desk →</a></div>
 
       <div class="rm-toolbar">
@@ -311,21 +312,6 @@
 
       <div class="rm-track" id="rmTrack" role="group" aria-label="Degree roadmap"></div>
       <section class="rm-detail" id="rmDetail" aria-live="polite"></section>
-
-      <div class="stats-row stats-row-spaced">
-        <div class="stat">
-          <div class="label">Completed Credits (from Course History)</div>
-          <div class="val" id="plannerCompleted">0</div>
-        </div>
-        <div class="stat">
-          <div class="label">Planned Credits</div>
-          <div class="val" id="plannerPlanned">0</div>
-        </div>
-        <div class="stat">
-          <div class="label">Remaining Credits</div>
-          <div class="val warn" id="plannerRemaining">0</div>
-        </div>
-      </div>
     </div>
   </div>
 
@@ -379,6 +365,8 @@
 <script src="dashboard-core.js?v=59de74a4"></script>
 <script src="dashboard.js?v=07b6cf4d"></script>
 <script src="onboarding.js?v=5a346f6d"></script>
-<script src="app.js?v=75370058"></script>
+<script src="plan-core.js?v=2f019ec8"></script>
+<script src="plan-view.js?v=2bf800d7"></script>
+<script src="app.js?v=3725f3c8"></script>
 </body>
 </html>

@@ -1,0 +1,49 @@
+PASS  desktop 1366: nav -> page-dashboard shows exactly that page, one active tab
+PASS  desktop 1366: nav -> page-cgpa shows exactly that page, one active tab
+PASS  desktop 1366: nav -> page-planner shows exactly that page, one active tab
+PASS  desktop 1366: nav -> page-deadlines shows exactly that page, one active tab
+PASS  desktop 1366: nav -> page-links shows exactly that page, one active tab
+PASS  desktop 1366: dashboard shortcut -> page-planner
+PASS  desktop 1366: dashboard shortcut -> page-deadlines
+PASS  desktop 1366: dashboard shortcut -> page-cgpa
+PASS  desktop 1366: roadmap Add Semester adds one card
+PASS  desktop 1366: no second add-semester control
+PASS  desktop 1366: CGPA summary renders
+PASS  desktop 1366: Add Course adds a row
+PASS  desktop 1366: Settings openers visible: sidebar
+PASS  desktop 1366: sidebar Settings opens the dialog
+PASS  desktop 1366: quick Add opens the deadline form or adds an item
+PASS  desktop 1366: no page errors
+PASS  tablet 768: nav -> page-dashboard shows exactly that page, one active tab
+PASS  tablet 768: nav -> page-cgpa shows exactly that page, one active tab
+PASS  tablet 768: nav -> page-planner shows exactly that page, one active tab
+PASS  tablet 768: nav -> page-deadlines shows exactly that page, one active tab
+PASS  tablet 768: nav -> page-links shows exactly that page, one active tab
+PASS  tablet 768: dashboard shortcut -> page-planner
+PASS  tablet 768: dashboard shortcut -> page-deadlines
+PASS  tablet 768: dashboard shortcut -> page-cgpa
+PASS  tablet 768: roadmap Add Semester adds one card
+PASS  tablet 768: no second add-semester control
+PASS  tablet 768: CGPA summary renders
+PASS  tablet 768: Add Course adds a row
+PASS  tablet 768: Settings openers visible: page
+PASS  tablet 768: Deadlines Settings opens the dialog
+PASS  tablet 768: quick Add opens the deadline form or adds an item
+PASS  tablet 768: no page errors
+PASS  phone 390: nav -> page-dashboard shows exactly that page, one active tab
+PASS  phone 390: nav -> page-cgpa shows exactly that page, one active tab
+PASS  phone 390: nav -> page-planner shows exactly that page, one active tab
+PASS  phone 390: nav -> page-deadlines shows exactly that page, one active tab
+PASS  phone 390: nav -> page-links shows exactly that page, one active tab
+PASS  phone 390: dashboard shortcut -> page-planner
+PASS  phone 390: dashboard shortcut -> page-deadlines
+PASS  phone 390: dashboard shortcut -> page-cgpa
+PASS  phone 390: roadmap Add Semester adds one card
+PASS  phone 390: no second add-semester control
+PASS  phone 390: CGPA summary renders
+PASS  phone 390: Add Course adds a row
+PASS  phone 390: Settings openers visible: page
+PASS  phone 390: Deadlines Settings opens the dialog
+PASS  phone 390: quick Add opens the deadline form or adds an item
+PASS  phone 390: no page errors
+0 failures of 48

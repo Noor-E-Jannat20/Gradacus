@@ -1,0 +1,411 @@
+{
+ "dashboard": {
+  "buttons": {
+   "0px | 11.52px | 500 | Inter | rgba(0, 0, 0, 0) | rgb(59, 36, 22) | 0px | auto | 14": [
+    ".text-link:View Roadmap →",
+    ".text-link:View Deadlines →",
+    ".text-link:View Course History →",
+    "#dbPaceHide.text-link:Hide"
+   ],
+   "0px | 11.52px | 600 | Inter | rgba(0, 0, 0, 0) | rgb(107, 68, 48) | 0px | 0px | 14": [
+    ".text-link:Complete Academic Prof"
+   ],
+   "6px | 12.16px | 600 | Inter | rgb(107, 68, 48) | rgb(247, 235, 221) | 8px 14px | 36px | 36": [
+    ".quick-action:Complete Academic Prof"
+   ],
+   "6px | 12.16px | 600 | Inter | rgba(0, 0, 0, 0) | rgb(107, 68, 48) | 8px 14px | 36px | 36": [
+    ".quick-action:Add Courses",
+    ".quick-action:New Deadline",
+    ".quick-action:Plan Courses"
+   ]
+  },
+  "panels": {
+   "6px | 14.5px | 400 | Inter | rgb(233, 218, 198) | rgb(59, 36, 22) | 16px 10px | auto | 125": [
+    ".stat:--Completed credits",
+    ".stat:--Remaining credits",
+    ".stat:--Courses this semeste",
+    ".stat:--Current semester"
+   ]
+  },
+  "fields": {},
+  "headings": {
+   "0px | 32px | 700 | Libre Baskerville | rgba(0, 0, 0, 0) | rgb(59, 36, 22) | 0px | 0px | 37": [
+    "#dbHeadTitle:Welcome."
+   ],
+   "0px | 15.2px | 700 | Libre Baskerville | rgba(0, 0, 0, 0) | rgb(59, 36, 22) | 0px | auto | 18": [
+    ":Academic Progress",
+    ":Current Semester",
+    ":Upcoming Deadlines",
+    ":Grade Overview",
+    ":Quick Access",
+    "#dbPaceTitle:Your Progress, Your Pa"
+   ]
+  }
+ },
+ "cgpa": {
+  "buttons": {
+   "6px | 12.8px | 600 | Inter | rgb(107, 68, 48) | rgb(247, 235, 221) | 10px 15px | 36px | 37": [
+    "#wiBtn.btn.full:Calculate",
+    "#addCourseBtn.btn.full:+ Add Course"
+   ],
+   "6px | 13.6px | 500 | Inter | rgb(242, 232, 217) | rgb(107, 79, 60) | 0px 12px | auto | 30": [
+    ".icon-btn.text-btn:Repeat",
+    ".icon-btn.text-btn:Repeat",
+    ".icon-btn.text-btn:Repeat",
+    ".icon-btn.text-btn:Repeat",
+    ".icon-btn.text-btn:Repeat",
+    ".icon-btn.text-btn:Repeat",
+    ".icon-btn.text-btn:Repeat",
+    ".icon-btn.text-btn:Repeat",
+    ".icon-btn.text-btn:Repeat",
+    ".icon-btn.text-btn:Repeat",
+    ".icon-btn.text-btn:Repeat",
+    ".icon-btn.text-btn:Repeat",
+    ".icon-btn.text-btn:Repeat",
+    ".icon-btn.text-btn:Repeat",
+    ".icon-btn.text-btn:Repeat",
+    ".icon-btn.text-btn:Repeat",
+    ".icon-btn.text-btn:Repeat",
+    ".icon-btn.text-btn:Repeat",
+    ".icon-btn.text-btn:Repeat",
+    ".icon-btn.text-btn:Repeat",
+    ".icon-btn.text-btn:Repeat",
+    ".icon-btn.text-btn:Repeat",
+    ".icon-btn.text-btn:Repeat",
+    ".icon-btn.text-btn:Repeat",
+    ".icon-btn.text-btn:Repeat",
+    ".icon-btn.text-btn:Repeat",
+    ".icon-btn.text-btn:Repeat",
+    ".icon-btn.text-btn:Repeat",
+    ".icon-btn.text-btn:Repeat",
+    ".icon-btn.text-btn:Repeat",
+    ".icon-btn.text-btn:Repeat",
+    ".icon-btn.text-btn:Repeat",
+    ".icon-btn.text-btn:Repeat",
+    ".icon-btn.text-btn:Repeat",
+    ".icon-btn.text-btn:Repeat",
+    ".icon-btn.text-btn:Repeat"
+   ],
+   "6px | 13.6px | 400 | Inter | rgb(242, 232, 217) | rgb(107, 79, 60) | 1px 6px | auto | 30": [
+    ".icon-btn.danger:✕",
+    ".icon-btn.danger:✕",
+    ".icon-btn.danger:✕",
+    ".icon-btn.danger:✕",
+    ".icon-btn.danger:✕",
+    ".icon-btn.danger:✕",
+    ".icon-btn.danger:✕",
+    ".icon-btn.danger:✕",
+    ".icon-btn.danger:✕",
+    ".icon-btn.danger:✕",
+    ".icon-btn.danger:✕",
+    ".icon-btn.danger:✕",
+    ".icon-btn.danger:✕",
+    ".icon-btn.danger:✕",
+    ".icon-btn.danger:✕",
+    ".icon-btn.danger:✕",
+    ".icon-btn.danger:✕",
+    ".icon-btn.danger:✕",
+    ".icon-btn.danger:✕",
+    ".icon-btn.danger:✕",
+    ".icon-btn.danger:✕",
+    ".icon-btn.danger:✕",
+    ".icon-btn.danger:✕",
+    ".icon-btn.danger:✕",
+    ".icon-btn.danger:✕",
+    ".icon-btn.danger:✕",
+    ".icon-btn.danger:✕",
+    ".icon-btn.danger:✕",
+    ".icon-btn.danger:✕",
+    ".icon-btn.danger:✕",
+    ".icon-btn.danger:✕",
+    ".icon-btn.danger:✕",
+    ".icon-btn.danger:✕",
+    ".icon-btn.danger:✕",
+    ".icon-btn.danger:✕",
+    ".icon-btn.danger:✕"
+   ],
+   "6px | 12.8px | 600 | Inter | rgba(0, 0, 0, 0) | rgb(107, 68, 48) | 10px 15px | 36px | 37": [
+    "#loadDefaultCoursesBtn.btn.full.ghost:Load Suggested Courses"
+   ],
+   "0px | 12.48px | 400 | Inter | rgba(0, 0, 0, 0) | rgb(107, 68, 48) | 0px | 0px | 15": [
+    "#scaleToggle.scale-toggle:View Grading Scale"
+   ]
+  },
+  "panels": {
+   "6px | 14.5px | 400 | Inter | rgb(233, 218, 198) | rgb(59, 36, 22) | 12px 16px | auto | 85": [
+    ".stat:Overall CGPA\n        -",
+    ".stat:Active Course Credits\n",
+    ".stat:Courses in History\n   "
+   ],
+   "6px | 14.5px | 400 | Inter | rgb(233, 218, 198) | rgb(59, 36, 22) | 22px | auto | 172": [
+    ".panel:Degree Program\n       "
+   ],
+   "6px | 14.5px | 400 | Inter | rgb(233, 218, 198) | rgb(59, 36, 22) | 22px | auto | 208": [
+    ".panel.cgpa-progress-panel:Credit Progress\n      "
+   ],
+   "6px | 14.5px | 400 | Inter | rgb(233, 218, 198) | rgb(59, 36, 22) | 22px | auto | 288": [
+    ".panel.whatif-panel:Grade Scenario\n       "
+   ],
+   "6px | 14.5px | 400 | Inter | rgb(233, 218, 198) | rgb(59, 36, 22) | 22px | 0px | 2045": [
+    ".panel.course-table-panel:Course History\n       "
+   ]
+  },
+  "fields": {
+   "4px | 14.72px | 400 | Inter | rgb(247, 239, 227) | rgb(59, 36, 22) | 7px 10px | 36px | 36": [
+    "#program:CSE — 136 credits requ",
+    "#priorCgpa:",
+    "#priorCredits:",
+    "#wiCourse:No graded courses yet",
+    "#wiGrade:A+AA-B+BB-C+CC-D+DD-F",
+    ".code-input.mono.code:",
+    ".credit-input.mono:",
+    ".grade-select.mono:--A+ (4.0)A (4.0)A- (3",
+    ".code-input.mono.code:",
+    ".credit-input.mono:",
+    ".grade-select.mono:--A+ (4.0)A (4.0)A- (3",
+    ".code-input.mono.code:",
+    ".credit-input.mono:",
+    ".grade-select.mono:--A+ (4.0)A (4.0)A- (3",
+    ".code-input.mono.code:",
+    ".credit-input.mono:",
+    ".grade-select.mono:--A+ (4.0)A (4.0)A- (3",
+    ".code-input.mono.code:",
+    ".credit-input.mono:",
+    ".grade-select.mono:--A+ (4.0)A (4.0)A- (3",
+    ".code-input.mono.code:",
+    ".credit-input.mono:",
+    ".grade-select.mono:--A+ (4.0)A (4.0)A- (3",
+    ".code-input.mono.code:",
+    ".credit-input.mono:",
+    ".grade-select.mono:--A+ (4.0)A (4.0)A- (3",
+    ".code-input.mono.code:",
+    ".credit-input.mono:",
+    ".grade-select.mono:--A+ (4.0)A (4.0)A- (3",
+    ".code-input.mono.code:",
+    ".credit-input.mono:",
+    ".grade-select.mono:--A+ (4.0)A (4.0)A- (3",
+    ".code-input.mono.code:",
+    ".credit-input.mono:",
+    ".grade-select.mono:--A+ (4.0)A (4.0)A- (3",
+    ".code-input.mono.code:",
+    ".credit-input.mono:",
+    ".grade-select.mono:--A+ (4.0)A (4.0)A- (3",
+    ".code-input.mono.code:",
+    ".credit-input.mono:",
+    ".grade-select.mono:--A+ (4.0)A (4.0)A- (3",
+    ".code-input.mono.code:",
+    ".credit-input.mono:",
+    ".grade-select.mono:--A+ (4.0)A (4.0)A- (3",
+    ".code-input.mono.code:",
+    ".credit-input.mono:",
+    ".grade-select.mono:--A+ (4.0)A (4.0)A- (3",
+    ".code-input.mono.code:",
+    ".credit-input.mono:",
+    ".grade-select.mono:--A+ (4.0)A (4.0)A- (3",
+    ".code-input.mono.code:",
+    ".credit-input.mono:",
+    ".grade-select.mono:--A+ (4.0)A (4.0)A- (3",
+    ".code-input.mono.code:",
+    ".credit-input.mono:",
+    ".grade-select.mono:--A+ (4.0)A (4.0)A- (3",
+    ".code-input.mono.code:",
+    ".credit-input.mono:",
+    ".grade-select.mono:--A+ (4.0)A (4.0)A- (3",
+    ".code-input.mono.code:",
+    ".credit-input.mono:",
+    ".grade-select.mono:--A+ (4.0)A (4.0)A- (3",
+    ".code-input.mono.code:",
+    ".credit-input.mono:",
+    ".grade-select.mono:--A+ (4.0)A (4.0)A- (3",
+    ".code-input.mono.code:",
+    ".credit-input.mono:",
+    ".grade-select.mono:--A+ (4.0)A (4.0)A- (3",
+    ".code-input.mono.code:",
+    ".credit-input.mono:",
+    ".grade-select.mono:--A+ (4.0)A (4.0)A- (3",
+    ".code-input.mono.code:",
+    ".credit-input.mono:",
+    ".grade-select.mono:--A+ (4.0)A (4.0)A- (3",
+    ".code-input.mono.code:",
+    ".credit-input.mono:",
+    ".grade-select.mono:--A+ (4.0)A (4.0)A- (3",
+    ".code-input.mono.code:",
+    ".credit-input.mono:",
+    ".grade-select.mono:--A+ (4.0)A (4.0)A- (3",
+    ".code-input.mono.code:",
+    ".credit-input.mono:",
+    ".grade-select.mono:--A+ (4.0)A (4.0)A- (3",
+    ".code-input.mono.code:",
+    ".credit-input.mono:",
+    ".grade-select.mono:--A+ (4.0)A (4.0)A- (3",
+    ".code-input.mono.code:",
+    ".credit-input.mono:",
+    ".grade-select.mono:--A+ (4.0)A (4.0)A- (3",
+    ".code-input.mono.code:",
+    ".credit-input.mono:",
+    ".grade-select.mono:--A+ (4.0)A (4.0)A- (3",
+    ".code-input.mono.code:",
+    ".credit-input.mono:",
+    ".grade-select.mono:--A+ (4.0)A (4.0)A- (3",
+    ".code-input.mono.code:",
+    ".credit-input.mono:",
+    ".grade-select.mono:--A+ (4.0)A (4.0)A- (3",
+    ".code-input.mono.code:",
+    ".credit-input.mono:",
+    ".grade-select.mono:--A+ (4.0)A (4.0)A- (3",
+    ".code-input.mono.code:",
+    ".credit-input.mono:",
+    ".grade-select.mono:--A+ (4.0)A (4.0)A- (3",
+    ".code-input.mono.code:",
+    ".credit-input.mono:",
+    ".grade-select.mono:--A+ (4.0)A (4.0)A- (3",
+    ".code-input.mono.code:",
+    ".credit-input.mono:",
+    ".grade-select.mono:--A+ (4.0)A (4.0)A- (3",
+    ".code-input.mono.code:",
+    ".credit-input.mono:",
+    ".grade-select.mono:--A+ (4.0)A (4.0)A- (3"
+   ]
+  },
+  "headings": {
+   "0px | 32px | 700 | Libre Baskerville | rgba(0, 0, 0, 0) | rgb(59, 36, 22) | 0px | 0px | 37": [
+    ":Know your bearings."
+   ],
+   "0px | 15.2px | 700 | Libre Baskerville | rgba(0, 0, 0, 0) | rgb(59, 36, 22) | 0px | auto | 18": [
+    ":Degree Program",
+    ":Credit Progress",
+    ":Course History"
+   ],
+   "0px | 15.2px | 700 | Libre Baskerville | rgba(0, 0, 0, 0) | rgb(59, 36, 22) | 0px | 0px | 18": [
+    ":Grade Scenario"
+   ]
+  }
+ },
+ "planner": {
+  "buttons": {
+   "6px | 12.8px | 600 | Inter | rgb(107, 68, 48) | rgb(247, 235, 221) | 10px 15px | 36px | 37": [
+    "#rmAddSemester.btn:+ Add Semester"
+   ],
+   "0px | 14.5px | 400 | Inter | rgba(0, 0, 0, 0) | rgb(59, 36, 22) | 14px 14px 10px | auto | 126": [
+    ".rm-card-main:Semester\n          1\n ",
+    ".rm-card-main:Semester\n          2\n ",
+    ".rm-card-main:Semester\n          3\n ",
+    ".rm-card-main:Semester\n          4\n "
+   ],
+   "6px | 11.84px | 600 | Inter | rgba(255, 255, 255, 0.35) | rgb(59, 36, 22) | 8px 10px | auto | 32": [
+    ".rm-card-add:+ Add Course",
+    ".rm-card-add:+ Add Course",
+    ".rm-card-add:+ Add Course",
+    ".rm-card-add:+ Add Course"
+   ],
+   "6px | 12.8px | 600 | Inter | rgb(107, 68, 48) | rgb(247, 235, 221) | 7px 10px | 30px | 31": [
+    "#rmDetailAdd.btn.small:+ Add Course"
+   ],
+   "6px | 12.8px | 600 | Inter | rgba(0, 0, 0, 0) | rgb(107, 68, 48) | 7px 10px | 30px | 31": [
+    "#rmDetailDelete.btn.small.ghost.danger:Delete Semester"
+   ]
+  },
+  "panels": {
+   "6px | 14.5px | 400 | Inter | rgb(233, 218, 198) | rgb(59, 36, 22) | 22px | 0px | 843": [
+    ".panel.planner-main-panel:Degree Roadmap\n      P"
+   ],
+   "6px | 14.5px | 400 | Inter | rgb(233, 218, 198) | rgb(59, 36, 22) | 0px | auto | 172": [
+    ".rm-card.selected:Semester\n          1\n ",
+    ".rm-card:Semester\n          2\n ",
+    ".rm-card:Semester\n          3\n ",
+    ".rm-card:Semester\n          4\n "
+   ],
+   "0px | 14.5px | 400 | Inter | rgb(233, 218, 198) | rgb(59, 36, 22) | 12px 16px | auto | 73": [
+    ".stat:Courses0 / 5",
+    ".stat:Lab courses0",
+    ".stat:Project courses0",
+    ".stat:Total credits0"
+   ],
+   "6px | 14.5px | 400 | Inter | rgb(233, 218, 198) | rgb(59, 36, 22) | 12px 16px | auto | 73": [
+    ".stat:Completed Credits (fro",
+    ".stat:Planned Credits\n      ",
+    ".stat:Remaining Credits\n    "
+   ]
+  },
+  "fields": {
+   "4px | 14.72px | 400 | Inter | rgb(247, 239, 227) | rgb(59, 36, 22) | 7px 10px | 36px | 36": [
+    "#plannerProgram:CSE — Computer Science",
+    "#rmCurrent:"
+   ],
+   "4px | 16.8px | 500 | Inter | rgb(247, 239, 227) | rgb(59, 36, 22) | 7px 10px | 36px | 36": [
+    "#rmNumInput:"
+   ]
+  },
+  "headings": {
+   "0px | 32px | 700 | Libre Baskerville | rgba(0, 0, 0, 0) | rgb(59, 36, 22) | 0px | 0px | 37": [
+    ":The road ahead."
+   ],
+   "0px | 15.2px | 700 | Libre Baskerville | rgba(0, 0, 0, 0) | rgb(59, 36, 22) | 0px | 0px | 18": [
+    ":Degree Roadmap"
+   ],
+   "0px | 12.48px | 500 | Inter | rgba(0, 0, 0, 0) | rgb(59, 36, 22) | 0px | 0px | 15": [
+    ".rm-sum-title:Summary"
+   ]
+  }
+ },
+ "deadlines": {
+  "buttons": {
+   "6px | 12.8px | 600 | Inter | rgba(0, 0, 0, 0) | rgb(107, 68, 48) | 10px 15px | 36px | 37": [
+    "#dlQuickBtn.btn.ghost:Add"
+   ],
+   "6px | 12.8px | 600 | Inter | rgb(107, 68, 48) | rgb(247, 235, 221) | 10px 15px | 36px | 37": [
+    "#dlAddBtn.btn:+ New Deadline"
+   ],
+   "6px | 12.8px | 600 | Inter | rgb(107, 68, 48) | rgb(247, 235, 221) | 7px 10px | 30px | 31": [
+    ".btn.small.on:☰ List"
+   ],
+   "6px | 12.8px | 600 | Inter | rgba(0, 0, 0, 0) | rgb(59, 36, 22) | 7px 10px | 30px | 31": [
+    ".btn.small:▦ Calendar",
+    ".btn.small.ghost.dl-sortbtn:Sort by ▾"
+   ]
+  },
+  "panels": {
+   "6px | 14.5px | 400 | Inter | rgb(233, 218, 198) | rgb(59, 36, 22) | 22px | 0px | 144": [
+    ".panel:☰ List▦ Calendar\n     "
+   ]
+  },
+  "fields": {
+   "4px | 14.72px | 400 | Inter | rgb(247, 239, 227) | rgb(59, 36, 22) | 7px 10px | 36px | 37": [
+    "#dlQuick:"
+   ]
+  },
+  "headings": {
+   "0px | 32px | 700 | Libre Baskerville | rgba(0, 0, 0, 0) | rgb(59, 36, 22) | 0px | 0px | 37": [
+    ":Make room for what mat"
+   ]
+  }
+ },
+ "links": {
+  "buttons": {},
+  "panels": {
+   "6px | 14.5px | 400 | Inter | rgba(0, 0, 0, 0) | rgb(59, 36, 22) | 0px | 0px | 596": [
+    ".panel.links-panel:Curricula and course l"
+   ],
+   "6px | 14.5px | 500 | Inter | rgb(233, 218, 198) | rgb(59, 36, 22) | 22px 18px 18px | auto | 149": [
+    ".link-card:BRAC UniversityMain un",
+    ".link-card:BRACU ConnectStudent c",
+    ".link-card:Degree plans & course ",
+    ".link-card:CSE department course "
+   ],
+   "6px | 14.5px | 500 | Inter | rgb(233, 218, 198) | rgb(59, 36, 22) | 22px 18px 18px | auto | 168": [
+    ".link-card:CSE program & coursesO",
+    ".link-card:CS program & coursesOf"
+   ]
+  },
+  "fields": {},
+  "headings": {
+   "0px | 32px | 700 | Libre Baskerville | rgba(0, 0, 0, 0) | rgb(59, 36, 22) | 0px | 0px | 37": [
+    ":Find your academic bea"
+   ],
+   "0px | 15.2px | 700 | Libre Baskerville | rgba(0, 0, 0, 0) | rgb(59, 36, 22) | 0px | 0px | 18": [
+    ".links-group:University",
+    ".links-group:Programs & curriculum"
+   ]
+  }
+ }
+}

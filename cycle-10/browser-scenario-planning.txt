@@ -1,0 +1,45 @@
+PASS  desktop 1366: overview renders with a credit bar and four questions
+PASS  desktop 1366: completed 36 / in progress 6 / planned 18 / not planned 76 of 136  ({"required":136,"completed":36,"remaining":100,"inProgress":6,"planned":18,"committed":24,"unplanned":76,"projected":60,"surplus":0})
+PASS  desktop 1366: moving CSE221 beside its prerequisite is refused
+PASS  desktop 1366: the refusal says why
+PASS  desktop 1366: moving a prerequisite after the course that needs it is refused
+PASS  desktop 1366: a valid move succeeds
+PASS  desktop 1366: a move changes planned credits by nothing and completed by nothing
+PASS  desktop 1366: picker disables a course whose prerequisite is in the same semester
+PASS  desktop 1366: picker says which prerequisite and where
+PASS  desktop 1366: the same course is available in the next semester
+PASS  desktop 1366: a fully verified prerequisite is added without a confirmation dialog
+PASS  desktop 1366: an unrecorded prerequisite asks for confirmation instead of blocking
+PASS  desktop 1366: cancelling the confirmation adds nothing
+PASS  desktop 1366: "Add to Sem N" puts CSE331 in exactly that semester
+PASS  desktop 1366: Course History and previous credits are unchanged after all plan edits
+PASS  desktop 1366: deleting a future semester leaves Course History unchanged
+PASS  desktop 1366: earlier semesters 2 and 3 are still in the roadmap
+PASS  desktop 1366: an earlier semester explains that it is history
+PASS  desktop 1366: no move control on an earlier semester
+PASS  desktop 1366: requirements list compulsory courses with states
+PASS  desktop 1366: no horizontal overflow  (1366/1366)
+PASS  desktop 1366: no page errors
+PASS  phone 390: overview renders with a credit bar and four questions
+PASS  phone 390: completed 36 / in progress 6 / planned 18 / not planned 76 of 136  ({"required":136,"completed":36,"remaining":100,"inProgress":6,"planned":18,"committed":24,"unplanned":76,"projected":60,"surplus":0})
+PASS  phone 390: moving CSE221 beside its prerequisite is refused
+PASS  phone 390: the refusal says why
+PASS  phone 390: moving a prerequisite after the course that needs it is refused
+PASS  phone 390: a valid move succeeds
+PASS  phone 390: a move changes planned credits by nothing and completed by nothing
+PASS  phone 390: picker disables a course whose prerequisite is in the same semester
+PASS  phone 390: picker says which prerequisite and where
+PASS  phone 390: the same course is available in the next semester
+PASS  phone 390: a fully verified prerequisite is added without a confirmation dialog
+PASS  phone 390: an unrecorded prerequisite asks for confirmation instead of blocking
+PASS  phone 390: cancelling the confirmation adds nothing
+PASS  phone 390: "Add to Sem N" puts CSE331 in exactly that semester
+PASS  phone 390: Course History and previous credits are unchanged after all plan edits
+PASS  phone 390: deleting a future semester leaves Course History unchanged
+PASS  phone 390: earlier semesters 2 and 3 are still in the roadmap
+PASS  phone 390: an earlier semester explains that it is history
+PASS  phone 390: no move control on an earlier semester
+PASS  phone 390: requirements list compulsory courses with states
+PASS  phone 390: no horizontal overflow  (390/390)
+PASS  phone 390: no page errors
+0 failures of 44
