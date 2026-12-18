@@ -1,0 +1,12 @@
+dist/onboarding.js               26.83 kB
+dist/index.html                  30.27 kB │ gzip:  7.59 kB
+dist/app.js                     196.27 kB
+dist/assets/index-BXVmapbl.css  131.25 kB │ gzip: 25.63 kB
+✓ built in 165ms
+
+PWA v0.20.5
+mode      generateSW
+precache  27 entries (622.91 KiB)
+files generated
+  dist/sw.js
+  dist/workbox-9c191d2f.js

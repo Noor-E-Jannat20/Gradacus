@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Josefin+Sans:wght@700&family=Inter:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=c10bf8f6">
+<link rel="stylesheet" href="styles.css?v=4a5a4e76">
 </head>
 <body>
 
@@ -247,6 +247,10 @@
           <div class="wi-result" id="wiResult" aria-live="polite"></div>
       </div>
     </div>
+    <details class="panel ins-panel" id="insightsPanel" open>
+      <summary class="ins-summary"><h2 id="insTitle">Academic Insights</h2><span class="ins-teaser" id="insTeaser"></span></summary>
+      <div class="ins-body" id="insightsBody" aria-labelledby="insTitle"></div>
+    </details>
     <div class="panel course-table-panel">
           <div class="section-heading"><h2>Course History</h2></div>
           <table id="courseTable">
@@ -366,7 +370,9 @@
 <script src="dashboard.js?v=07b6cf4d"></script>
 <script src="onboarding.js?v=5a346f6d"></script>
 <script src="plan-core.js?v=2f019ec8"></script>
+<script src="insights-core.js?v=1bf496f9"></script>
+<script src="insights-view.js?v=76f0bc36"></script>
 <script src="plan-view.js?v=2bf800d7"></script>
-<script src="app.js?v=3725f3c8"></script>
+<script src="app.js?v=3572a320"></script>
 </body>
 </html>

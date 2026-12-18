@@ -316,17 +316,14 @@ function onRowAction(e){
 // Single source of truth for CGPA + credits, used by BOTH tabs so they can never disagree.
 // Only included, graded courses count; a grade of F earns no credits.
 // Values that are not valid (a previous CGPA of 9, credits of "abc") are left out and reported in the CGPA tab, never calculated with.
-function computeStats(){
-  const prior = Integrity.effectivePrior(state);
-  const hasPrior = prior.usable;
-  const priorCgpa = prior.cgpa, priorCredits = prior.credits;
-
-  let qualityPoints = hasPrior ? priorCgpa * priorCredits : 0;
-  let attemptedCredits = hasPrior ? priorCredits : 0;
-  let earnedCredits = hasPrior ? priorCredits : 0;
+// The CGPA arithmetic, in one place. computeStats (below) and the Academic Insights history both call it, so a semester's
+// figures are worked out by exactly the rule the CGPA uses. `init` carries the previous record, added first, as before.
+function tallyCourses(rows, init){
+  let qualityPoints = init ? init.qualityPoints : 0;
+  let attemptedCredits = init ? init.attemptedCredits : 0;
+  let earnedCredits = init ? init.earnedCredits : 0;
   let tableActiveCredits = 0;
-
-  state.courses.forEach(c => {
+  rows.forEach(c => {
     const status = Integrity.courseStatus(c);
     if (!status.counts) return;
     const credits = status.credits;
@@ -337,6 +334,25 @@ function computeStats(){
     tableActiveCredits += credits;
     if (grade.point > 0) earnedCredits += credits;
   });
+  return { qualityPoints, attemptedCredits, earnedCredits, tableActiveCredits };
+}
+
+// What the previous record adds before any course is counted. Shared by the CGPA and the Insights history.
+function priorInit(prior){
+  return {
+    qualityPoints: prior.usable ? prior.cgpa * prior.credits : 0,
+    attemptedCredits: prior.usable ? prior.credits : 0,
+    earnedCredits: prior.usable ? prior.credits : 0
+  };
+}
+
+function computeStats(){
+  const prior = Integrity.effectivePrior(state);
+  const hasPrior = prior.usable;
+  const priorCgpa = prior.cgpa, priorCredits = prior.credits;
+
+  const t = tallyCourses(state.courses, priorInit(prior));
+  const { qualityPoints, attemptedCredits, earnedCredits, tableActiveCredits } = t;
 
   const cgpa = attemptedCredits > 0 ? (qualityPoints / attemptedCredits) : null;
   return { cgpa, earnedCredits, tableActiveCredits };
@@ -381,6 +397,7 @@ function computeAndDisplay(){
   // keep the planner tab in sync on every edit, not only on full re-renders
   renderPlannerSummary();
   updateDataCheck();
+  insRender();
 }
 
 // Says what is left out of the CGPA and why. A note about the value being typed comes first. Reads the records, changes nothing.
@@ -396,6 +413,80 @@ function updateDataCheck(){
   el.hidden = lines.length === 0;
   el.innerHTML = lines.length ? `<b>${issues.length || fieldNote ? 'Check these values' : ''}</b><ul>${lines.map(l => `<li>${rmEsc(l)}</li>`).join('')}</ul>` : '';
 }
+
+
+/* ---------------- Academic Insights (Cycle 11) ----------------
+   insights-core.js works out the history, comparisons and observations from the student's records; insights-view.js turns them
+   into HTML. This glue only hands over the records and the app's own rules (tallyCourses, courseStatus, the grade scale) and
+   shows the result. It reads state and never assigns to it. The two compare selections live in memory only: nothing is saved. */
+const insUi = { a: null, b: null, touched: false };
+let insStale = false;
+function insContext(){
+  const kctx = { info: id => getCourseInfo(id) };
+  const stats = computeStats();
+  return {
+    courses: state.courses,
+    semesters: (state.planner.semesters || []).map(s => ({
+      id: s.id, number: s.number,
+      courses: (s.codes || []).map(id => {
+        const info = getCourseInfo(id);
+        const cr = info ? parseFloat(info.credits) : NaN;
+        return { key: window.GradacusPlanCore.keyOf(kctx, id), code: courseLabel(id), credits: Number.isFinite(cr) ? cr : null };
+      })
+    })),
+    prior: Integrity.effectivePrior(state),
+    priorInit,
+    status: Integrity.courseStatus,
+    point: letter => { const g = gradeFromLetter(letter); return g ? g.point : null; },
+    tally: tallyCourses,
+    scaleOrder: GRADE_SCALE.map(g => g.letter),
+    overall: { cgpa: stats.cgpa, earnedCredits: stats.earnedCredits }
+  };
+}
+function insModel(){
+  const IC = window.GradacusInsights;
+  const history = IC.buildHistory(insContext());
+  const periods = IC.periodsAvailable(history);
+  const ids = new Set(periods.map(p => p.id));
+  if (!insUi.touched || !ids.has(insUi.a) || !ids.has(insUi.b)){   // a pair the student chose is kept, even a same-period pair (the page explains it)
+    const d = IC.defaultPair(history);
+    insUi.a = d ? d.a : null; insUi.b = d ? d.b : null;
+  }
+  return { history, observations: IC.buildObservations(history), periods, ui: insUi, compare: insUi.a && insUi.b ? IC.compare(history, insUi.a, insUi.b) : null };
+}
+function insRender(force){
+  const host = document.getElementById('insightsBody');
+  const wrap = document.getElementById('insightsPanel');
+  if (!host || !wrap || !window.GradacusInsights || !window.GradacusInsightsView || !state || !state.planner) return;
+  if (!wrap.open && !force){ insStale = true; return; }      // not shown: rebuilt when it is opened
+  insStale = false;
+  const focusId = document.activeElement && host.contains(document.activeElement) ? document.activeElement.id : null;
+  host.innerHTML = window.GradacusInsightsView.render(insModel());
+  insScrollCharts();
+  const teaser = document.getElementById('insTeaser');
+  if (teaser){
+    const h = window.GradacusInsights.buildHistory(insContext());
+    teaser.textContent = !h.hasAnyRecord ? 'No grades recorded yet'
+      : h.history.length ? plural1(h.history.length, 'recorded semester') + ' \u00b7 CGPA ' + (h.totals.cgpa === null ? '--' : h.totals.cgpa.toFixed(2))
+      : 'Grades recorded, no semester yet';
+  }
+  if (focusId){ const el = document.getElementById(focusId); if (el) el.focus(); }
+}
+// Narrow screens start the wide chart at the latest semester. Drawn while the page is hidden there is no width yet, so this
+// is also run when the CGPA tab is opened.
+function insScrollCharts(){
+  document.querySelectorAll('#insightsBody .ins-chart-scroll').forEach(el => { if (el.offsetParent !== null) el.scrollLeft = el.scrollWidth; });
+}
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.nav-tab[data-page="page-cgpa"]')) setTimeout(insScrollCharts, 80); });
+window.addEventListener('resize', () => { clearTimeout(insScrollCharts.t); insScrollCharts.t = setTimeout(insScrollCharts, 150); });
+function plural1(n, word){ return n + ' ' + word + (n === 1 ? '' : 's'); }
+document.getElementById('insightsPanel') && document.getElementById('insightsPanel').addEventListener('toggle', e => { if (e.target.open && insStale) insRender(true); });
+document.addEventListener('change', e => {
+  const sel = e.target.closest && e.target.closest('select[data-ins]');
+  if (!sel) return;
+  insUi[sel.dataset.ins] = sel.value; insUi.touched = true;
+  insRender(true);
+});
 
 // ---- What-if scenario: swap one course's grade and compare the resulting CGPA ----
 function fillWhatIf(){
@@ -1186,6 +1277,7 @@ function renderPlanner(){
   rmRenderTrack();
   rmRenderDetail();
   renderPlannerSummary();
+  insRender();
 }
 
 function rmRenderToolbar(){

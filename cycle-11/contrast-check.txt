@@ -1,0 +1,13 @@
+WCAG contrast of the colour pairs used by Academic Insights (computed from styles.css tokens; text needs 4.5:1, graphics 3:1)
+text                   ink      on card-2   11.95  need 4.5  PASS
+text                   muted    on card-2    6.17  need 4.5  PASS
+text                   muted    on card      5.45  need 4.5  PASS
+text                   ink      on card     10.56  need 4.5  PASS
+text                   muted    on parch     5.91  need 4.5  PASS
+text                   ink      on parch-2  12.38  need 4.5  PASS
+chart line (solid)     sb       on card-2    6.94  need 3.0  PASS
+chart line (dashed)    c5       on card-2    4.01  need 3.0  PASS
+marker outline         c5       on parch-2   4.16  need 3.0  PASS
+hollow marker          sb       on parch-2   7.19  need 3.0  PASS
+bar fill               sb       on card      6.14  need 3.0  PASS
+hatch outline          sb       on card      6.14  need 3.0  PASS
