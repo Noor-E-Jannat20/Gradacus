@@ -1,0 +1,3 @@
+Cycle 12 production build: NOT RUN.
+Reason: npm ci timed out and the local install did not contain the Vite executable. No successful build is claimed.
+Cache-busting: node scripts/cache-bust.mjs completed successfully and refreshed local asset hashes in index.html.

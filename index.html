@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Josefin+Sans:wght@700&family=Inter:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=4a5a4e76">
+<link rel="stylesheet" href="styles.css?v=5e497844">
 </head>
 <body>
 
@@ -238,13 +238,19 @@
           <div class="progress-summary-line"><div><div class="label">Completed Credits</div><div class="val" id="creditsEarned">0</div></div><div class="progress-track"><div class="progress-fill" id="gradFill" style="width:0%"></div></div><div class="progress-caption"><span id="gradPct">0%</span><span id="gradRemainText">-- credits remaining</span></div></div>
           <div class="stat-inline"><span>Estimated Courses Remaining <small>(estimate, at 3 credits each)</small></span><strong id="coursesLeft">--</strong></div>
       </div>
-      <div class="panel whatif-panel">
-          <h2>Grade Scenario</h2>
-          <p class="hint">Explore how a different course grade could affect your cumulative CGPA.</p>
-          <div class="field"><label for="wiCourse">Course</label><select id="wiCourse"></select></div>
-          <div class="field"><label for="wiGrade">Try a different grade</label><select id="wiGrade"></select></div>
-          <button class="btn full" id="wiBtn" type="button">Calculate</button>
-          <div class="wi-result" id="wiResult" aria-live="polite"></div>
+      <div class="panel whatif-panel scenario-panel" id="scenarioExplorer">
+          <div class="section-heading"><div><h2>Explore an academic scenario</h2><p class="hint">Try a possible semester result without changing your Course History or saved roadmap.</p></div><span class="scenario-tag">Temporary</span></div>
+          <div class="scenario-rows" id="scenarioRows" aria-label="Hypothetical course results"></div>
+          <div class="btn-row"><button class="btn ghost" id="scenarioAddRow" type="button">+ Add course</button><button class="btn ghost" id="scenarioClear" type="button">Clear scenario</button><button class="btn" id="scenarioCalculate" type="button">Calculate scenario</button></div>
+          <div class="wi-result" id="scenarioResult" aria-live="polite"></div>
+          <details class="scenario-existing-grade"><summary>Try a different grade for a recorded course</summary>
+            <p class="hint">Preview one grade change while leaving the actual record untouched.</p>
+            <div class="field"><label for="wiCourse">Recorded course</label><select id="wiCourse"></select></div>
+            <div class="field"><label for="wiGrade">Hypothetical grade</label><select id="wiGrade"></select></div>
+            <button class="btn small" id="wiBtn" type="button">Preview grade change</button>
+            <div class="wi-result" id="wiResult" aria-live="polite"></div>
+          </details>
+          <p class="hint scenario-foot">Uses the current counted academic record and the grading scale shown below. This is an estimate, not a guaranteed result. Course repeats are not projected because the supported institutional repeat policy is not represented in Gradacus data.</p>
       </div>
     </div>
     <details class="panel ins-panel" id="insightsPanel" open>
@@ -316,6 +322,16 @@
 
       <div class="rm-track" id="rmTrack" role="group" aria-label="Degree roadmap"></div>
       <section class="rm-detail" id="rmDetail" aria-live="polite"></section>
+      <section class="panel planning-sandbox" id="planningSandbox">
+        <h2>Try a different semester arrangement</h2>
+        <p class="hint">Move a planned course in this temporary preview to see how the arrangement and prerequisite checks change. Your saved roadmap stays as it is.</p>
+        <div class="scenario-plan-controls">
+          <div class="field"><label for="planScenarioCourse">Planned course</label><select id="planScenarioCourse"><option value="">Choose a planned course</option></select></div>
+          <div class="field"><label for="planScenarioTarget">Move to semester</label><select id="planScenarioTarget"><option value="">Choose a semester</option></select></div>
+          <button type="button" class="btn" id="planScenarioRun">Preview arrangement</button>
+        </div>
+        <div id="planScenarioResult" class="wi-result" aria-live="polite"></div>
+      </section>
     </div>
   </div>
 
@@ -370,9 +386,10 @@
 <script src="dashboard.js?v=07b6cf4d"></script>
 <script src="onboarding.js?v=5a346f6d"></script>
 <script src="plan-core.js?v=2f019ec8"></script>
-<script src="insights-core.js?v=1bf496f9"></script>
+<script src="scenario-core.js?v=aa3cbd12"></script>
+  <script src="insights-core.js?v=1bf496f9"></script>
 <script src="insights-view.js?v=76f0bc36"></script>
 <script src="plan-view.js?v=2bf800d7"></script>
-<script src="app.js?v=3572a320"></script>
+<script src="app.js?v=8f300149"></script>
 </body>
 </html>
