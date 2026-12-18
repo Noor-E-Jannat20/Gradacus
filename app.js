@@ -488,80 +488,34 @@ document.addEventListener('change', e => {
   insRender(true);
 });
 
-// ---- Cycle 12: temporary multi-course academic scenario explorer ----
-let scenarioRowCount = 0;
-function scenarioGradeOptions(){
-  return GRADE_SCALE.filter(g => g.point !== null && g.point !== undefined).map(g => `<option value="${g.letter}">${g.letter} · ${Number(g.point).toFixed(1)}</option>`).join('');
-}
-function addScenarioRow(prefill){
-  const host=document.getElementById('scenarioRows'); if(!host) return;
-  const id=++scenarioRowCount, data=prefill||{};
-  const row=document.createElement('div'); row.className='scenario-row'; row.dataset.scenarioRow=String(id);
-  row.innerHTML=`<div class="field"><label for="scCode${id}">Course code or name</label><input id="scCode${id}" data-sc-code maxlength="40" placeholder="e.g. CSE221" value="${rmEsc(data.code||'')}"></div>
-    <div class="field"><label for="scCredits${id}">Credits</label><input id="scCredits${id}" data-sc-credits type="number" min="0.5" max="30" step="0.5" placeholder="3" value="${data.credits==null?'':rmEsc(data.credits)}"></div>
-    <div class="field"><label for="scGrade${id}">Hypothetical grade</label><select id="scGrade${id}" data-sc-grade>${scenarioGradeOptions()}</select></div>
-    <button class="btn small ghost scenario-remove" type="button" data-sc-remove aria-label="Remove ${id===1?'first':'this'} scenario course">Remove</button>`;
-  host.appendChild(row); if(data.grade) row.querySelector('[data-sc-grade]').value=data.grade;
-}
-function resetScenario(){
-  const host=document.getElementById('scenarioRows'); if(!host) return;
-  host.innerHTML=''; scenarioRowCount=0; addScenarioRow();
-  const out=document.getElementById('scenarioResult'); if(out) out.textContent='';
-}
-function calculateScenario(){
-  const out=document.getElementById('scenarioResult'); if(!out) return;
-  const rows=[...document.querySelectorAll('#scenarioRows .scenario-row')].map(el=>({
-    code:el.querySelector('[data-sc-code]').value.trim(),
-    credits:el.querySelector('[data-sc-credits]').value,
-    grade:el.querySelector('[data-sc-grade]').value
-  }));
-  if(!rows.length || rows.some(r=>!r.code||!r.credits)){out.textContent='Add a course name and credit value for each scenario row.';return;}
-  const existingCodes=new Set(state.courses.filter(c=>Integrity.courseStatus(c).counts).map(c=>String(c.code||'').trim().toUpperCase()).filter(Boolean));
-  const duplicate=rows.find(r=>existingCodes.has(r.code.toUpperCase()));
-  if(duplicate){out.textContent=`${duplicate.code} is already included in your academic record. This tool adds hypothetical courses; it does not replace existing grades. Use the existing single-course grade preview only if it is available in this version.`;return;}
-  const hypothetical=rows.map((r,i)=>({id:`scenario-${i}`,code:r.code,credits:Number(r.credits),grade:r.grade,included:true,replaced:false}));
-  const prior=Integrity.effectivePrior(state), init=priorInit(prior);
-  const base=tallyCourses(state.courses,init);
-  const result=window.GradacusScenarioCore.calculate({base:{qualityPoints:base.qualityPoints,attemptedCredits:base.attemptedCredits},rows:hypothetical.map(c=>({code:c.code,credits:c.credits,point:gradeFromLetter(c.grade)?.point}))});
-  if(!result.ok){out.textContent=result.reason==='duplicate-course'?`The course ${result.code} appears more than once.`:'The scenario cannot be calculated. Check that every course has a unique name, a valid credit value, and a supported grade.';return;}
-  const baseCgpa=base.attemptedCredits>0?base.qualityPoints/base.attemptedCredits:null;
-  const diff=baseCgpa===null?null:result.cgpa-baseCgpa;
-  const change=diff===null?'No previous CGPA is available for comparison.':`${diff>=0?'Increase':'Decrease'} of ${Math.abs(diff).toFixed(2)} compared with the current ${baseCgpa.toFixed(2)}.`;
-  const safeRows=rows.map(r=>`<li>${rmEsc(r.code)} · ${rmEsc(r.credits)} credits · ${rmEsc(r.grade)}</li>`).join('');
-  out.innerHTML=`<div class="scenario-answer"><strong>${result.displayCgpa}</strong><span>Hypothetical cumulative CGPA</span></div><p>${change}</p><p><b>Courses included in this scenario</b></p><ul>${safeRows}</ul><details><summary>How this was calculated</summary><p>Starting record: ${base.attemptedCredits.toFixed(1)} attempted credits and ${base.qualityPoints.toFixed(2)} quality points, using the currently counted records${prior.usable?' and previous CGPA record':''}. Added: ${result.addedCredits.toFixed(1)} credits and ${rows.length} hypothetical course result(s).</p><p>Formula: (existing quality points + Σ(grade points × course credits)) ÷ (existing attempted credits + added credits). The displayed result is rounded to two decimal places, as in the CGPA calculator.</p><p>This is hypothetical. No course, grade, roadmap entry, or saved record was changed.</p></details>`;
-}
-document.addEventListener('click',e=>{
-  if(e.target.closest('#scenarioAddRow')) addScenarioRow();
-  if(e.target.closest('#scenarioClear')) resetScenario();
-  if(e.target.closest('#scenarioCalculate')) calculateScenario();
-  const remove=e.target.closest('[data-sc-remove]'); if(remove){remove.closest('.scenario-row').remove();const host=document.getElementById('scenarioRows');if(host&&!host.children.length)addScenarioRow();}
-});
-document.addEventListener('change',e=>{
-  const input=e.target.closest('#scenarioRows [data-sc-code]'); if(!input)return;
-  const row=input.closest('.scenario-row'), code=input.value.trim().toUpperCase(), info=getCourseInfo(code);
-  if(info&&info.credits!=null&&!row.querySelector('[data-sc-credits]').value) row.querySelector('[data-sc-credits]').value=info.credits;
-});
-resetScenario();
+// ---- What-if scenario: swap one course's grade and compare the resulting CGPA ----
 function fillWhatIf(){
-  const cs=document.getElementById('wiCourse'), gs=document.getElementById('wiGrade'); if(!cs||!gs)return;
-  gs.innerHTML=GRADE_SCALE.map(g=>`<option value="${g.letter}">${g.letter} (${g.point.toFixed(1)})</option>`).join('');
-  const keep=cs.value, rows=state.courses.filter(c=>Integrity.courseStatus(c).counts);
-  cs.innerHTML=rows.length?rows.map(c=>`<option value="${rmEsc(c.id)}">${rmEsc(c.code||'Course')} (${rmEsc(c.grade)})</option>`).join(''):'<option value="">No counted graded courses</option>';
-  if(rows.some(c=>String(c.id)===keep))cs.value=keep;
+  const cs = document.getElementById('wiCourse'), gs = document.getElementById('wiGrade');
+  if (!cs || !gs) return;
+  if (!gs.options.length){
+    gs.innerHTML = GRADE_SCALE.filter(g => g.point !== null && g.point !== undefined).map(g => `<option value="${g.letter}">${g.letter}</option>`).join('');
+  }
+  const keep = cs.value;
+  const rows = state.courses.filter(c => c.included && !c.replaced && gradeFromLetter(c.grade));
+  cs.innerHTML = rows.length
+    ? rows.map(c => `<option value="${c.id}">${rmEsc(c.code || 'Course')} (${rmEsc(c.grade)})</option>`).join('')
+    : '<option value="">No graded courses yet</option>';
+  if (keep && rows.some(c => String(c.id) === keep)) cs.value = keep;
 }
 function runWhatIf(){
-  const out=document.getElementById('wiResult'), id=document.getElementById('wiCourse').value, letter=document.getElementById('wiGrade').value;
-  const target=state.courses.find(c=>String(c.id)===id); if(!target){out.textContent='Add a counted graded course to Course History first.';return;}
-  const prior=Integrity.effectivePrior(state), init=priorInit(prior), base=tallyCourses(state.courses,init);
-  const clone=state.courses.map(c=>String(c.id)===id?{...c,grade:letter}:{...c});
-  const next=tallyCourses(clone,init), cgpa=next.attemptedCredits>0?next.qualityPoints/next.attemptedCredits:null, current=base.attemptedCredits>0?base.qualityPoints/base.attemptedCredits:null;
-  if(cgpa===null||current===null){out.textContent='There are not enough counted credits to calculate a CGPA.';return;}
-  const diff=cgpa-current;
-  out.innerHTML=`<b>${cgpa.toFixed(2)}</b><small>If ${rmEsc(target.code||'this course')} were ${rmEsc(letter)} instead of ${rmEsc(target.grade)}. Current CGPA: ${current.toFixed(2)}. ${diff>=0?'Increase':'Decrease'} of ${Math.abs(diff).toFixed(2)}. Calculated from a temporary copy; your record was not changed.</small>`;
+  const out = document.getElementById('wiResult');
+  const id = document.getElementById('wiCourse').value, letter = document.getElementById('wiGrade').value;
+  const base = computeStats().cgpa;
+  const target = state.courses.find(c => String(c.id) === id);
+  if (!target || base === null){ out.textContent = 'Add at least one graded course to your Course History first.'; return; }
+  const original = target.grade;
+  target.grade = letter;                       // temporary: nothing is saved or re-rendered
+  const next = computeStats().cgpa;
+  target.grade = original;
+  const diff = next - base;
+  out.innerHTML = `<b>${next.toFixed(2)}</b> <span class="${diff >= 0 ? 'up' : 'down'}">${diff >= 0 ? '▲' : '▼'} ${Math.abs(diff).toFixed(2)}</span><small>CGPA if ${rmEsc(target.code || 'this course')} were ${rmEsc(letter)} (now ${base.toFixed(2)})</small>`;
 }
-document.addEventListener('click',e=>{if(e.target.closest('#wiBtn'))runWhatIf();});
-document.addEventListener('focusin',e=>{if(e.target.closest('#scenarioExplorer'))fillWhatIf();});
-fillWhatIf();
+document.addEventListener('click', e => { if (e.target.closest('#wiBtn')) runWhatIf(); });
 
 function round1(n){ return Math.round(n*10)/10; }
 
@@ -1323,52 +1277,8 @@ function renderPlanner(){
   rmRenderTrack();
   rmRenderDetail();
   renderPlannerSummary();
-  renderPlanningScenarioControls();
   insRender();
 }
-
-// Cycle 12 planning sandbox. It calls the existing pure PlanCore move/prerequisite
-// logic against cloned semester arrays and never writes the resulting plan to state.
-function renderPlanningScenarioControls(){
-  const courseSel=document.getElementById('planScenarioCourse'), targetSel=document.getElementById('planScenarioTarget');
-  if(!courseSel||!targetSel)return;
-  const priorCourse=courseSel.value, priorTarget=targetSel.value;
-  const opts=[]; state.planner.semesters.forEach(sem=>sem.codes.forEach(code=>opts.push({code,semester:sem.number})));
-  courseSel.innerHTML='<option value="">Choose a planned course</option>'+opts.map(x=>`<option value="${rmEsc(x.code)}">${rmEsc(x.code)} · Semester ${x.semester}</option>`).join('');
-  targetSel.innerHTML='<option value="">Choose a destination</option><option value="__hold__">Set aside (not scheduled)</option>'+state.planner.semesters.filter(sem=>sem.number>=rmCurrentSemester()).map(sem=>`<option value="${rmEsc(sem.id)}">Semester ${sem.number}</option>`).join('');
-  if(opts.some(x=>x.code===priorCourse))courseSel.value=priorCourse;
-  if(state.planner.semesters.some(x=>x.id===priorTarget))targetSel.value=priorTarget;
-}
-function runPlanningScenario(){
-  const out=document.getElementById('planScenarioResult'), code=document.getElementById('planScenarioCourse').value, targetId=document.getElementById('planScenarioTarget').value;
-  if(!code||!targetId){out.textContent='Choose a planned course and a destination semester to preview the change.';return;}
-  const source=state.planner.semesters.find(x=>x.codes.includes(code));
-  if(!source){out.textContent='That course is no longer in the roadmap. Refresh the preview choices.';return;}
-  if(targetId===source.id){out.textContent='Choose a different semester to explore an alternative arrangement.';return;}
-  const context=rmPlanContext();
-  const before=window.GradacusPlanCore.buildModel(context);
-  const without=context.semesters.map(x=>({...x,codes:x.codes.filter(c=>c!==code)}));
-  const movedContext={...context,semesters:without};
-  const fmt=n=>Number(n||0).toFixed(1).replace(/\.0$/,'');
-  if(targetId==='__hold__'){
-    const after=window.GradacusPlanCore.buildModel(movedContext);
-    const impacted=after.issues.filter(i=>i.type==='prereq-unverified'&&i.prereq===code);
-    out.innerHTML=`<p><b>Temporary lighter-load preview</b></p><p>${rmEsc(code)} is set aside and removed from its current planned semester. It is not deleted from Course History and is not assigned a new semester.</p><div class="scenario-plan-comparison"><div><small>Planned credits</small><strong>${fmt(before.credits.planned)} → ${fmt(after.credits.planned)}</strong></div><div><small>Credits not yet planned</small><strong>${fmt(before.credits.unplanned)} → ${fmt(after.credits.unplanned)}</strong></div><div><small>Prerequisite follow-up</small><strong>${impacted.length?'Review needed':'No new warning detected'}</strong></div></div><p class="hint">This option shows the effect of taking the course out of the current plan. Any courses that depend on it may need to move too. The saved roadmap has not been changed.</p>`;
-    return;
-  }
-  const target=state.planner.semesters.find(x=>x.id===targetId);
-  if(!target){out.textContent='That destination semester is no longer in the roadmap. Refresh the preview choices.';return;}
-  const moved=window.GradacusPlanCore.placeCourse(movedContext,code,target.id);
-  if(!moved.ok){
-    const message=(moved.blockers||[]).map(b=>window.GradacusPlanCore.blockerMessage(movedContext,b)).join(' ');
-    out.textContent=message||'This course cannot be moved to that semester under the current roadmap checks.';return;
-  }
-  const after=window.GradacusPlanCore.buildModel({...context,semesters:moved.semesters});
-  const oldSem=before.semesters.find(x=>x.id===source.id), newSem=after.semesters.find(x=>x.id===target.id);
-  const warning=moved.warnings&&moved.warnings.length?`<p class="hint">Note: ${moved.warnings.length} prerequisite detail(s) could not be verified from the available records. Check the course outline or advising sheet.</p>`:'';
-  out.innerHTML=`<p><b>Temporary arrangement preview</b></p><p>${rmEsc(code)} moves from Semester ${source.number} to Semester ${target.number}.</p><div class="scenario-plan-comparison"><div><small>Original semester load</small><strong>${fmt(oldSem&&oldSem.liveCredits)} credits</strong></div><div><small>Destination semester load</small><strong>${fmt(newSem&&newSem.liveCredits)} credits</strong></div><div><small>Planned credits overall</small><strong>${fmt(before.credits.planned)} → ${fmt(after.credits.planned)}</strong></div></div>${warning}<p class="hint">The roadmap has not been changed. This preview uses the current curriculum and prerequisite information; it cannot confirm course availability or registration eligibility.</p>`;
-}
-document.addEventListener('click',e=>{if(e.target.closest('#planScenarioRun'))runPlanningScenario();});
 
 function rmRenderToolbar(){
   const cur = rmCurrentSemester();

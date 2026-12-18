@@ -2118,23 +2118,3 @@ input[type=number],input[type=text],input[type=password],input[type=email],texta
 .ins-scroll-hint{display:none;margin:4px 0 0;font-size:.76rem;color:var(--muted)}
 @media (max-width:640px){.ins-scroll-hint{display:block}}
 @media print{.ins-summary::after{display:none}}
-
-/* Cycle 12 — temporary academic scenario tools */
-.scenario-panel .section-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem}
-.scenario-tag{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line);border-radius:99px;padding:.3rem .65rem;color:var(--muted);white-space:nowrap}
-.scenario-rows{display:grid;gap:.7rem;margin:1rem 0}
-.scenario-row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(90px,.7fr) minmax(110px,.8fr) auto;gap:.65rem;align-items:end;padding:.8rem;border:1px solid var(--line);border-radius:12px;background:var(--surface,rgba(255,255,255,.35))}
-.scenario-row .field,.scenario-plan-controls .field{margin:0;min-width:0}
-.scenario-remove{min-height:42px}
-.scenario-foot{margin-top:.8rem}
-.scenario-answer{display:flex;align-items:baseline;gap:.7rem;margin:.35rem 0 .6rem}
-.scenario-answer strong{font-family:var(--font-display,Georgia,serif);font-size:2.2rem;color:var(--ink)}
-.scenario-answer span,.scenario-plan-comparison small{color:var(--muted);font-size:.85rem}
-.scenario-plan-controls{display:grid;grid-template-columns:1fr 1fr auto;gap:.7rem;align-items:end}
-.scenario-plan-comparison{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem;margin:.9rem 0}
-.scenario-plan-comparison>div{display:grid;gap:.25rem;padding:.75rem;border:1px solid var(--line);border-radius:10px}
-.scenario-plan-comparison strong{font-size:1.15rem}
-.planning-sandbox{margin-top:1.2rem}
-@media(max-width:700px){.scenario-row{grid-template-columns:1fr 1fr}.scenario-row .field:first-child{grid-column:1/-1}.scenario-row .scenario-remove{grid-column:1/-1;width:100%}.scenario-plan-controls{grid-template-columns:1fr}.scenario-plan-comparison{grid-template-columns:1fr}.scenario-panel .section-heading{display:block}.scenario-tag{display:inline-block;margin:.4rem 0}}
-.scenario-existing-grade{margin-top:1rem;padding-top:.8rem;border-top:1px solid var(--line)}
-.scenario-existing-grade summary{cursor:pointer;font-weight:600;margin-bottom:.6rem}
