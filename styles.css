@@ -2185,3 +2185,56 @@ input[type=number],input[type=text],input[type=password],input[type=email],texta
   .sc-steps .btn{width:100%}
   .sc-headline b{font-size:1.5rem}
 }
+
+
+/* =====================================================================
+   Cycle 13: workspace customisation.
+   The dashboard's configurable sections live in one grid (#dbSections). Order and visibility come from
+   state.prefs.dashboard (preferences.js); this block only decides how a section of each size is drawn, so no
+   arrangement can produce a layout the design does not already contain. Colours, type and card styling are unchanged:
+   every section keeps its existing classes. Nothing here introduces a colour, a font or a size a student can choose.
+   ===================================================================== */
+#page-dashboard #dbSections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px;margin:0 0 14px}
+#page-dashboard #dbSections>[data-dsec]{margin:0!important;min-width:0;grid-column:1/-1}
+#page-dashboard #dbSections>[data-dsec][data-span="half"]{grid-column:auto}
+#page-dashboard #dbSections>[hidden]{display:none!important}
+@media (max-width:820px){
+  #page-dashboard #dbSections{grid-template-columns:minmax(0,1fr)}
+  #page-dashboard #dbSections>[data-dsec][data-span="half"]{grid-column:1/-1}
+}
+html[data-density="compact"] #page-dashboard #dbSections{gap:10px}
+.db-customise{margin:14px 0 0;text-align:right}
+.db-customise .text-link{min-height:var(--hit);padding:0 4px;font:500 .78rem var(--sans);color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.db-customise .text-link:hover{color:var(--sb)}
+.db-customise .text-link:focus-visible{outline:2px solid var(--sb);outline-offset:2px;border-radius:3px}
+
+/* ---------- Settings: grouping, display name, dashboard layout ---------- */
+.px-cluster{margin:24px 0 0!important;padding:0;font:700 .72rem var(--sans)!important;letter-spacing:.06em;text-transform:uppercase!important;color:var(--muted)!important}
+.px-cluster + .px-group{margin-top:8px}
+.px-name{border-top:0;padding-top:4px}
+.px-name-line{margin:0;font-size:.86rem;color:var(--ink)}
+.px-name-k{font-weight:700;margin-right:6px}
+.px-arr{grid-template-columns:repeat(3,minmax(0,1fr))}
+.px-secs{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
+.px-sec{display:flex;align-items:stretch;gap:8px}
+.px-sec-main{position:relative;flex:1 1 auto;display:flex;gap:10px;align-items:flex-start;padding:8px 12px;border:1px solid var(--rule);border-radius:6px;background:var(--card-2);cursor:pointer;min-width:0}
+.px-sec-main input{margin:3px 0 0;flex:0 0 auto;width:16px;height:16px;accent-color:var(--sb)}
+.px-sec-main:has(input:focus-visible){outline:2px solid var(--sb);outline-offset:2px}
+.px-sec-main:has(input:disabled){cursor:default}
+.px-sec-move{display:flex;gap:4px;flex:0 0 auto}
+.px-mv{width:var(--hit);min-height:var(--hit);display:grid;place-items:center;padding:0;border:1px solid var(--rule);border-radius:6px;background:var(--card-2);color:var(--ink);cursor:pointer}
+.px-mv svg{width:18px;height:18px}
+.px-mv:hover:not(:disabled){border-color:var(--sb);background:#f6ead8}
+.px-mv:focus-visible{outline:2px solid var(--sb);outline-offset:2px}
+.px-mv:disabled{opacity:.4;cursor:default}
+.px-prev-cap{margin:14px 0 4px;font:700 .72rem var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.px-prev{display:grid;gap:5px;padding:8px;border:1px solid var(--rule);border-radius:6px;background:var(--parch-2)}
+.px-prev-row{display:grid;grid-template-columns:minmax(0,1fr);gap:5px}
+.px-prev-row.pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+.px-prev-box,.px-prev-hero,.px-prev-pace{padding:7px 8px;border-radius:4px;font:600 .68rem/1.25 var(--sans);overflow-wrap:anywhere}
+.px-prev-box{border:1px solid var(--tan);background:var(--card);color:var(--ink)}
+.px-prev-hero,.px-prev-pace{border:1px dashed var(--tan);color:var(--muted);font-weight:500}
+.px-dash-actions{margin-top:12px}
+.px-dash-actions .btn{min-height:var(--hit)}
+.px-name .btn{min-height:var(--hit)}
+@media (max-width:560px){.px-arr{grid-template-columns:minmax(0,1fr)}}

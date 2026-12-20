@@ -1,0 +1,50 @@
+PASS  P1 the section is on the CGPA page, expanded, with a heading
+PASS  P1 no sixth navigation tab was added
+PASS  N1 every semester's GPA, credits and CGPA-after equal an independent calculation
+PASS  N2 "All records today" equals the CGPA shown on the CGPA tab and the independent total
+PASS  N2 and equals the dashboard CGPA
+PASS  N2 dashboard CGPA unchanged (3.31 as in Cycle 10)
+PASS  N3 the retake pairs the replaced attempt with the counted one
+PASS  N3 the graded course outside the roadmap is reported, not hidden
+PASS  N3 the semester with a missing grade is named
+PASS  N4 an unfinished semester is flagged in words
+PASS  N4 planned semester 5 is shown as planned, not as a record
+PASS  N5 no predictions, rankings, causes or verdicts in the visible text
+PASS  R1 viewing, comparing and collapsing change no saved record
+PASS  C1 comparing Semester 1 with Semester 3 shows both GPAs from the records
+PASS  C1 keyboard focus stays on the selector after it updates
+PASS  C2 choosing the same period twice explains instead of showing numbers
+PASS  C3 the selectors list only this student's own periods
+PASS  C4 a semester with missing grades is compared with a caveat
+PASS  U1 grading the missing course updates the history immediately and correctly
+PASS  U1 the semester is no longer flagged as incomplete
+PASS  U1 the CGPA tab and the Insights total agree after the edit
+PASS  U1 the teaser reflects it
+PASS  U2 changing the previous CGPA changes the starting row and the progression
+PASS  U3 an invalid previous CGPA is not stored, so Insights keeps using the last valid value
+PASS  U4 a collapsed section is brought up to date when opened
+PASS  A1 every table has a caption, every select a label, the chart a title and description
+PASS  A1 no duplicate ids on the page
+PASS  A1 headings run h2 (section) then h3 groups
+PASS  A2 the disclosure is a native summary at least 44 px tall
+PASS  A3 it opens and closes from the keyboard
+PASS  A3 and reopens
+PASS  E0 no console or page errors on desktop
+PASS  M1 the page does not scroll sideways on a 390 px screen
+PASS  M1 nothing outside a scroll region is wider than the screen
+PASS  M2 the history table is stacked into labelled cards
+PASS  M3 the comparison selectors are at least 44 px tall
+PASS  M4 the wide chart scrolls sideways, starts at the latest semester, and says so
+PASS  M5 chart text is rendered at 10 px or more on the phone
+PASS  E0 no console or page errors on the phone
+PASS  X1 no grades: a friendly empty state and no chart or table
+PASS  X1 the teaser says so
+NOTE  empty-state clip screenshot skipped (same as original): Page.screenshot: Clipped area is either empty or outside the
+PASS  X2 graded courses with no roadmap semester: explains why, keeps the CGPA
+PASS  X2 the CGPA tab itself is unaffected
+PASS  X3 one recorded semester: states what is needed, makes no comparison or trend
+PASS  X3 the chart slot explains what it needs
+PASS  X4 unusable values are excluded and reported, the rest still shown
+PASS  X4 no page errors with bad data
+
+47 passed, 0 failed

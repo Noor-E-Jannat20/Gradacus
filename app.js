@@ -3115,6 +3115,7 @@ function openSettings(){
   };
   b.onclick = e => {
     const t = e.target.closest('button'); if (!t) return;
+    if (G && G.handleClick(t)) return;       // Cycle 13: dashboard layout buttons and "change display name"
     if (t.dataset.export !== undefined){ exportRecords(isGuest ? 'this-device' : 'account', null); return; }
     if (t.dataset.delguest !== undefined){
       if (!armed(t, 'Confirm: remove from this device')) return;

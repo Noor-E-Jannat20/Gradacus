@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Josefin+Sans:wght@700&family=Inter:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=d450b123">
+<link rel="stylesheet" href="styles.css?v=285745fa">
 </head>
 <body>
 
@@ -126,42 +126,42 @@
         <div class="db-message" id="dbMessage" hidden></div></div>
     </div>
     <div class="db-nudge" id="dbNudge" hidden></div>
-    <section class="db-top" aria-label="Academic progress">
-      <div class="db-cgpa-block">
-        <div class="label">Cumulative CGPA</div>
-        <div class="db-cgpa" id="dbCgpa">--</div>
-        <div class="db-sub" id="dbCgpaNote"></div>
-        <div class="db-sub db-trend" id="dbCgpaTrend" hidden></div>
-      </div>
-      <aside class="db-you" id="dbYou" aria-labelledby="dbYouTitle" hidden>
-        <h3 id="dbYouTitle">Your direction</h3>
-        <p class="db-context" id="dbContext" hidden></p>
-        <div class="db-direction" id="dbDirection" hidden></div>
-      </aside>
-    </section>
-    <section class="db-progress-block" aria-label="Degree progress">
-      <div class="db-prog-top"><h3>Academic Progress</h3><strong id="dbPct">0%</strong></div>
-      <div class="progress-track"><div class="progress-fill" id="dbProgressFill" style="width:0%"></div></div>
-      <div class="progress-caption"><span id="dbProgram"></span><span id="dbCredits">0 / 0 credits</span></div>
-    </section>
     <div class="db-dial" id="dbDial" aria-hidden="true" hidden></div>
-    <div class="db-tiles editorial-metrics" id="dbTiles"></div>
-    <div class="db-grid editorial-columns">
-      <section class="editorial-list-section">
+    <!-- Cycle 13: the configurable sections. Each carries a data-dsec attribute naming it; preferences.js orders, hides and sizes them
+         from state.prefs.dashboard. The contents are unchanged. The greeting block above, the profile nudge and "Your Progress, Your Pace" below are fixed. -->
+    <div class="db-sections" id="dbSections">
+      <section class="db-top" data-dsec="standing" aria-label="Academic progress">
+        <div class="db-cgpa-block">
+          <div class="label">Cumulative CGPA</div>
+          <div class="db-cgpa" id="dbCgpa">--</div>
+          <div class="db-sub" id="dbCgpaNote"></div>
+          <div class="db-sub db-trend" id="dbCgpaTrend" hidden></div>
+        </div>
+        <aside class="db-you" id="dbYou" aria-labelledby="dbYouTitle" hidden>
+          <h3 id="dbYouTitle">Your direction</h3>
+          <p class="db-context" id="dbContext" hidden></p>
+          <div class="db-direction" id="dbDirection" hidden></div>
+        </aside>
+      </section>
+      <section class="db-progress-block" data-dsec="progress" aria-label="Degree progress">
+        <div class="db-prog-top"><h3>Academic Progress</h3><strong id="dbPct">0%</strong></div>
+        <div class="progress-track"><div class="progress-fill" id="dbProgressFill" style="width:0%"></div></div>
+        <div class="progress-caption"><span id="dbProgram"></span><span id="dbCredits">0 / 0 credits</span></div>
+      </section>
+      <div class="db-tiles editorial-metrics" id="dbTiles" data-dsec="metrics" role="group" aria-label="Credit summary"></div>
+      <section class="editorial-list-section" data-dsec="semester">
         <div class="section-heading"><h3>Current Semester</h3><button class="text-link" data-goto="page-planner" type="button">View Roadmap →</button></div>
         <div id="dbSemester"></div>
       </section>
-      <section class="editorial-list-section">
+      <section class="editorial-list-section" data-dsec="deadlines">
         <div class="section-heading"><h3>Upcoming Deadlines</h3><button class="text-link" data-goto="page-deadlines" type="button">View Deadlines →</button></div>
         <div id="dbDeadlines"></div>
       </section>
-    </div>
-    <div class="editorial-bottom-columns">
-      <section class="editorial-list-section">
+      <section class="editorial-list-section" data-dsec="grades">
         <div class="section-heading"><h3>Grade Overview</h3><button class="text-link" data-goto="page-cgpa" type="button">View Course History →</button></div>
         <div id="dbGrades"></div>
       </section>
-      <section class="editorial-list-section quick-actions-section">
+      <section class="editorial-list-section quick-actions-section" data-dsec="quick">
         <div class="section-heading"><h3>Quick Access</h3></div>
         <div class="db-actions" id="dbActions">
           <button class="quick-action" data-goto="page-deadlines" data-quick="add" type="button">New Deadline</button>
@@ -170,6 +170,7 @@
       </section>
     </div>
     <section class="db-pace" id="dbPace" hidden></section>
+    <p class="db-customise"><button type="button" class="text-link" id="dbCustomise" data-customise>Customise this page</button></p>
   </div>
 
   <div id="page-links" class="page-section">
@@ -375,13 +376,13 @@
 <script src="brand-voice.js?v=fce6cc69"></script>
 <script src="integrity-core.js?v=d08d88b3"></script>
 <script src="persistence-core.js?v=8ea9d1f0"></script>
-<script src="preferences-core.js?v=a4d5bb6e"></script>
+<script src="preferences-core.js?v=840ece4c"></script>
 <script src="progress-core.js?v=bcb70528"></script>
-<script src="preferences.js?v=dda7c9db"></script>
+<script src="preferences.js?v=9da55b1b"></script>
 <script src="progress.js?v=0ab3ac2e"></script>
 <script src="profile-core.js?v=585ddc50"></script>
 <script src="dashboard-core.js?v=59de74a4"></script>
-<script src="dashboard.js?v=07b6cf4d"></script>
+<script src="dashboard.js?v=c6bb925b"></script>
 <script src="onboarding.js?v=5a346f6d"></script>
 <script src="plan-core.js?v=2f019ec8"></script>
 <script src="scenario-core.js?v=4e504059"></script>
@@ -389,6 +390,6 @@
 <script src="insights-core.js?v=1bf496f9"></script>
 <script src="insights-view.js?v=76f0bc36"></script>
 <script src="plan-view.js?v=2bf800d7"></script>
-<script src="app.js?v=b3be6864"></script>
+<script src="app.js?v=88e4ecb9"></script>
 </body>
 </html>

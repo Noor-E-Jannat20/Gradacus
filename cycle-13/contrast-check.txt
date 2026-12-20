@@ -1,0 +1,12 @@
+Cycle 13 contrast check (WCAG 2.x ratios; AA needs 4.5:1 for text, 3:1 for icons and borders)
+PASS   6.17:1  Settings cluster headings (.px-cluster)  (muted on card-2)
+PASS   6.17:1  Section note text (.px-opt-body small)  (muted on card-2)
+PASS  11.95:1  Section label (.px-opt-body b)  (ink on card-2)
+PASS  10.56:1  Preview box text  (ink on card)
+PASS   6.39:1  Preview greeting / pace labels  (muted on parch-2)
+PASS   6.17:1  Preview caption  (muted on card-2)
+PASS  12.19:1  Move button icon on hover  (ink on checked-bg)
+PASS  11.44:1  "Customise this page" link  (ink on parch)
+PASS   6.17:1  Hint text (.px-hint)  (muted on card-2)
+Focus ring (2px --sb) on card-2: 6.94:1 (needs 3:1)
+Result: all text pairs meet AA

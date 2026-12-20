@@ -90,6 +90,10 @@
 
   // "Complete Academic Profile" opens the existing profile editor (no second settings screen).
   const page = $('page-dashboard');
+  // "Customise this page" opens the one Settings dialog, where the dashboard layout lives (no second settings screen).
+  if (page) page.addEventListener('click', e => {
+    if (e.target.closest('[data-customise]') && typeof window.dlOpenSettings === 'function') { e.preventDefault(); window.dlOpenSettings(); }
+  });
   if (page) page.addEventListener('click', e => {
     const b = e.target.closest('[data-dash="profile"]');
     if (!b) return;

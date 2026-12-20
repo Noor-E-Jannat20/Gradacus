@@ -1,0 +1,25 @@
+dist/comet-dial.js               14.62 kB
+dist/dashboard-core.js           15.52 kB
+dist/brand-voice.js              15.74 kB
+dist/integrity-core.js           15.76 kB
+dist/rubber-segment.js           16.40 kB
+dist/plan-view.js                16.75 kB
+dist/preferences.js              18.59 kB
+dist/scenario-view.js            19.49 kB
+dist/persistence-core.js         20.53 kB
+dist/plan-core.js                21.88 kB
+dist/insights-view.js            22.39 kB
+dist/insights-core.js            26.79 kB
+dist/onboarding.js               26.83 kB
+dist/index.html                  31.94 kB │ gzip:  8.09 kB
+dist/scenario-core.js            34.35 kB
+dist/app.js                     209.92 kB
+dist/assets/index-DSWN51aa.css  139.32 kB │ gzip: 26.93 kB
+✓ built in 416ms
+
+PWA v0.20.5
+mode      generateSW
+precache  29 entries (715.81 KiB)
+files generated
+  dist/sw.js
+  dist/workbox-9c191d2f.js
