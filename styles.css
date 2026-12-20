@@ -2118,3 +2118,70 @@ input[type=number],input[type=text],input[type=password],input[type=email],texta
 .ins-scroll-hint{display:none;margin:4px 0 0;font-size:.76rem;color:var(--muted)}
 @media (max-width:640px){.ins-scroll-hint{display:block}}
 @media print{.ins-summary::after{display:none}}
+
+/* ======================================================================
+   Cycle 12: scenario tools (Scenario Explorer on the CGPA page, Plan Scenarios on the Degree Roadmap).
+   A hypothetical result is always marked with the word "Hypothetical" and a dashed outline, so it can never be mistaken for a record.
+   ====================================================================== */
+.cgpa-settings-row .cgpa-progress-panel{grid-column:1/-1}
+.sc-panel{padding:calc(var(--pad) + 2px)}
+.sc-panel h2{margin:0;font-family:var(--serif);font-size:1.15rem;color:var(--ink)}
+.sc-panel h3{font-family:var(--serif);font-size:1rem;color:var(--ink);margin:22px 0 8px;padding-top:14px;border-top:1px solid var(--rule)}
+.sc-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.sc-chip{display:inline-block;padding:2px 9px;border:1.5px dashed var(--sb);border-radius:var(--r-pill);font:600 .72rem var(--sans);color:var(--ink);background:var(--card-2);white-space:nowrap}
+.sc-lead{margin:8px 0 12px;color:var(--muted);font-size:.9rem;line-height:1.5}
+.sc-guide{margin:0 0 16px;padding:12px 14px;border:1px solid var(--rule);border-radius:var(--r-md);background:var(--card-2)}
+.sc-guide h3{margin:0 0 8px;padding:0;border:0;font-size:.95rem}
+.sc-guide-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.sc-guide-list li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid var(--rule)}
+.sc-guide-list li:first-child{border-top:0;padding-top:0}
+.sc-guide-text{display:grid;gap:2px;min-width:0}
+.sc-guide-text b{color:var(--ink);font-size:.9rem}
+.sc-guide-text span{color:var(--muted);font-size:.82rem;line-height:1.45}
+.sc-guide .btn{flex:0 0 auto;min-height:44px}
+.sc-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;align-items:end}
+.sc-form .field{margin:0;min-width:0}
+.sc-form .field label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:4px}
+.sc-form select,.sc-form input{width:100%;min-height:44px;box-sizing:border-box}
+.sc-form>.field:first-child,.sc-form .sc-hint,.sc-form .sc-error,.sc-form .btn{grid-column:1/-1}
+.sc-form-inline{grid-template-columns:minmax(0,1fr)}
+.sc-hint{margin:0;font-size:.8rem;color:var(--muted);line-height:1.45}
+.sc-error{margin:0;padding:8px 10px;border:1px solid var(--hi);border-radius:var(--r-sm);color:var(--ink);font-size:.85rem;background:var(--card-2)}
+.sc-steps{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.sc-steps li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 10px;border:1px solid var(--rule);border-radius:var(--r-sm);background:var(--card-2)}
+.sc-step-text{display:grid;gap:2px;font-size:.88rem;color:var(--ink);min-width:0}
+.sc-step-note{font-size:.78rem;color:var(--muted);font-weight:400}
+.sc-step-bad{border-style:dashed!important}
+.sc-steps .btn{flex:0 0 auto;min-height:44px}
+.sc-result{margin-top:16px;padding:14px;border:2px dashed var(--sb);border-radius:var(--r-md);background:var(--card-2)}
+.sc-result-idle{border:1px solid var(--rule);background:transparent}
+.sc-result-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:8px;font-size:.8rem;color:var(--muted)}
+.sc-headline{margin:6px 0 10px;font-size:.95rem;color:var(--ink);line-height:1.5}
+.sc-headline b{font:700 1.7rem var(--serif);margin:0 4px}
+.sc-delta{font-size:.85rem;color:var(--ink)}
+.sc-proposed,.sc-grad{margin:6px 0 10px;font-size:.88rem;color:var(--ink);line-height:1.55}
+.sc-caution{margin:10px 0;font-size:.8rem;color:var(--muted);font-style:italic;line-height:1.5}
+.sc-changes{margin:4px 0 12px;padding-left:18px;font-size:.88rem;line-height:1.6;color:var(--ink)}
+.sc-flags ul{margin:4px 0 8px;padding-left:18px;font-size:.84rem;line-height:1.55;color:var(--ink)}
+.sc-explain{margin-top:12px;border-top:1px solid var(--rule);padding-top:10px}
+.sc-explain>summary{cursor:pointer;font-weight:600;color:var(--ink);min-height:44px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sc-ex-block{margin:8px 0}
+.sc-ex-block h4{margin:0 0 4px;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.sc-ex-block ul{margin:0;padding-left:18px;font-size:.85rem;line-height:1.55;color:var(--ink);display:grid;gap:3px}
+.sc-actions{margin-top:12px}
+.sc-actions .btn{min-height:44px}
+.sc-tree{list-style:none;margin:4px 0 8px;padding:0;display:grid;gap:6px}
+.sc-node{padding-left:calc(var(--d,0) * 18px);font-size:.88rem;color:var(--ink);line-height:1.5;position:relative}
+.sc-node::before{content:"";position:absolute;left:calc(var(--d,0) * 18px - 12px);top:.7em;width:8px;border-top:1.5px solid var(--tan);display:none}
+.sc-node[style*="--d:1"]::before,.sc-node[style*="--d:2"]::before,.sc-node[style*="--d:3"]::before,.sc-node[style*="--d:4"]::before,.sc-node[style*="--d:5"]::before,.sc-node[style*="--d:6"]::before,.sc-node[style*="--d:7"]::before{display:block}
+.sc-node-code{font-weight:700}
+.sc-node-done .sc-node-code{text-decoration:none}
+.sc-order{margin:4px 0 8px;padding-left:22px;font-size:.88rem;line-height:1.6;color:var(--ink)}
+@media (max-width:640px){
+  .sc-form{grid-template-columns:1fr}
+  .sc-guide-list li{flex-direction:column;align-items:stretch}
+  .sc-guide .btn{width:100%}
+  .sc-steps li{flex-direction:column;align-items:stretch}
+  .sc-steps .btn{width:100%}
+  .sc-headline b{font-size:1.5rem}
+}

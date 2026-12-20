@@ -392,12 +392,12 @@ function computeAndDisplay(){
     document.getElementById('cgpaRingPct').textContent = pct + '%';
     document.getElementById('cgpaRingCap').textContent = `${round1(earnedCredits)} / ${required} credits`;
   }
-  fillWhatIf();
 
   // keep the planner tab in sync on every edit, not only on full re-renders
   renderPlannerSummary();
   updateDataCheck();
   insRender();
+  scRenderAll();
 }
 
 // Says what is left out of the CGPA and why. A note about the value being typed comes first. Reads the records, changes nothing.
@@ -488,34 +488,230 @@ document.addEventListener('change', e => {
   insRender(true);
 });
 
-// ---- What-if scenario: swap one course's grade and compare the resulting CGPA ----
-function fillWhatIf(){
-  const cs = document.getElementById('wiCourse'), gs = document.getElementById('wiGrade');
-  if (!cs || !gs) return;
-  if (!gs.options.length){
-    gs.innerHTML = GRADE_SCALE.filter(g => g.point !== null && g.point !== undefined).map(g => `<option value="${g.letter}">${g.letter}</option>`).join('');
+/* ---------------- Scenario tools (Cycle 12) ----------------
+   scenario-core.js calculates, scenario-view.js draws. Everything here is HYPOTHETICAL and lives only in the two objects
+   below: nothing is written to `state`, nothing is saved, and a scenario is thrown away when the records are replaced
+   (sign-out, account switch) or the page is reloaded. This glue never assigns to state and never calls saveState().
+   It replaces the earlier "Grade Scenario" panel, which swapped one grade into the live record and put it back. */
+const SC_DEFAULT_GFORM = { kind: 'grade', courseId: '', grade: '', credits: '3', code: '', error: '' };
+const SC_DEFAULT_PFORM = { type: 'leave-out', id: '', semId: '', error: '' };
+const scG = { entries: [], form: Object.assign({}, SC_DEFAULT_GFORM) };
+const scP = { edits: [], form: Object.assign({}, SC_DEFAULT_PFORM), pre: '' };
+let scStateRef = null, scActions = [];
+function scSync(){
+  if (scStateRef === state) return;
+  scStateRef = state;
+  scG.entries = []; scG.form = Object.assign({}, SC_DEFAULT_GFORM);
+  scP.edits = []; scP.form = Object.assign({}, SC_DEFAULT_PFORM); scP.pre = '';
+}
+const scEl = id => document.getElementById(id);
+const scReady = () => window.GradacusScenario && window.GradacusScenarioView && state && state.planner;
+const scVisible = id => { const e = scEl(id); return !!e && e.offsetParent !== null; };
+function scRowLabel(c){ return String(c.code || '').trim() || 'Course without a code'; }
+
+/* --- grade scenarios --- */
+function scGradeCtx(){
+  return { courses: state.courses, prior: Integrity.effectivePrior(state), priorInit, status: Integrity.courseStatus,
+    point: letter => { const g = gradeFromLetter(letter); return g ? g.point : null; }, tally: tallyCourses, parseCredits: Integrity.parseCredits };
+}
+function scGradeOptions(){
+  const live = state.courses.filter(c => c.included && !c.replaced);
+  const note = c => { const st = Integrity.courseStatus(c); return st.counts ? c.grade : (c.grade ? c.grade + ', not usable' : 'no grade yet'); };
+  const mk = rows => rows.map(c => ({ id: c.id, label: scRowLabel(c) + ' (' + note(c) + ')' }));
+  return { grades: GRADE_SCALE.filter(g => g.point !== null && g.point !== undefined).map(g => g.letter),
+    courses: { grade: mk(live), credits: mk(live), repeat: mk(live.filter(c => Integrity.courseStatus(c).counts)) } };
+}
+function scEntryText(e){
+  const c = state.courses.find(x => String(x.id) === String(e.courseId));
+  const name = c ? scRowLabel(c) : 'A course that is no longer in your history';
+  if (e.kind === 'grade') return name + ': ' + (c && c.grade ? c.grade : 'no grade yet') + ' \u2192 ' + e.grade;
+  if (e.kind === 'credits') return name + ': ' + (c ? c.credits : '?') + ' \u2192 ' + e.credits + ' credits';
+  if (e.kind === 'repeat') return 'Repeat ' + name + ': ' + (c && c.grade ? c.grade : '?') + ' \u2192 ' + e.grade;
+  return 'Proposed ' + (String(e.code || '').trim() || 'course') + ': ' + e.credits + ' credits, ' + e.grade;
+}
+function scKeepFocus(host, fn){
+  const f = document.activeElement && host.contains(document.activeElement) ? document.activeElement.id : null;
+  fn();
+  if (f){ const el = document.getElementById(f); if (el) el.focus(); }
+}
+function scGuidance(){
+  const SC = window.GradacusScenario, plan = rmModel(), pctx = rmPlanContext();
+  const norm = s => String(s || '').trim().toUpperCase();
+  const invalid = Integrity.inspectState(state).filter(i => i.area === 'course' && i.severity === 'excluded' && i.id != null).map(i => ({ id: i.id, code: i.label }));
+  const gradedKeys = new Set(state.courses.filter(c => Integrity.courseStatus(c).counts).map(c => norm(c.code)));
+  const cur = plan.semesters.find(s => s.status === 'current');
+  const ungradedCurrent = cur ? cur.courses.filter(c => c.known && !c.completed && !gradedKeys.has(c.key)).map(c => {
+    const row = state.courses.find(r => r.included && !r.replaced && norm(r.code) === c.key);
+    return { id: row ? row.id : null, code: c.code, credits: c.credits };
+  }) : [];
+  return SC.buildGuidance({ plan, planCtx: pctx, invalid, priorProblem: Integrity.effectivePrior(state).problem, ungradedCurrent });
+}
+function scRenderGrades(){
+  if (!scReady() || !scEl('scGradePanel')) return;
+  scSync();
+  const SV = window.GradacusScenarioView, SC = window.GradacusScenario;
+  const opts = scGradeOptions(), f = scG.form;
+  const list = opts.courses[f.kind] || [];
+  if (f.kind !== 'proposed' && !list.some(c => String(c.id) === String(f.courseId))) f.courseId = list.length ? list[0].id : '';
+  const guide = scGuidance(); scActions = guide.all;
+  scEl('scGuide').innerHTML = SV.guidanceHtml(guide.cgpa, 'Worth looking at');
+  const formHost = scEl('scGForm');
+  if (!formHost.contains(document.activeElement)) formHost.innerHTML = SV.gradeFormHtml(f, opts);
+  const result = SC.gradeScenario(scGradeCtx(), { entries: scG.entries });
+  const bad = new Map(result.problems.map(p => [p.index, p.message]));
+  scEl('scGSteps').innerHTML = SV.stepsHtml(scG.entries.map((e, i) => ({ text: scEntryText(e), problem: bad.get(i) || '' })), 'Remove step');
+  scEl('scGResult').innerHTML = SV.gradeResultHtml(result, computeStats().cgpa);
+  scEl('scGDiscard').hidden = scG.entries.length === 0;
+}
+function scAddGrade(){
+  const f = scG.form, P = Integrity;
+  const fail = m => { f.error = m; scEl('scGForm').innerHTML = window.GradacusScenarioView.gradeFormHtml(f, scGradeOptions()); scEl('scAddBtn') && scEl('scAddBtn').focus(); };
+  let entry;
+  if (f.kind === 'proposed'){
+    const cr = P.parseCredits(f.credits);
+    if (!cr.ok) return fail(window.GradacusScenario.creditsMessage(cr.reason));
+    if (!f.grade) return fail('Choose a grade.');
+    entry = { kind: 'proposed', code: f.code, credits: f.credits, grade: f.grade };
+  } else {
+    if (!f.courseId) return fail('Choose a course.');
+    if (f.kind === 'credits'){
+      const cr = P.parseCredits(f.credits);
+      if (!cr.ok) return fail(window.GradacusScenario.creditsMessage(cr.reason));
+      entry = { kind: 'credits', courseId: f.courseId, credits: f.credits };
+    } else {
+      if (!f.grade) return fail('Choose a grade.');
+      entry = { kind: f.kind, courseId: f.courseId, grade: f.grade };
+    }
+    scG.entries = scG.entries.filter(e => !(e.kind === entry.kind && String(e.courseId) === String(entry.courseId)));   // one step per kind and course: a new one replaces the old
   }
-  const keep = cs.value;
-  const rows = state.courses.filter(c => c.included && !c.replaced && gradeFromLetter(c.grade));
-  cs.innerHTML = rows.length
-    ? rows.map(c => `<option value="${c.id}">${rmEsc(c.code || 'Course')} (${rmEsc(c.grade)})</option>`).join('')
-    : '<option value="">No graded courses yet</option>';
-  if (keep && rows.some(c => String(c.id) === keep)) cs.value = keep;
+  scG.entries.push(entry);
+  f.error = ''; f.grade = ''; if (f.kind === 'proposed') f.code = '';
+  scEl('scGForm').innerHTML = '';
+  scRenderGrades();
+  const first = scEl('scGForm').querySelector('select,input'); if (first) first.focus();
 }
-function runWhatIf(){
-  const out = document.getElementById('wiResult');
-  const id = document.getElementById('wiCourse').value, letter = document.getElementById('wiGrade').value;
-  const base = computeStats().cgpa;
-  const target = state.courses.find(c => String(c.id) === id);
-  if (!target || base === null){ out.textContent = 'Add at least one graded course to your Course History first.'; return; }
-  const original = target.grade;
-  target.grade = letter;                       // temporary: nothing is saved or re-rendered
-  const next = computeStats().cgpa;
-  target.grade = original;
-  const diff = next - base;
-  out.innerHTML = `<b>${next.toFixed(2)}</b> <span class="${diff >= 0 ? 'up' : 'down'}">${diff >= 0 ? '▲' : '▼'} ${Math.abs(diff).toFixed(2)}</span><small>CGPA if ${rmEsc(target.code || 'this course')} were ${rmEsc(letter)} (now ${base.toFixed(2)})</small>`;
+
+/* --- plan scenarios --- */
+function scPlanSelectOptions(sc){
+  const pctx = rmPlanContext(), PC = window.GradacusPlanCore, SC = window.GradacusScenario;
+  const sems = sc ? sc.semesters : pctx.semesters;
+  const ctxS = Object.assign({}, pctx, { semesters: sems });
+  const planned = [];
+  sems.slice().sort((a, b) => a.number - b.number).forEach(s => {
+    if (PC.statusOfNumber(ctxS, s.number) === 'past') return;
+    s.codes.forEach(id => planned.push({ id, label: courseLabel(id) + ' \u00b7 Semester ' + s.number }));
+  });
+  const credOf = id => { const i = getCourseInfo(id); const n = i ? parseFloat(i.credits) : 0; return Number.isFinite(n) ? n : 0; };
+  const semesters = sems.slice().sort((a, b) => a.number - b.number).filter(s => PC.statusOfNumber(ctxS, s.number) !== 'past')
+    .map(s => ({ id: s.id, number: s.number, label: 'Semester ' + s.number, count: s.codes.length, credits: s.codes.reduce((t, id) => t + credOf(id), 0), full: s.codes.length >= RM_MAX }));
+  return { planned, semesters, candidates: SC.addCandidates(pctx, sems) };
 }
-document.addEventListener('click', e => { if (e.target.closest('#wiBtn')) runWhatIf(); });
+function scRenderPlan(){
+  if (!scReady() || !scEl('scPlanPanel')) return;
+  scSync();
+  const SV = window.GradacusScenarioView, SC = window.GradacusScenario;
+  const pctx = rmPlanContext();
+  const result = SC.planScenario(pctx, { edits: scP.edits });
+  const o = scPlanSelectOptions(result), f = scP.form;
+  if (f.type === 'add'){ if (!o.candidates.some(c => c.code === f.id)) f.id = o.candidates.length ? o.candidates[0].code : ''; }
+  else if (!o.planned.some(c => c.id === f.id)) f.id = o.planned.length ? o.planned[0].id : '';
+  if (!o.semesters.some(s => s.id === f.semId)) f.semId = o.semesters.length ? o.semesters[0].id : '';
+  const guide = scGuidance(); scActions = guide.all;
+  scEl('spGuide').innerHTML = SV.guidanceHtml(guide.planner, 'Worth looking at');
+  const formHost = scEl('spForm');
+  if (!formHost.contains(document.activeElement)) formHost.innerHTML = SV.planFormHtml(f, o);
+  const bad = new Map(result.problems.map(p => [p.index, p.message]));
+  const text = e => {
+    const n = courseLabel(e.id);
+    const sem = pctx.semesters.find(s => s.id === e.toSemId);
+    return e.type === 'leave-out' ? 'Leave ' + n + ' out of its semester' : (e.type === 'move' ? 'Move ' : 'Add ') + n + ' ' + (e.type === 'move' ? 'to ' : 'to ') + (sem ? 'Semester ' + sem.number : 'a semester');
+  };
+  scEl('spSteps').innerHTML = SV.stepsHtml(scP.edits.map((e, i) => ({ text: text(e), problem: bad.get(i) || '' })), 'Remove step');
+  scEl('spResult').innerHTML = SV.planResultHtml(result, { issueText: window.GradacusPlanView.issueText });
+  scEl('spDiscard').hidden = scP.edits.length === 0;
+  // prerequisites
+  const cur = pctx.curriculum, seen = new Set(), list = [];
+  [].concat(cur.foundation || [], cur.core || [], cur.elective || []).forEach(c => { const k = String(c).toUpperCase(); if (seen.has(k)) return; seen.add(k); const i = pctx.info(k); if (i) list.push({ code: k, name: i.name }); });
+  const preHost = scEl('spPreForm');
+  if (!preHost.contains(document.activeElement)) preHost.innerHTML = SV.prereqFormHtml(list, scP.pre);
+  scEl('spPreResult').innerHTML = SV.prereqResultHtml(scP.pre ? SC.prerequisiteChain(pctx, scP.pre) : null);
+}
+function scAddPlan(){
+  const f = scP.form, SV = window.GradacusScenarioView;
+  const fail = m => { f.error = m; scEl('spForm').innerHTML = SV.planFormHtml(f, scPlanSelectOptions(null)); scEl('spAddBtn') && scEl('spAddBtn').focus(); };
+  if (!f.id) return fail(f.type === 'add' ? 'Choose a course to add.' : 'Choose a planned course.');
+  if (f.type !== 'leave-out' && !f.semId) return fail('Choose a semester.');
+  scP.edits.push(f.type === 'leave-out' ? { type: 'leave-out', id: f.id } : { type: f.type, id: f.id, toSemId: f.semId });
+  f.error = '';
+  scEl('spForm').innerHTML = '';
+  scRenderPlan();
+  const first = scEl('spForm').querySelector('select,input'); if (first) first.focus();
+}
+function scRenderAll(){ if (scVisible('scGradePanel')) scRenderGrades(); if (scVisible('scPlanPanel')) scRenderPlan(); }
+
+/* --- events --- */
+function scApplyAction(id){
+  const a = scActions.find(x => x.id === id); if (!a) return;
+  const p = a.preset || {};
+  if (a.tool === 'goto'){
+    gotoPage(p.page);
+    setTimeout(() => { const t = scEl(p.target); if (t){ t.scrollIntoView({ block: 'center' }); if (/^(INPUT|SELECT|BUTTON)$/.test(t.tagName)) t.focus({ preventScroll: true }); } }, 120);
+  } else if (a.tool === 'grades'){
+    scG.form = Object.assign({}, SC_DEFAULT_GFORM, scG.form, { error: '', grade: '' }, p.kind === 'proposed' ? { kind: 'proposed', code: p.code || '', credits: String(p.credits || 3) } : { kind: p.kind, courseId: p.courseId });
+    scEl('scGForm').innerHTML = ''; scRenderGrades();
+    scEl('scGradePanel').scrollIntoView({ block: 'start' });
+    const c = scEl('scCourse') || scEl('scCode'); if (c) c.focus({ preventScroll: true });
+  } else if (a.tool === 'plan'){
+    scP.form = Object.assign({}, SC_DEFAULT_PFORM, { type: p.type || 'leave-out', id: p.id || '', semId: p.semId || '' });
+    scEl('spForm').innerHTML = ''; scRenderPlan();
+    if (p.semId && p.type === 'leave-out'){ const sem = scEl('spCourse'); const want = [...(sem ? sem.options : [])].find(o => state.planner.semesters.find(s => s.id === p.semId && s.codes.includes(o.value))); if (want){ scP.form.id = want.value; scEl('spForm').innerHTML = ''; scRenderPlan(); } }
+    scEl('scPlanPanel').scrollIntoView({ block: 'start' });
+    const c = scEl('spCourse'); if (c) c.focus({ preventScroll: true });
+  } else if (a.tool === 'prereq'){
+    scP.pre = p.code; scEl('spPreForm').innerHTML = ''; scRenderPlan();
+    scEl('spPreForm').scrollIntoView({ block: 'center' });
+    const c = scEl('scPre'); if (c) c.focus({ preventScroll: true });
+  }
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('[data-sc-act],[data-sc-add],[data-sc-remove],#scGDiscard,#spDiscard');
+  if (!t) return;
+  if (t.dataset.scAct) return scApplyAction(t.dataset.scAct);
+  if (t.dataset.scAdd === 'grade') return scAddGrade();
+  if (t.dataset.scAdd === 'plan') return scAddPlan();
+  if (t.dataset.scRemove !== undefined){
+    const i = +t.dataset.scRemove;
+    if (t.closest('#scGSteps')){ scG.entries.splice(i, 1); scRenderGrades(); }
+    else { scP.edits.splice(i, 1); scRenderPlan(); }
+    return;
+  }
+  if (t.id === 'scGDiscard'){ scG.entries = []; scG.form = Object.assign({}, SC_DEFAULT_GFORM); scEl('scGForm').innerHTML = ''; scRenderGrades(); showToast('Scenario discarded. Your records were never changed.'); }
+  if (t.id === 'spDiscard'){ scP.edits = []; scP.form = Object.assign({}, SC_DEFAULT_PFORM); scEl('spForm').innerHTML = ''; scRenderPlan(); showToast('Scenario discarded. Your roadmap was never changed.'); }
+});
+document.addEventListener('change', e => {
+  const g = e.target.closest && e.target.closest('[data-sc-field]');
+  if (g){
+    scG.form[g.dataset.scField] = g.value; scG.form.error = '';
+    // A message is removed only when a select changes (that happens at once). For a text or number field 'change' fires on blur, i.e. while the
+    // student is pressing Add, and removing a line there would shift the button from under the pointer.
+    if (g.tagName === 'SELECT'){ const er = document.querySelector('#scGForm .sc-error'); if (er) er.remove(); }
+    if (g.dataset.scField === 'kind'){ scG.form.grade = ''; scG.form.courseId = ''; scEl('scGForm').innerHTML = ''; scRenderGrades(); const k = scEl('scKind'); if (k) k.focus(); }
+    return;
+  }
+  const p = e.target.closest && e.target.closest('[data-sp-field]');
+  if (p){
+    scP.form[p.dataset.spField] = p.value; scP.form.error = ''; const er = document.querySelector('#spForm .sc-error'); if (er) er.remove();   // plan fields are all selects
+    if (p.dataset.spField === 'type'){ scP.form.id = ''; scEl('spForm').innerHTML = ''; scRenderPlan(); const k = scEl('spType'); if (k) k.focus(); }
+    return;
+  }
+  if (e.target.matches && e.target.matches('[data-sc-pre]')){ scP.pre = e.target.value; scRenderPlan(); const s = scEl('scPre'); if (s) s.focus(); }
+});
+document.addEventListener('input', e => {
+  const g = e.target.closest && e.target.closest('[data-sc-field]');
+  if (g && (g.dataset.scField === 'credits' || g.dataset.scField === 'code')){ scG.form[g.dataset.scField] = g.value; scG.form.error = ''; const er = document.querySelector('#scGForm .sc-error'); if (er) er.remove(); }   // typing: safe to remove
+});
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.nav-tab[data-page="page-cgpa"],.nav-tab[data-page="page-planner"]')) setTimeout(scRenderAll, 90); });
+/* ---------------- end of scenario tools ---------------- */
 
 function round1(n){ return Math.round(n*10)/10; }
 
@@ -1278,6 +1474,7 @@ function renderPlanner(){
   rmRenderDetail();
   renderPlannerSummary();
   insRender();
+  scRenderAll();
 }
 
 function rmRenderToolbar(){

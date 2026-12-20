@@ -1,0 +1,691 @@
+
+ RUN  v2.1.9 /home/claude/c12/Gradacus
+
+ ✓ src/scenario-core.test.js > grade scenarios: the arithmetic > with nothing tried, the scenario equals the record and says it is inactive
+ ✓ src/scenario-core.test.js > grade scenarios: the arithmetic > a different grade: worked example (B, C, A- = 8.7 / 9 credits; C becomes B+)
+ ✓ src/scenario-core.test.js > grade scenarios: the arithmetic > the recorded figure is the CGPA the app would show
+ ✓ src/scenario-core.test.js > grade scenarios: the arithmetic > a lower grade lowers the CGPA and is described the same neutral way
+ ✓ src/scenario-core.test.js > grade scenarios: the arithmetic > a grade for a course that has none yet
+ ✓ src/scenario-core.test.js > grade scenarios: the arithmetic > earned credits follow "a grade above F earns credits"
+ ✓ src/scenario-core.test.js > grade scenarios: the arithmetic > the previous record is included on both sides
+ ✓ src/scenario-core.test.js > proposed courses and credit values > a proposed semester: its own GPA and credits, and what it does to the cumulative CGPA
+ ✓ src/scenario-core.test.js > proposed courses and credit values > different credit values give different results (credits weigh the grade)
+ ✓ src/scenario-core.test.js > proposed courses and credit values > a different credit value for a course you have taken
+ ✓ src/scenario-core.test.js > proposed courses and credit values > proposed courses with no code are described without inventing one
+ ✓ src/scenario-core.test.js > proposed courses and credit values > a proposed course with no records at all still works, and there is nothing recorded to compare with
+ ✓ src/scenario-core.test.js > repeating a course (the supported policy: the repeat replaces the earlier attempt) > only the repeat counts
+ ✓ src/scenario-core.test.js > repeating a course (the supported policy: the repeat replaces the earlier attempt) > a lower repeat still replaces the earlier grade, and says so
+ ✓ src/scenario-core.test.js > repeating a course (the supported policy: the repeat replaces the earlier attempt) > repeating a failed course earns its credits and keeps the attempted credits the same
+ ✓ src/scenario-core.test.js > repeating a course (the supported policy: the repeat replaces the earlier attempt) > cannot repeat a course with no grade, one already replaced, or twice in the same scenario
+ ✓ src/scenario-core.test.js > repeating a course (the supported policy: the repeat replaces the earlier attempt) > a course that has already been retaken can be repeated again: the current attempt is replaced
+ ✓ src/scenario-core.test.js > invalid input is left out and said so > {"kind":"grade","grade":"Z"} -> grade-invalid
+ ✓ src/scenario-core.test.js > invalid input is left out and said so > {"kind":"grade","grade":""} -> grade-invalid
+ ✓ src/scenario-core.test.js > invalid input is left out and said so > {"kind":"proposed","credits":"abc","grade":"A"} -> credits-invalid
+ ✓ src/scenario-core.test.js > invalid input is left out and said so > {"kind":"proposed","credits":"","grade":"A"} -> credits-invalid
+ ✓ src/scenario-core.test.js > invalid input is left out and said so > {"kind":"proposed","credits":0,"grade":"A"} -> credits-invalid
+ ✓ src/scenario-core.test.js > invalid input is left out and said so > {"kind":"proposed","credits":31,"grade":"A"} -> credits-invalid
+ ✓ src/scenario-core.test.js > invalid input is left out and said so > {"kind":"proposed","credits":-3,"grade":"A"} -> credits-invalid
+ ✓ src/scenario-core.test.js > invalid input is left out and said so > {"kind":"proposed","credits":3,"grade":"Q"} -> grade-invalid
+ ✓ src/scenario-core.test.js > invalid input is left out and said so > {"kind":"credits","credits":"x"} -> credits-invalid
+ ✓ src/scenario-core.test.js > invalid input is left out and said so > {"kind":"nonsense"} -> bad-entry
+ ✓ src/scenario-core.test.js > invalid input is left out and said so > null -> bad-entry
+ ✓ src/scenario-core.test.js > invalid input is left out and said so > a switched-off course: says why a grade would not count
+ ✓ src/scenario-core.test.js > invalid input is left out and said so > a course whose recorded credits are unusable: refused until a credit step fixes it
+ ✓ src/scenario-core.test.js > invalid input is left out and said so > a course deleted after the step was added
+ ✓ src/scenario-core.test.js > invalid input is left out and said so > valid steps still apply when another step is invalid
+ ✓ src/scenario-core.test.js > saved records can never be changed by a scenario > works on deeply frozen records (any write would throw) for every kind of step
+ ✓ src/scenario-core.test.js > saved records can never be changed by a scenario > the records are byte-identical afterwards
+ ✓ src/scenario-core.test.js > saved records can never be changed by a scenario > matches an independent calculation on 500 random scenarios
+ ✓ src/scenario-core.test.js > every result explains itself > labels the result hypothetical and names the records used
+ ✓ src/scenario-core.test.js > every result explains itself > lists each assumption
+ ✓ src/scenario-core.test.js > every result explains itself > states the rule and shows the arithmetic for both figures, in the CGPA tab's format
+ ✓ src/scenario-core.test.js > every result explains itself > says what is missing: courses with no grade, switched-off courses are not counted
+ ✓ src/scenario-core.test.js > every result explains itself > says so when there is no previous record, or it is incomplete or unusable
+ ✓ src/scenario-core.test.js > every result explains itself > never claims a result is certain
+ ✓ src/scenario-core.test.js > plan scenarios: leaving out and moving courses > leaving a course out lowers what is planned and raises what is not planned yet, by its credits
+ ✓ src/scenario-core.test.js > plan scenarios: leaving out and moving courses > the saved plan is untouched, even when frozen
+ ✓ src/scenario-core.test.js > plan scenarios: leaving out and moving courses > postponing a course moves it and keeps the credits planned the same
+ ✓ src/scenario-core.test.js > plan scenarios: leaving out and moving courses > postponing a course that something later needs is refused, with the roadmap's own reason
+ ✓ src/scenario-core.test.js > plan scenarios: leaving out and moving courses > leaving out a prerequisite makes the course that needs it show a new warning
+ ✓ src/scenario-core.test.js > plan scenarios: leaving out and moving courses > a plan problem that the change removes is listed as resolved, and nothing new appears
+ ✓ src/scenario-core.test.js > plan scenarios: leaving out and moving courses > a semester that is full refuses another course
+ ✓ src/scenario-core.test.js > plan scenarios: leaving out and moving courses > earlier semesters are history: nothing can be moved into or out of them
+ ✓ src/scenario-core.test.js > plan scenarios: leaving out and moving courses > adding a course
+ ✓ src/scenario-core.test.js > plan scenarios: leaving out and moving courses > adding a course whose prerequisite is planned later is refused; one whose prerequisite is missing is allowed with a warning
+ ✓ src/scenario-core.test.js > plan scenarios: leaving out and moving courses > a course already planned cannot be added again, one not planned cannot be moved
+ ✓ src/scenario-core.test.js > plan scenarios: leaving out and moving courses > steps apply in order: leaving out and adding elsewhere equals moving
+ ✓ src/scenario-core.test.js > plan scenarios: leaving out and moving courses > credit figures always add up: projected = completed + committed, not planned = remaining - committed
+ ✓ src/scenario-core.test.js > plan scenarios: leaving out and moving courses > returns the scenario's own semester list, and leaves the saved one alone
+ ✓ src/scenario-core.test.js > plan scenarios: leaving out and moving courses > a scenario with no edits equals the saved plan
+ ✓ src/scenario-core.test.js > plan scenarios: leaving out and moving courses > describes where the plan ends in words, for each state
+ ✓ src/scenario-core.test.js > plan scenarios: leaving out and moving courses > explains the records, assumptions, rule and what is missing
+ ✓ src/scenario-core.test.js > addCandidates > lists curriculum courses that are neither completed nor planned
+ ✓ src/scenario-core.test.js > addCandidates > responds to a changed scenario plan
+ ✓ src/scenario-core.test.js > prerequisite chains > lists what is done and what is still needed, in an order where each follows its prerequisites
+ ✓ src/scenario-core.test.js > prerequisite chains > the earliest semester counts one semester per step, never before the next semester
+ ✓ src/scenario-core.test.js > prerequisite chains > a planned prerequisite shows its semester and moves the earliest semester accordingly
+ ✓ src/scenario-core.test.js > prerequisite chains > a prerequisite in progress this semester allows the course from the next one
+ ✓ src/scenario-core.test.js > prerequisite chains > a course whose prerequisites are all done can start next semester
+ ✓ src/scenario-core.test.js > prerequisite chains > a completed course needs nothing
+ ✓ src/scenario-core.test.js > prerequisite chains > a course with no listed prerequisites says the data cannot tell "none" from "not recorded"
+ ✓ src/scenario-core.test.js > prerequisite chains > an unknown course is refused with a reason
+ ✓ src/scenario-core.test.js > prerequisite chains > a custom course whose prerequisites were never entered is flagged, not guessed
+ ✓ src/scenario-core.test.js > prerequisite chains > data that loops is not followed forever
+ ✓ src/scenario-core.test.js > prerequisite chains > for every course in the curriculum: every prerequisite is listed, each follows its own prerequisites, and a chain is never longer than the data
+ ✓ src/scenario-core.test.js > prerequisite chains > is stated as a lower bound, with the assumptions visible
+ ✓ src/scenario-core.test.js > guidance: purposeful, specific, and only when the records point to it > with nothing specific to point to, there are no actions (no filler)
+ ✓ src/scenario-core.test.js > guidance: purposeful, specific, and only when the records point to it > review an incomplete or unusable record
+ ✓ src/scenario-core.test.js > guidance: purposeful, specific, and only when the records point to it > explore grades for this semester's ungraded courses, opening the tool on the first one
+ ✓ src/scenario-core.test.js > guidance: purposeful, specific, and only when the records point to it > a current-semester course that was never entered in Course History is tried as a proposed course instead
+ ✓ src/scenario-core.test.js > guidance: purposeful, specific, and only when the records point to it > examine an arrangement: a prerequisite order error opens a move for that course
+ ✓ src/scenario-core.test.js > guidance: purposeful, specific, and only when the records point to it > a heavy semester opens "leave a course out" for that semester and says it is credits, not difficulty
+ ✓ src/scenario-core.test.js > guidance: purposeful, specific, and only when the records point to it > review a prerequisite that is neither completed nor planned
+ ✓ src/scenario-core.test.js > guidance: purposeful, specific, and only when the records point to it > check outstanding requirements, mentioning that earlier credits may already cover some
+ ✓ src/scenario-core.test.js > guidance: purposeful, specific, and only when the records point to it > is ordered by purpose, capped per page, and has no duplicate ids
+ ✓ src/scenario-core.test.js > guidance: purposeful, specific, and only when the records point to it > every action has a title, specific evidence and a tool; none is motivational or pressuring
+ ✓ src/sync-reliability.test.js > no silent overwrite between devices > two devices edit from the same starting point: the second save is stopped, not applied
+ ✓ src/sync-reliability.test.js > no silent overwrite between devices > the conflict carries the stored copy so the student can compare and choose
+ ✓ src/sync-reliability.test.js > no silent overwrite between devices > simultaneous saves from two devices: exactly one lands, the other is a conflict
+ ✓ src/sync-reliability.test.js > no silent overwrite between devices > a conflicted queue stops writing and does not retry on its own
+ ✓ src/sync-reliability.test.js > no silent overwrite between devices > "keep this device's version": after the student chooses, the next save goes through with the new revision
+ ✓ src/sync-reliability.test.js > no silent overwrite between devices > "use the saved version": the unsaved edit is dropped and the account copy is shown
+ ✓ src/sync-reliability.test.js > no silent overwrite between devices > a deleted record does not come back when the other device saves from an older copy
+ ✓ src/sync-reliability.test.js > interrupted answers never duplicate or falsely confirm > the write landed but the answer was lost: the retry recognises its own write and does not conflict or write twice
+ ✓ src/sync-reliability.test.js > interrupted answers never duplicate or falsely confirm > "saved" is never reported while the server is unreachable, and the edit is kept for retry
+ ✓ src/sync-reliability.test.js > interrupted answers never duplicate or falsely confirm > many rapid edits become few writes, and the final state is what is stored
+ ✓ src/sync-reliability.test.js > interrupted answers never duplicate or falsely confirm > an edit that returns to the saved state needs no write at all
+ ✓ src/sync-reliability.test.js > interrupted answers never duplicate or falsely confirm > opening the app (a render that "saves") writes nothing when nothing changed
+ ✓ src/sync-reliability.test.js > commitWithRevision > creates the first revision for an account with no records
+ ✓ src/sync-reliability.test.js > commitWithRevision > treats an old document without a revision as revision 0
+ ✓ src/sync-reliability.test.js > commitWithRevision > removes the reminder index when there is nothing left to remind
+ ✓ src/sync-reliability.test.js > commitWithRevision > refuses to create over a document that appeared after this page loaded (new account on two devices)
+ ✓ src/sync-reliability.test.js > commitWithRevision > records which device copy was moved in, so an interrupted move can be recognised later
+ ✓ src/sync-reliability.test.js > commitWithRevision > refuses records over the size limit instead of retrying for ever
+ ✓ src/sync-reliability.test.js > commitWithRevision > utf8Bytes counts multi-byte characters
+ ✓ src/sync-reliability.test.js > classifyWriteError > gradacus/conflict -> conflict (retry false)
+ ✓ src/sync-reliability.test.js > classifyWriteError > gradacus/too-large -> too-large (retry false)
+ ✓ src/sync-reliability.test.js > classifyWriteError > permission-denied -> auth (retry false)
+ ✓ src/sync-reliability.test.js > classifyWriteError > unauthenticated -> auth (retry false)
+ ✓ src/sync-reliability.test.js > classifyWriteError > auth/user-token-expired -> auth (retry false)
+ ✓ src/sync-reliability.test.js > classifyWriteError > auth/user-disabled -> auth (retry false)
+ ✓ src/sync-reliability.test.js > classifyWriteError > unavailable -> network (retry true)
+ ✓ src/sync-reliability.test.js > classifyWriteError > deadline-exceeded -> network (retry true)
+ ✓ src/sync-reliability.test.js > classifyWriteError > gradacus/timeout -> network (retry true)
+ ✓ src/sync-reliability.test.js > classifyWriteError > aborted -> network (retry true)
+ ✓ src/sync-reliability.test.js > classifyWriteError > resource-exhausted -> network (retry true)
+ ✓ src/sync-reliability.test.js > classifyWriteError > invalid-argument -> rejected (retry false)
+ ✓ src/sync-reliability.test.js > classifyWriteError > failed-precondition -> rejected (retry false)
+ ✓ src/sync-reliability.test.js > classifyWriteError > something-new -> unknown (retry true)
+ ✓ src/sync-reliability.test.js > classifyWriteError >  -> unknown (retry true)
+ ✓ src/sync-reliability.test.js > classifyWriteError > copes with non-error values
+ ✓ src/sync-reliability.test.js > expired or revoked sessions > an auth failure stops retrying, says so, and keeps the edit marked unsaved
+ ✓ src/sync-reliability.test.js > expired or revoked sessions > resume() after signing back in sends the kept edit
+ ✓ src/sync-reliability.test.js > expired or revoked sessions > a size or validity rejection is reported as failed and is not retried automatically
+ ✓ src/sync-reliability.test.js > changes kept on this device and what happens to them later > round-trips and is tied to one account
+ ✓ src/sync-reliability.test.js > changes kept on this device and what happens to them later > remembers which device copy was being moved in, so a later sign-in can tell it apart from newer guest work
+ ✓ src/sync-reliability.test.js > changes kept on this device and what happens to them later > ignores damaged or foreign entries
+ ✓ src/sync-reliability.test.js > changes kept on this device and what happens to them later > reports failure to keep (storage full) rather than pretending
+ ✓ src/sync-reliability.test.js > changes kept on this device and what happens to them later > planRecovery(null, {"rev":3,"json":"a"}) -> none
+ ✓ src/sync-reliability.test.js > changes kept on this device and what happens to them later > planRecovery({"json":"a","baseRev":2}, {"rev":3,"json":"a"}) -> discard
+ ✓ src/sync-reliability.test.js > changes kept on this device and what happens to them later > planRecovery({"json":"b","baseRev":3}, {"rev":3,"json":"a"}) -> restore
+ ✓ src/sync-reliability.test.js > changes kept on this device and what happens to them later > planRecovery({"json":"b","baseRev":2}, {"rev":3,"json":"a"}) -> conflict
+ ✓ src/sync-reliability.test.js > changes kept on this device and what happens to them later > planRecovery({"json":"b","baseRev":0}, {"rev":0,"json":null}) -> restore
+ ✓ src/sync-reliability.test.js > changes kept on this device and what happens to them later > planRecovery({"json":"b","baseRev":0}, {"rev":2,"json":"a"}) -> conflict
+ ✓ src/sync-reliability.test.js > changes kept on this device and what happens to them later > end to end: a tab closed with an unconfirmed edit offers it back after reconnecting, and saves it once
+ ✓ src/sync-reliability.test.js > changes kept on this device and what happens to them later > a edit that was never stored anywhere is not recoverable, and nothing pretends otherwise
+ ✓ src/sync-reliability.test.js > moving records from this device into an account > fingerprints are stable and tell different text apart
+ ✓ src/sync-reliability.test.js > moving records from this device into an account > an interrupted move (server confirmed, device copy not yet removed) is recognised and not duplicated
+ ✓ src/sync-reliability.test.js > moving records from this device into an account > an edited device copy, or a different one, is still kept separate
+ ✓ src/sync-reliability.test.js > moving records from this device into an account > end to end: confirm, "crash" before the device copy is removed, sign in again: no second copy is made
+ ✓ src/sync-reliability.test.js > moving records from this device into an account > a move that never reached the server leaves the device copy in place and is attempted again
+ ✓ src/sync-reliability.test.js > switching accounts and signing out > nothing queued for one account can be written after a reset (sign-out / account switch)
+ ✓ src/sync-reliability.test.js > switching accounts and signing out > a late answer from the previous account does not mark the next account as saved
+ ✓ src/insights-core.test.js > history reconciles with the records > semester GPA, credits and CGPA after each semester are exact (worked example)
+ ✓ src/insights-core.test.js > history reconciles with the records > the last point of the progression equals the overall CGPA when every graded course is placed
+ ✓ src/insights-core.test.js > history reconciles with the records > every Course History row is accounted for exactly once
+ ✓ src/insights-core.test.js > history reconciles with the records > a graded course no semester lists is reported, kept in the overall CGPA, and kept out of the semester rows
+ ✓ src/insights-core.test.js > history reconciles with the records > matches an independent calculation on 400 random record sets, and every part adds up
+ ✓ src/insights-core.test.js > figures are written exactly as the CGPA tab writes them > fmt2 is toFixed(2), including values that sit on a rounding edge
+ ✓ src/insights-core.test.js > figures are written exactly as the CGPA tab writes them > "the same" means the same as shown: two CGPAs that print alike are not reported as a change
+ ✓ src/insights-core.test.js > missing grades and incomplete semesters > a semester with some courses ungraded is "partial" and names what is missing
+ ✓ src/insights-core.test.js > missing grades and incomplete semesters > a semester with no grades is a plan, not history
+ ✓ src/insights-core.test.js > missing grades and incomplete semesters > an empty roadmap block is not history either
+ ✓ src/insights-core.test.js > missing grades and incomplete semesters > no records at all: nothing is invented
+ ✓ src/insights-core.test.js > missing grades and incomplete semesters > a semester GPA is null, never zero, when nothing in it is graded
+ ✓ src/insights-core.test.js > missing grades and incomplete semesters > unusable values are left out, counted as such, and never calculated with
+ ✓ src/insights-core.test.js > missing grades and incomplete semesters > an unusable previous record is not used as a starting point
+ ✓ src/insights-core.test.js > where a course lives > a course listed in two semesters belongs to the earlier one, and is not counted twice
+ ✓ src/insights-core.test.js > where a course lives > matching ignores case and spaces in the code
+ ✓ src/insights-core.test.js > where a course lives > semesters are read in number order whatever order they are given in
+ ✓ src/insights-core.test.js > where a course lives > the input records are never changed
+ ✓ src/insights-core.test.js > retakes are the recorded changes > pairs a retake with the attempt it replaced, and only the retake counts
+ ✓ src/insights-core.test.js > retakes are the recorded changes > is described in plain words, with both grades
+ ✓ src/insights-core.test.js > retakes are the recorded changes > a retake with no grade yet leaves the semester partial
+ ✓ src/insights-core.test.js > comparisons stay inside the student's own records > defaults to the latest recorded semester against the one before it
+ ✓ src/insights-core.test.js > comparisons stay inside the student's own records > with one recorded semester, defaults to the previous record
+ ✓ src/insights-core.test.js > comparisons stay inside the student's own records > reports each measure with a direction in words and an exact difference
+ ✓ src/insights-core.test.js > comparisons stay inside the student's own records > compares grade distributions on the letters either period has
+ ✓ src/insights-core.test.js > comparisons stay inside the student's own records > previous record against a semester compares the CGPA only (no invented GPA for the previous record)
+ ✓ src/insights-core.test.js > comparisons stay inside the student's own records > refuses the same period twice and any period that is not in the records
+ ✓ src/insights-core.test.js > comparisons stay inside the student's own records > only offers the student's own periods
+ ✓ src/insights-core.test.js > comparisons stay inside the student's own records > a partially graded semester is compared with a caveat, and credit totals are marked not like-for-like
+ ✓ src/insights-core.test.js > comparisons stay inside the student's own records > a difference smaller than the shown precision is "the same", not a trend
+ ✓ src/insights-core.test.js > observations say only what the records support > with one recorded semester there is no comparison, and it says what is needed
+ ✓ src/insights-core.test.js > observations say only what the records support > with two recorded semesters it compares them but does not claim a trend
+ ✓ src/insights-core.test.js > observations say only what the records support > across three or more recorded semesters it states the start and end figures
+ ✓ src/insights-core.test.js > observations say only what the records support > the CGPA sentence quotes the same two-decimal figures the history shows
+ ✓ src/insights-core.test.js > observations say only what the records support > a semester GPA is compared only when each semester has enough graded courses
+ ✓ src/insights-core.test.js > observations say only what the records support > credits are not compared when a semester is unfinished, and the note says why
+ ✓ src/insights-core.test.js > observations say only what the records support > credits are compared in plain words when both semesters are finished
+ ✓ src/insights-core.test.js > observations say only what the records support > grade spread names the lowest and highest recorded grade with their courses
+ ✓ src/insights-core.test.js > observations say only what the records support > no spread statement for fewer than three graded courses
+ ✓ src/insights-core.test.js > observations say only what the records support > previous CGPA versus today is stated both ways and carries a caveat about the entered figure
+ ✓ src/insights-core.test.js > observations say only what the records support > a fall is reported as plainly and as neutrally as a rise
+ ✓ src/insights-core.test.js > observations say only what the records support > a partial latest semester is said to use graded courses only
+ ✓ src/insights-core.test.js > observations say only what the records support > roadmap credits and recorded credits are labelled as different sources
+ ✓ src/insights-core.test.js > observations say only what the records support > a planned semester contributes no recorded figure and no observation (no projection)
+ ✓ src/insights-core.test.js > observations say only what the records support > every observation names its period and its basis, and the basis points at real semesters
+ ✓ src/insights-core.test.js > observations say only what the records support > the observations change when the underlying records change
+ ✓ src/insights-core.test.js > observations say only what the records support > keeps to description: no causes, no verdicts, no advice, no forecasts, no comparison with anyone else
+ ✓ src/plan-core.test.js > curriculum data the planner relies on > every prerequisite points at a known course, and no course needs itself
+ ✓ src/plan-core.test.js > curriculum data the planner relies on > program totals are the credits the app already uses
+ ✓ src/plan-core.test.js > credits: completed, in progress, planned, projected stay separate > a planned course is never counted as completed
+ ✓ src/plan-core.test.js > credits: completed, in progress, planned, projected stay separate > current-semester courses are "in progress", future ones are "planned"
+ ✓ src/plan-core.test.js > credits: completed, in progress, planned, projected stay separate > a course that is already completed is not counted as planned
+ ✓ src/plan-core.test.js > credits: completed, in progress, planned, projected stay separate > courses in earlier semesters are history: not planned, flagged only when no grade is recorded
+ ✓ src/plan-core.test.js > credits: completed, in progress, planned, projected stay separate > remaining = required - completed; not-planned = remaining - committed; never negative
+ ✓ src/plan-core.test.js > credits: completed, in progress, planned, projected stay separate > the same course placed twice is counted once
+ ✓ src/plan-core.test.js > credits: completed, in progress, planned, projected stay separate > projected can exceed the requirement and says so
+ ✓ src/plan-core.test.js > credits: completed, in progress, planned, projected stay separate > previously completed credits count as completed without being matched to a course
+ ✓ src/plan-core.test.js > prerequisites are read from the curriculum data and never invented > reports each prerequisite as done / planned / late / missing
+ ✓ src/plan-core.test.js > prerequisites are read from the curriculum data and never invented > an empty list means "none listed", and a custom course with no list is "not known", not "none"
+ ✓ src/plan-core.test.js > prerequisites are read from the curriculum data and never invented > a custom course may carry its own prerequisites
+ ✓ src/plan-core.test.js > preventing obvious prerequisite violations > blocks a course in the same semester as its prerequisite
+ ✓ src/plan-core.test.js > preventing obvious prerequisite violations > blocks a course before its prerequisite
+ ✓ src/plan-core.test.js > preventing obvious prerequisite violations > allows a course after its prerequisite
+ ✓ src/plan-core.test.js > preventing obvious prerequisite violations > allows a course whose prerequisite is completed
+ ✓ src/plan-core.test.js > preventing obvious prerequisite violations > does NOT block when a prerequisite is simply not recorded: it warns, because earlier study may not be in Gradacus
+ ✓ src/plan-core.test.js > preventing obvious prerequisite violations > blocks placing a prerequisite at or after a course that needs it
+ ✓ src/plan-core.test.js > preventing obvious prerequisite violations > does not check placements in past semesters: those are history
+ ✓ src/plan-core.test.js > preventing obvious prerequisite violations > messages name the course, the prerequisite and what to do
+ ✓ src/plan-core.test.js > moving courses between semesters > moves a course and leaves the original plan object untouched
+ ✓ src/plan-core.test.js > moving courses between semesters > refuses a move that breaks a prerequisite and says why
+ ✓ src/plan-core.test.js > moving courses between semesters > refuses a full semester, the same semester, and a missing semester
+ ✓ src/plan-core.test.js > moving courses between semesters > a move changes the plan only: completed credits are identical before and after
+ ✓ src/plan-core.test.js > requirements: compulsory, elective and other credits > foundation + core are the compulsory list; CSE has 112 compulsory credits, leaving 24 derived
+ ✓ src/plan-core.test.js > requirements: compulsory, elective and other credits > CS: 85 compulsory credits, 39 derived
+ ✓ src/plan-core.test.js > requirements: compulsory, elective and other credits > classifies each compulsory course as completed / in progress / planned / not planned
+ ✓ src/plan-core.test.js > requirements: compulsory, elective and other credits > counts a non-compulsory course as elective/other credit, recorded or planned
+ ✓ src/plan-core.test.js > requirements: compulsory, elective and other credits > surfaces a non-compulsory course that a compulsory course needs first (CS: CSE320 for CSE421)
+ ✓ src/plan-core.test.js > requirements: compulsory, elective and other credits > implied prerequisites follow the plan: planned, then completed
+ ✓ src/plan-core.test.js > requirements: compulsory, elective and other credits > compulsory credit sums reconcile with the program total
+ ✓ src/plan-core.test.js > workload > flags a semester only when its credits exceed an even pace by more than one course
+ ✓ src/plan-core.test.js > workload > never flags a past semester, and says nothing about difficulty
+ ✓ src/plan-core.test.js > workload > compares a past semester's plan with what the records show
+ ✓ src/plan-core.test.js > workload > the heaviness margin can be changed
+ ✓ src/plan-core.test.js > incomplete planning information is highlighted, not hidden > flags a custom course with no name, the placeholder code, or zero credits
+ ✓ src/plan-core.test.js > incomplete planning information is highlighted, not hidden > flags an unknown course code
+ ✓ src/plan-core.test.js > incomplete planning information is highlighted, not hidden > flags an empty semester only when a later semester has courses
+ ✓ src/plan-core.test.js > incomplete planning information is highlighted, not hidden > a brand new plan of empty blocks produces no noise
+ ✓ src/plan-core.test.js > incomplete planning information is highlighted, not hidden > lists issues with errors first
+ ✓ src/plan-core.test.js > what could I plan next > suggests only courses whose listed prerequisites are completed or being taken now
+ ✓ src/plan-core.test.js > what could I plan next > ranks by how many courses a course unlocks (from the data), not by an assumed order
+ ✓ src/plan-core.test.js > what could I plan next > puts compulsory courses first, and targets the first future semester with room
+ ✓ src/plan-core.test.js > what could I plan next > offers no add target when there is no future semester
+ ✓ src/plan-core.test.js > what could I plan next > never suggests a course with unknown prerequisite data
+ ✓ src/plan-core.test.js > what could I plan next > respects the suggestion limit
+ ✓ src/plan-core.test.js > degree progression and graduation > complete when nothing remains
+ ✓ src/plan-core.test.js > degree progression and graduation > no plan when something remains and nothing is planned
+ ✓ src/plan-core.test.js > degree progression and graduation > short when the plan does not cover the remainder, with the amount left
+ ✓ src/plan-core.test.js > degree progression and graduation > covered, with the last planned semester, when the plan reaches the requirement
+ ✓ src/plan-core.test.js > degree progression and graduation > gives no calendar date: the data has none
+ ✓ src/plan-core.test.js > the module never changes what it is given > buildModel, checkPlacement and placeCourse leave their input untouched
+ ✓ src/dashboard-core.test.js > timeOfDay > hour 0 -> evening
+ ✓ src/dashboard-core.test.js > timeOfDay > hour 4 -> evening
+ ✓ src/dashboard-core.test.js > timeOfDay > hour 5 -> morning
+ ✓ src/dashboard-core.test.js > timeOfDay > hour 11 -> morning
+ ✓ src/dashboard-core.test.js > timeOfDay > hour 12 -> afternoon
+ ✓ src/dashboard-core.test.js > timeOfDay > hour 16 -> afternoon
+ ✓ src/dashboard-core.test.js > timeOfDay > hour 17 -> evening
+ ✓ src/dashboard-core.test.js > timeOfDay > hour 23 -> evening
+ ✓ src/dashboard-core.test.js > timeOfDay > falls back safely on bad input
+ ✓ src/dashboard-core.test.js > greeting > uses the spec wording for each time of day
+ ✓ src/dashboard-core.test.js > greeting > new and returning users
+ ✓ src/dashboard-core.test.js > greeting > never shows an awkward greeting without a name (undefined)
+ ✓ src/dashboard-core.test.js > greeting > never shows an awkward greeting without a name (null)
+ ✓ src/dashboard-core.test.js > greeting > never shows an awkward greeting without a name ()
+ ✓ src/dashboard-core.test.js > greeting > never shows an awkward greeting without a name (   )
+ ✓ src/dashboard-core.test.js > greeting > never shows an awkward greeting without a name (42)
+ ✓ src/dashboard-core.test.js > greeting > is deterministic: same input, same greeting
+ ✓ src/dashboard-core.test.js > greeting > keeps unusual names intact (no markup interpretation here, escaping is the renderer's job)
+ ✓ src/dashboard-core.test.js > visit history > local day string
+ ✓ src/dashboard-core.test.js > visit history > daysBetween ignores bad input and never goes negative
+ ✓ src/dashboard-core.test.js > visit history > first ever visit of a new account records firstDay
+ ✓ src/dashboard-core.test.js > visit history > an existing user with no record is never treated as new
+ ✓ src/dashboard-core.test.js > visit history > a refresh on the same day changes nothing (greeting cannot flip)
+ ✓ src/dashboard-core.test.js > visit history > a new day moves lastDay into prevDay
+ ✓ src/dashboard-core.test.js > visit history > visitKind: new all of the first day, then regular / returning / inactive by gap
+ ✓ src/dashboard-core.test.js > visit history > corrupt stored activity is ignored safely
+ ✓ src/dashboard-core.test.js > visit history > a clock set in the past cannot produce a long absence
+ ✓ src/dashboard-core.test.js > contextMessage > first-time user with nothing recorded
+ ✓ src/dashboard-core.test.js > contextMessage > a "new" user who already has records is not told they are starting out
+ ✓ src/dashboard-core.test.js > contextMessage > approaching deadlines state the real count and window
+ ✓ src/dashboard-core.test.js > contextMessage > overdue is calm, never framed as failure, and outranks approaching
+ ✓ src/dashboard-core.test.js > contextMessage > a long-ago completion no longer produces a message that would repeat unchanged every day
+ ✓ src/dashboard-core.test.js > contextMessage > some graded and the rest still blank is normal (the degree list is mostly future courses): no message
+ ✓ src/dashboard-core.test.js > contextMessage > a half-filled prior CGPA entry counts as records started (so it is not called a first visit)
+ ✓ src/dashboard-core.test.js > contextMessage > incomplete records: prior CGPA entered without prior credits
+ ✓ src/dashboard-core.test.js > contextMessage > no upcoming deadlines: no hero message (the Upcoming Deadlines card already says the schedule is clear)
+ ✓ src/dashboard-core.test.js > contextMessage > a half-filled previous CGPA entry is explained plainly
+ ✓ src/dashboard-core.test.js > contextMessage > does not claim a clear schedule while deadlines are open but not near
+ ✓ src/dashboard-core.test.js > contextMessage > returns exactly one message (or none)
+ ✓ src/dashboard-core.test.js > contextMessage > is deterministic and tolerates garbage
+ ✓ src/dashboard-core.test.js > milestones > nothing recorded -> nothing to celebrate (no fabricated achievements)
+ ✓ src/dashboard-core.test.js > milestones > reports only what has really happened
+ ✓ src/dashboard-core.test.js > milestones > semester plan completed needs a planned semester that is fully graded
+ ✓ src/dashboard-core.test.js > milestones > contains no comparison or ranking language
+ ✓ src/dashboard-core.test.js > contextActions and profileComplete > offers profile completion only while the essentials are missing
+ ✓ src/dashboard-core.test.js > contextActions and profileComplete > profileComplete needs a name and an explicit semester
+ ✓ src/dashboard-core.test.js > copy > fixed intro strings match the brief
+ ✓ src/dashboard-core.test.js > greeting style (Cycle 4 preference) > warm is the default and unchanged
+ ✓ src/dashboard-core.test.js > greeting style (Cycle 4 preference) > simple keeps the salutation and uses plain supporting lines
+ ✓ src/dashboard-core.test.js > greeting style (Cycle 4 preference) > simple on a return stays brief; warm keeps the welcome-back line
+ ✓ src/dashboard-core.test.js > greeting style (Cycle 4 preference) > no name: never a dangling comma or "undefined", in either style
+ ✓ src/dashboard-core.test.js > Cycle 7: messages name the real deadline or semester > one overdue deadline is named, with how long ago
+ ✓ src/dashboard-core.test.js > Cycle 7: messages name the real deadline or semester > several overdue deadlines give a count and name the most recent
+ ✓ src/dashboard-core.test.js > Cycle 7: messages name the real deadline or semester > overdue without details keeps the plain wording
+ ✓ src/dashboard-core.test.js > Cycle 7: messages name the real deadline or semester > an approaching deadline is named with a relative day, and the rest are counted
+ ✓ src/dashboard-core.test.js > Cycle 7: messages name the real deadline or semester > a student who has been away is told their records are untouched, not how long they were gone
+ ✓ src/dashboard-core.test.js > Cycle 7: messages name the real deadline or semester > a recent completion is acknowledged once, with the next deadline
+ ✓ src/dashboard-core.test.js > Cycle 7: messages name the real deadline or semester > says nothing else is open only when that is true
+ ✓ src/dashboard-core.test.js > Cycle 7: messages name the real deadline or semester > a completion older than three days is not mentioned
+ ✓ src/dashboard-core.test.js > Cycle 7: messages name the real deadline or semester > an earlier semester with ungraded courses is named
+ ✓ src/dashboard-core.test.js > Cycle 7: messages name the real deadline or semester > the current and future semesters are never nagged about
+ ✓ src/dashboard-core.test.js > Cycle 7: messages name the real deadline or semester > long titles are shortened and whitespace is collapsed
+ ✓ src/scenario-view.test.js > guidance list > says plainly when nothing in the records points anywhere, instead of filling space
+ ✓ src/scenario-view.test.js > guidance list > each action shows its title, its evidence and one button that names what it opens
+ ✓ src/scenario-view.test.js > guidance list > escapes everything
+ ✓ src/scenario-view.test.js > grade scenario form > grade shows exactly its fields, each with a label
+ ✓ src/scenario-view.test.js > grade scenario form > repeat shows exactly its fields, each with a label
+ ✓ src/scenario-view.test.js > grade scenario form > credits shows exactly its fields, each with a label
+ ✓ src/scenario-view.test.js > grade scenario form > proposed shows exactly its fields, each with a label
+ ✓ src/scenario-view.test.js > grade scenario form > offers the four kinds of scenario in plain words
+ ✓ src/scenario-view.test.js > grade scenario form > the repeat hint states the supported policy
+ ✓ src/scenario-view.test.js > grade scenario form > the credits field has sensible limits and a numeric keyboard hint
+ ✓ src/scenario-view.test.js > grade scenario form > shows an error as an alert, and disables Add when there is no suitable course
+ ✓ src/scenario-view.test.js > grade scenario form > preselects the grade and course already chosen
+ ✓ src/scenario-view.test.js > grade scenario form > escapes a typed course code
+ ✓ src/scenario-view.test.js > grade scenario result > idle: shows the recorded CGPA and says nothing is changed; with no records it says there is none
+ ✓ src/scenario-view.test.js > grade scenario result > active: marked Hypothetical, "Not saved. Not your record.", with Recorded and Hypothetical columns
+ ✓ src/scenario-view.test.js > grade scenario result > prints the same two-decimal figures as the model and a direction in words
+ ✓ src/scenario-view.test.js > grade scenario result > a scenario that cannot produce a CGPA says so
+ ✓ src/scenario-view.test.js > grade scenario result > a proposed semester is reported on its own
+ ✓ src/scenario-view.test.js > grade scenario result > the table can be read without colour and stacked on a phone: captions, header cells, data labels
+ ✓ src/scenario-view.test.js > grade scenario result > includes the explanation, open by default
+ ✓ src/scenario-view.test.js > grade scenario result > escapes course codes typed by the student
+ ✓ src/scenario-view.test.js > steps > each step has a Remove button that names the step, and a refused step says why
+ ✓ src/scenario-view.test.js > plan scenario form and result > the semester choice shows credits, and marks a full semester
+ ✓ src/scenario-view.test.js > plan scenario form and result > "leave out" has no semester field; "add" groups curriculum courses
+ ✓ src/scenario-view.test.js > plan scenario form and result > disables Add when there is nothing to choose
+ ✓ src/scenario-view.test.js > plan scenario form and result > the result lists changes, compares credits, names semesters that change, flags new gaps, and carries the no-registration caution
+ ✓ src/scenario-view.test.js > plan scenario form and result > idle says nothing changes the roadmap
+ ✓ src/scenario-view.test.js > prerequisite result > shows each prerequisite with where it stands, what is still to do in order, and a lower-bound semester
+ ✓ src/scenario-view.test.js > prerequisite result > a completed course, an unknown course and the idle state
+ ✓ src/scenario-view.test.js > prerequisite result > the select is labelled and lists courses with names
+ ✓ src/scenario-view.test.js > prerequisite result > the chain indents by depth through a style variable and escapes names
+ ✓ src/persistence-core.test.js > classifyCloudDoc: never overwrite what we cannot read > no document, or a document without records, is new
+ ✓ src/persistence-core.test.js > classifyCloudDoc: never overwrite what we cannot read > readable records are ok and returned
+ ✓ src/persistence-core.test.js > classifyCloudDoc: never overwrite what we cannot read > broken JSON is unreadable, never "new"
+ ✓ src/persistence-core.test.js > classifyCloudDoc: never overwrite what we cannot read > JSON without a course list is unreadable, never "new"
+ ✓ src/persistence-core.test.js > classifyCloudDoc: never overwrite what we cannot read > a JSON array is unreadable, never "new"
+ ✓ src/persistence-core.test.js > classifyCloudDoc: never overwrite what we cannot read > a JSON string is unreadable, never "new"
+ ✓ src/persistence-core.test.js > classifyCloudDoc: never overwrite what we cannot read > a number is unreadable, never "new"
+ ✓ src/persistence-core.test.js > classifyCloudDoc: never overwrite what we cannot read > null literal is unreadable, never "new"
+ ✓ src/persistence-core.test.js > planGuestTransfer > moves device records into a brand-new account only
+ ✓ src/persistence-core.test.js > planGuestTransfer > an account that already has records is never merged or overwritten
+ ✓ src/persistence-core.test.js > planGuestTransfer > does nothing when there is nothing on the device or the load failed
+ ✓ src/persistence-core.test.js > guestHasWork (same definition the app always used) > detects courses, plans, deadlines and prior records
+ ✓ src/persistence-core.test.js > preserveUnreadable > keeps a copy of what could not be read, once
+ ✓ src/persistence-core.test.js > preserveUnreadable > ignores empty input and failing storage
+ ✓ src/persistence-core.test.js > withTimeout > passes a timely answer through
+ ✓ src/persistence-core.test.js > withTimeout > passes a timely failure through
+ ✓ src/persistence-core.test.js > withTimeout > gives up on a request that never answers
+ ✓ src/persistence-core.test.js > backoff > grows and then stays at one minute
+ ✓ src/persistence-core.test.js > save queue > says "saved" only after the server confirmed, not when the write is merely sent
+ ✓ src/persistence-core.test.js > save queue > batches quick edits into one write
+ ✓ src/persistence-core.test.js > save queue > shows "waiting" when no confirmation arrives, keeps the changes marked unsaved, and recovers when it finally does
+ ✓ src/persistence-core.test.js > save queue > does not pile up duplicate writes while one is still unanswered, but does send newer edits
+ ✓ src/persistence-core.test.js > save queue > flush() does not hang forever when there is no confirmation
+ ✓ src/persistence-core.test.js > save queue > a failed write is reported, never marked saved, and retried with backoff
+ ✓ src/persistence-core.test.js > save queue > does not retry while the browser reports it is offline, and retries at once when it comes back
+ ✓ src/persistence-core.test.js > save queue > keeps writes in order: one in flight at a time, the newest state is what ends up saved
+ ✓ src/persistence-core.test.js > save queue > is not "saved" while a newer edit is still unsent
+ ✓ src/persistence-core.test.js > save queue > writes nothing when no account may be written to (signed out, other account, not loaded)
+ ✓ src/persistence-core.test.js > save queue > reset() cancels queued saves and ignores answers that arrive afterwards
+ ✓ src/persistence-core.test.js > save queue > a queued save from one account cannot run after a reset even if the timer was pending
+ ✓ src/persistence-core.test.js > save queue > tells listeners which version was confirmed
+ ✓ src/persistence-core.test.js > save queue > a throwing status listener cannot break saving
+ ✓ src/persistence-core.test.js > save queue > flush() with nothing to save resolves true without writing
+ ✓ src/persistence-core.test.js > save queue > flush() waits for a write already in flight
+ ✓ src/persistence-core.test.js > nextReminderAt (what the reminder runner queries) > is the earliest pending reminder across deadlines
+ ✓ src/persistence-core.test.js > nextReminderAt (what the reminder runner queries) > is null when email reminders are off, nothing is pending, or there are no deadlines
+ ✓ src/persistence-core.test.js > nextReminderAt (what the reminder runner queries) > ignores completed, overdue and invalid deadlines and bad reminder values
+ ✓ src/persistence-core.test.js > nextReminderAt (what the reminder runner queries) > still returns a reminder that is late by less than the 45-minute grace, drops one that is later
+ ✓ src/brand-voice.test.js > brand statements > match the brief exactly
+ ✓ src/brand-voice.test.js > brand statements > are used sparingly: the primary once (landing), the secondary once (first welcome), nowhere else in the markup or scripts
+ ✓ src/brand-voice.test.js > section introductions > match the brief
+ ✓ src/brand-voice.test.js > section introductions > index.html page header for cgpa uses exactly this heading and description
+ ✓ src/brand-voice.test.js > section introductions > index.html page header for roadmap uses exactly this heading and description
+ ✓ src/brand-voice.test.js > section introductions > index.html page header for deadlines uses exactly this heading and description
+ ✓ src/brand-voice.test.js > section introductions > index.html page header for reference uses exactly this heading and description
+ ✓ src/brand-voice.test.js > section introductions > the dashboard heading and description are in the hero markup (dashboard.js also sets them from the same module)
+ ✓ src/brand-voice.test.js > section introductions > navigation names are unchanged
+ ✓ src/brand-voice.test.js > empty states > match the brief where the feature exists
+ ✓ src/brand-voice.test.js > empty states > never mentions a gradesheet or any import that the app does not have
+ ✓ src/brand-voice.test.js > empty states > joinEmpty joins title and text, and is empty-safe
+ ✓ src/brand-voice.test.js > notification and completion wording > upcoming deadline: course and type are used when known
+ ✓ src/brand-voice.test.js > notification and completion wording > upcoming deadline: nothing is invented when course or type is missing
+ ✓ src/brand-voice.test.js > notification and completion wording > overdue wording is calm and matches the brief
+ ✓ src/brand-voice.test.js > notification and completion wording > completed task names the real task
+ ✓ src/brand-voice.test.js > notification and completion wording > no notification text shames or pressures
+ ✓ src/brand-voice.test.js > cgpaImprovement ("Your hard work is showing.") > shows only when the recorded numbers confirm an increase
+ ✓ src/brand-voice.test.js > cgpaImprovement ("Your hard work is showing.") > never for equal, lower or sub-cent differences
+ ✓ src/brand-voice.test.js > cgpaImprovement ("Your hard work is showing.") > never without a usable previous CGPA and credits (the student must have recorded a baseline)
+ ✓ src/brand-voice.test.js > cgpaImprovement ("Your hard work is showing.") > never when no graded course in the table is counted (the increase would not come from recorded results)
+ ✓ src/brand-voice.test.js > cgpaImprovement ("Your hard work is showing.") > never with a missing or invalid current CGPA, and tolerates garbage
+ ✓ src/brand-voice.test.js > sign-in messages > every known code has a message that says what to do or what happened, with no blame and no exclamation marks
+ ✓ src/brand-voice.test.js > sign-in messages > an unknown code keeps its technical code and is never the vague "Something went wrong"
+ ✓ src/brand-voice.test.js > sign-in messages > password reset does not promise that an account exists
+ ✓ src/brand-voice.test.js > saving messages (trust) > the cloud failure message makes no claim about what the server holds
+ ✓ src/brand-voice.test.js > saving messages (trust) > the guest failure message may say the old records are unchanged (browser storage rejects a failed write as a whole)
+ ✓ src/brand-voice.test.js > saving messages (trust) > the load-failure banner claim matches the code: app.js blocks every save until a load succeeds
+ ✓ src/brand-voice.test.js > technical controls keep plain names > Sign Out, Log In and the other direct labels are still direct
+ ✓ src/brand-voice.test.js > academic precision > nothing implies the app decides graduation eligibility
+ ✓ src/brand-voice.test.js > academic precision > estimates are labelled as estimates
+ ✓ src/brand-voice.test.js > Cycle 7: completion toast knows when nothing is left > keeps the usual line while other deadlines are open, and changes it at zero
+ ✓ src/insights-view.test.js > empty and thin states > no records: one friendly message, nothing else
+ ✓ src/insights-view.test.js > empty and thin states > grades but no roadmap semester: explains why there is no history and keeps the CGPA
+ ✓ src/insights-view.test.js > empty and thin states > one semester: table yes, chart replaced by an explanation of what it needs
+ ✓ src/insights-view.test.js > the table matches the model > shows the previous record, each recorded semester, the unplaced row and the overall row
+ ✓ src/insights-view.test.js > the table matches the model > does not list a semester with no grades as history
+ ✓ src/insights-view.test.js > the table matches the model > flags the semester with missing grades in words
+ ✓ src/insights-view.test.js > the table matches the model > prints exactly the figures the model holds
+ ✓ src/insights-view.test.js > the table matches the model > has row and column headers and a caption for screen readers
+ ✓ src/insights-view.test.js > the table matches the model > labels every data cell so it can be stacked on a narrow screen
+ ✓ src/insights-view.test.js > the CGPA chart > is an image with a title and a full text description of every value
+ ✓ src/insights-view.test.js > the CGPA chart > labels both axes and every tick, and says when the scale does not start at zero
+ ✓ src/insights-view.test.js > the CGPA chart > separates the two series by line style and marker shape, not by colour alone, and explains each in words
+ ✓ src/insights-view.test.js > the CGPA chart > marks a semester with missing grades with an open marker, an asterisk and a legend entry
+ ✓ src/insights-view.test.js > the CGPA chart > draws no semester-GPA line from a single point
+ ✓ src/insights-view.test.js > the CGPA chart > keeps every plotted value inside the vertical range
+ ✓ src/insights-view.test.js > the CGPA chart > plots higher values higher up the chart (y grows downwards in SVG)
+ ✓ src/insights-view.test.js > credits, distribution and comparison blocks > credit bars say what each bar is in words, show the number, and keep planned semesters apart from records
+ ✓ src/insights-view.test.js > credits, distribution and comparison blocks > the distribution table counts each grade per semester and its totals add up
+ ✓ src/insights-view.test.js > credits, distribution and comparison blocks > the comparison offers only the student's own periods and describes direction in words as well as arrows
+ ✓ src/insights-view.test.js > credits, distribution and comparison blocks > an invalid pairing shows its reason and keeps the selectors
+ ✓ src/insights-view.test.js > observations in the page > each one shows its period, its basis and its caveat
+ ✓ src/insights-view.test.js > the page and the CGPA tab print the same digits > the view uses toFixed(2) like the CGPA display
+ ✓ src/insights-view.test.js > safety > course codes are escaped everywhere they can appear
+ ✓ src/insights-view.test.js > safety > escape handles null and numbers
+ ✓ src/insights-view.test.js > safety > the method text states what the figures are built from and does not predict
+ ✓ src/insights-view.test.js > safety > recorded changes say plainly that edits are not logged
+ ✓ src/integrity-core.test.js > credits > accepts 3
+ ✓ src/integrity-core.test.js > credits > accepts 3
+ ✓ src/integrity-core.test.js > credits > accepts 1.5
+ ✓ src/integrity-core.test.js > credits > accepts  4 
+ ✓ src/integrity-core.test.js > credits > accepts 0.5
+ ✓ src/integrity-core.test.js > credits > accepts 30
+ ✓ src/integrity-core.test.js > credits > rejects "" (empty)
+ ✓ src/integrity-core.test.js > credits > rejects null (empty)
+ ✓ src/integrity-core.test.js > credits > rejects undefined (empty)
+ ✓ src/integrity-core.test.js > credits > rejects "   " (empty)
+ ✓ src/integrity-core.test.js > credits > rejects "abc" (not-a-number)
+ ✓ src/integrity-core.test.js > credits > rejects "3abc" (not-a-number)
+ ✓ src/integrity-core.test.js > credits > rejects "1e500" (not-a-number)
+ ✓ src/integrity-core.test.js > credits > rejects null (not-a-number)
+ ✓ src/integrity-core.test.js > credits > rejects null (not-a-number)
+ ✓ src/integrity-core.test.js > credits > rejects {} (not-a-number)
+ ✓ src/integrity-core.test.js > credits > rejects 0 (not-positive)
+ ✓ src/integrity-core.test.js > credits > rejects "-3" (not-positive)
+ ✓ src/integrity-core.test.js > credits > rejects 31 (too-large)
+ ✓ src/integrity-core.test.js > credits > rejects "999" (too-large)
+ ✓ src/integrity-core.test.js > previous record > empty means "not provided"
+ ✓ src/integrity-core.test.js > previous record > CGPA 0 is accepted
+ ✓ src/integrity-core.test.js > previous record > CGPA 4 is accepted
+ ✓ src/integrity-core.test.js > previous record > CGPA 3.42 is accepted
+ ✓ src/integrity-core.test.js > previous record > CGPA 4.01 is rejected
+ ✓ src/integrity-core.test.js > previous record > CGPA -0.1 is rejected
+ ✓ src/integrity-core.test.js > previous record > CGPA 99 is rejected
+ ✓ src/integrity-core.test.js > previous record > CGPA x is rejected
+ ✓ src/integrity-core.test.js > previous record > CGPA 3,4 is rejected
+ ✓ src/integrity-core.test.js > previous record > credits -1 is rejected
+ ✓ src/integrity-core.test.js > previous record > credits 401 is rejected
+ ✓ src/integrity-core.test.js > previous record > credits many is rejected
+ ✓ src/integrity-core.test.js > previous record > usable only when both are valid and credits are above zero
+ ✓ src/integrity-core.test.js > previous record > a bad previous CGPA can no longer inflate the result: it is never usable
+ ✓ src/integrity-core.test.js > which courses count > counts a graded, included course with usable credits
+ ✓ src/integrity-core.test.js > which courses count > {"grade":""} does not count (no-grade)
+ ✓ src/integrity-core.test.js > which courses count > {"grade":"Z"} does not count (grade-unknown)
+ ✓ src/integrity-core.test.js > which courses count > {"grade":"P"} does not count (grade-unknown)
+ ✓ src/integrity-core.test.js > which courses count > {"credits":"x"} does not count (credits-invalid)
+ ✓ src/integrity-core.test.js > which courses count > {"credits":-1} does not count (credits-invalid)
+ ✓ src/integrity-core.test.js > which courses count > {"included":false} does not count (excluded-by-student)
+ ✓ src/integrity-core.test.js > which courses count > {"replaced":true} does not count (excluded-by-student)
+ ✓ src/integrity-core.test.js > inspectState reads and reports, and never changes anything > a healthy record set has no issues
+ ✓ src/integrity-core.test.js > inspectState reads and reports, and never changes anything > reports each problem with an area, code and id, and keeps the record
+ ✓ src/integrity-core.test.js > inspectState reads and reports, and never changes anything > flags an incomplete previous record
+ ✓ src/integrity-core.test.js > inspectState reads and reports, and never changes anything > flags an unrecognised program
+ ✓ src/integrity-core.test.js > inspectState reads and reports, and never changes anything > flags deadlines without a valid due date or title
+ ✓ src/integrity-core.test.js > inspectState reads and reports, and never changes anything > rejects impossible dates such as 2027-02-31 only if the engine does
+ ✓ src/integrity-core.test.js > inspectState reads and reports, and never changes anything > the summary contains counts only: no codes, grades or dates
+ ✓ src/integrity-core.test.js > inspectState reads and reports, and never changes anything > describes a problem in plain words using the course code the student typed
+ ✓ src/integrity-core.test.js > repairShape keeps every record > is a no-op on healthy records, and idempotent
+ ✓ src/integrity-core.test.js > repairShape keeps every record > drops an exact duplicate of a course (what a double-applied sync leaves)
+ ✓ src/integrity-core.test.js > repairShape keeps every record > keeps two DIFFERENT courses that share an id, giving the second a new id: no grade is lost
+ ✓ src/integrity-core.test.js > repairShape keeps every record > gives an id to a course that has none, keeping its grade and credits
+ ✓ src/integrity-core.test.js > repairShape keeps every record > does NOT change invalid credits or grades: they are preserved and reported instead
+ ✓ src/integrity-core.test.js > repairShape keeps every record > removes only entries that are not records at all
+ ✓ src/integrity-core.test.js > repairShape keeps every record > repairs the roadmap: duplicate course codes inside a semester, bad active semester
+ ✓ src/integrity-core.test.js > repairShape keeps every record > keeps a semester whose course list is missing, with an empty list
+ ✓ src/integrity-core.test.js > repairShape keeps every record > repairs deadlines: duplicate items, bad reminders, progress range, preferences
+ ✓ src/integrity-core.test.js > repairShape keeps every record > restores a missing program from the roadmap rather than guessing
+ ✓ src/integrity-core.test.js > repairShape keeps every record > preserves historical records: nothing with content is ever deleted
+ ✓ src/integrity-core.test.js > checkWritable blocks only what would make the account unreadable > accepts normal and partly-invalid records
+ ✓ src/integrity-core.test.js > checkWritable blocks only what would make the account unreadable > refuses null
+ ✓ src/integrity-core.test.js > checkWritable blocks only what would make the account unreadable > refuses []
+ ✓ src/integrity-core.test.js > checkWritable blocks only what would make the account unreadable > refuses {"courses":"no"}
+ ✓ src/integrity-core.test.js > checkWritable blocks only what would make the account unreadable > refuses {"courses":[],"planner":{"semesters":"x"}}
+ ✓ src/integrity-core.test.js > checkWritable blocks only what would make the account unreadable > refuses {"courses":[],"deadlines":{"items":{}}}
+ ✓ src/integrity-core.test.js > checkWritable blocks only what would make the account unreadable > refuses records that cannot be serialised
+ ✓ src/progress-core.test.js > what counts as reached (from real records only) > a brand-new student has reached nothing, and nothing is listed for them
+ ✓ src/progress-core.test.js > what counts as reached (from real records only) > first course record needs a real grade (suggested courses with no grades do not count)
+ ✓ src/progress-core.test.js > what counts as reached (from real records only) > first semester planned needs a course placed (empty roadmap blocks do not count)
+ ✓ src/progress-core.test.js > what counts as reached (from real records only) > semester plan completed: every planned course graded
+ ✓ src/progress-core.test.js > what counts as reached (from real records only) > several tasks completed starts at the documented threshold
+ ✓ src/progress-core.test.js > what counts as reached (from real records only) > profile, CGPA and deadlines
+ ✓ src/progress-core.test.js > what counts as reached (from real records only) > bad input is treated as nothing reached, never an error
+ ✓ src/progress-core.test.js > what counts as reached (from real records only) > the event achievement is reached only once remembered, and unknown ids are ignored
+ ✓ src/progress-core.test.js > detect: recognition only when something genuinely happens, once > the first look at an account silently records what is already true (no toast, ever, for old history)
+ ✓ src/progress-core.test.js > detect: recognition only when something genuinely happens, once > a brand-new student gets a baseline of nothing, so their first real event is recognised
+ ✓ src/progress-core.test.js > detect: recognition only when something genuinely happens, once > first semester planned gets its own line
+ ✓ src/progress-core.test.js > detect: recognition only when something genuinely happens, once > never repeats: the same event does not recognise twice, even after removing and re-adding
+ ✓ src/progress-core.test.js > detect: recognition only when something genuinely happens, once > several things at once give one line at most, and all are remembered
+ ✓ src/progress-core.test.js > detect: recognition only when something genuinely happens, once > achievements without a message are remembered but silent (completing a deadline already has its own toast)
+ ✓ src/progress-core.test.js > detect: recognition only when something genuinely happens, once > returning after a break and updating records is earned once
+ ✓ src/progress-core.test.js > detect: recognition only when something genuinely happens, once > does not mutate the stored value it is given
+ ✓ src/progress-core.test.js > detect: recognition only when something genuinely happens, once > garbage stored progress is treated like a first look
+ ✓ src/progress-core.test.js > what the section shows > lists only reached achievements, grouped, with nothing about what is still ahead
+ ✓ src/progress-core.test.js > what the section shows > snapshot states present facts only, with correct singular/plural
+ ✓ src/progress-core.test.js > what the section shows > wording never compares, ranks or pressures
+ ✓ src/progress-core.test.js > Cycle 7: personal wording in the Progress section > dayLabel names today and yesterday only, by local calendar day
+ ✓ src/progress-core.test.js > Cycle 7: personal wording in the Progress section > the opening line uses the name, and is empty when nothing has been reached
+ ✓ src/plan-view.test.js > overview > answers the four questions, in order
+ ✓ src/plan-view.test.js > overview > keeps completed, in progress, planned and not-yet-planned as four figures that add up to the requirement
+ ✓ src/plan-view.test.js > overview > the credit bar describes itself for assistive technology
+ ✓ src/plan-view.test.js > overview > says a planned course is not counted as completed
+ ✓ src/plan-view.test.js > overview > states the projection without a calendar date
+ ✓ src/plan-view.test.js > overview > labels the elective figure as derived and points at the data version
+ ✓ src/plan-view.test.js > overview > a new student sees guidance, not zeros pretending to be a plan
+ ✓ src/plan-view.test.js > overview > escapes anything it prints
+ ✓ src/plan-view.test.js > plan check wording > tells the student what is wrong and what to do
+ ✓ src/plan-view.test.js > plan check wording > an unrecorded prerequisite is a "check", with a reassurance that it may be fine
+ ✓ src/plan-view.test.js > plan check wording > the workload note compares credits only
+ ✓ src/plan-view.test.js > plan check wording > an earlier semester says it is history
+ ✓ src/plan-view.test.js > prerequisite wording never overstates the data > an empty list reads "No prerequisites listed", not "none"
+ ✓ src/plan-view.test.js > prerequisite wording never overstates the data > shows each prerequisite with its state
+ ✓ src/plan-view.test.js > prerequisite wording never overstates the data > a past semester row offers no Move control
+ ✓ src/plan-view.test.js > prerequisite wording never overstates the data > a future semester row offers Move to the other open semesters
+ ✓ src/plan-view.test.js > wiring and regression guards > the overview panel exists and the old three-tile summary is gone
+ ✓ src/plan-view.test.js > wiring and regression guards > plan-core loads before app.js
+ ✓ src/plan-view.test.js > wiring and regression guards > the planner never writes to Course History
+ ✓ src/plan-view.test.js > wiring and regression guards > credit requirements still come from the curriculum program totals
+ ✓ src/plan-view.test.js > wiring and regression guards > no streak or difficulty language entered the planning files
+ ✓ src/reminder-setup.test.js > reminder setup check: files and modules > passes when everything is in place
+ ✓ src/reminder-setup.test.js > reminder setup check: files and modules > names each missing project file
+ ✓ src/reminder-setup.test.js > reminder setup check: files and modules > fails when a library does not export what the runner calls
+ ✓ src/reminder-setup.test.js > reminder setup check: files and modules > fails when a library cannot even be loaded
+ ✓ src/reminder-setup.test.js > reminder setup check: files and modules > fails when package.json is missing, broken or does not declare the libraries
+ ✓ src/reminder-setup.test.js > reminder setup check: files and modules > fails when a library is declared but not installed
+ ✓ src/reminder-setup.test.js > reminder setup check: files and modules > fails on an old Node.js
+ ✓ src/reminder-setup.test.js > reminder setup check: files and modules > only warns when the GitHub workflow file is not in this copy
+ ✓ src/reminder-setup.test.js > reminder setup check: environment > passes a complete, valid environment for the right project
+ ✓ src/reminder-setup.test.js > reminder setup check: environment > lists every missing required setting
+ ✓ src/reminder-setup.test.js > reminder setup check: environment > rejects a service account that is not JSON, is incomplete, or belongs to another project
+ ✓ src/reminder-setup.test.js > reminder setup check: environment > checks sender, port, URL, time zone and the numeric limits
+ ✓ src/reminder-setup.test.js > reminder setup check: environment > never prints a secret
+ ✓ src/reminder-setup.test.js > reminder setup check: environment > does not check the environment unless asked
+ ✓ src/reminder-setup.test.js > the check matches the runner and the project > lists exactly what run-reminders.js requires
+ ✓ src/reminder-setup.test.js > the check matches the runner and the project > requires exactly the library functions the runner calls
+ ✓ src/reminder-setup.test.js > the check matches the runner and the project > functions/ is CommonJS even though the project root is an ES module (otherwise require() fails on start)
+ ✓ src/reminder-setup.test.js > the check matches the runner and the project > the project the check expects is the one the app and .firebaserc use
+ ✓ src/reminder-setup.test.js > the check matches the runner and the project > keeps e-mail addresses and deadline titles out of the log unless DIAGNOSTIC_VERBOSE=1
+ ✓ src/reminder-setup.test.js > the check matches the runner and the project > saves the e-mail counter even when a run ends with an error
+ ✓ src/profile-core.test.js > validateEssentials > accepts a complete set and tidies the name
+ ✓ src/profile-core.test.js > validateEssentials > accepts a degree given as CSE / CS
+ ✓ src/profile-core.test.js > validateEssentials > reports each missing essential
+ ✓ src/profile-core.test.js > validateEssentials > rejects semester 0
+ ✓ src/profile-core.test.js > validateEssentials > rejects semester 21
+ ✓ src/profile-core.test.js > validateEssentials > rejects semester -1
+ ✓ src/profile-core.test.js > validateEssentials > rejects semester 3.5
+ ✓ src/profile-core.test.js > validateEssentials > rejects semester abc
+ ✓ src/profile-core.test.js > validateEssentials > rejects semester 1e1
+ ✓ src/profile-core.test.js > validateEssentials > rejects semester  
+ ✓ src/profile-core.test.js > validateEssentials > limits the name length and strips control characters
+ ✓ src/profile-core.test.js > validateOptional > lets everything stay empty
+ ✓ src/profile-core.test.js > validateOptional > accepts a year in range and rejects others
+ ✓ src/profile-core.test.js > validateOptional > trims and caps interests and goals, keeping line breaks in goals
+ ✓ src/profile-core.test.js > sanitizeProfile > returns null when there is no usable profile
+ ✓ src/profile-core.test.js > sanitizeProfile > treats a named profile with no status as complete and an unnamed one as dismissed
+ ✓ src/profile-core.test.js > sanitizeProfile > ignores unknown statuses and nonsense values
+ ✓ src/profile-core.test.js > sanitizeProfile > keeps a valid saved profile intact
+ ✓ src/profile-core.test.js > entryAction (who sees onboarding) > welcomes brand-new users with no profile
+ ✓ src/profile-core.test.js > entryAction (who sees onboarding) > never forces existing users: only a dismissible invitation
+ ✓ src/profile-core.test.js > entryAction (who sees onboarding) > resumes a welcome that was never completed
+ ✓ src/profile-core.test.js > entryAction (who sees onboarding) > does not repeat onboarding once done
+ ✓ src/profile-core.test.js > entryAction (who sees onboarding) > does not repeat onboarding once skipped
+ ✓ src/profile-core.test.js > entryAction (who sees onboarding) > does not repeat onboarding once dismissed
+ ✓ src/profile-core.test.js > hasRealRecords > ignores default course lists with blank grades
+ ✓ src/profile-core.test.js > hasRealRecords > sees grades, prior records, deadlines and planned courses
+ ✓ src/profile-core.test.js > display helpers > forms a natural possessive heading
+ ✓ src/profile-core.test.js > display helpers > takes the first letter, including non-Latin names
+ ✓ src/profile-core.test.js > display helpers > splits interests, removing duplicates
+ ✓ src/profile-core.test.js > display helpers > builds the context line only from what is known
+ ✓ src/scenario-wiring.test.js > scenarios can never reach saved records > the glue is found and is substantial
+ ✓ src/scenario-wiring.test.js > scenarios can never reach saved records > never saves, writes storage, or touches the network
+ ✓ src/scenario-wiring.test.js > scenarios can never reach saved records > never assigns to state or to any record or plan inside it
+ ✓ src/scenario-wiring.test.js > scenarios can never reach saved records > the earlier panel that swapped a grade into the live record is gone
+ ✓ src/scenario-wiring.test.js > scenarios can never reach saved records > scenario state is two in-memory objects, reset whenever the records object is replaced
+ ✓ src/scenario-wiring.test.js > scenarios can never reach saved records > the only writes in the glue go to its own scenario objects and to the page
+ ✓ src/scenario-wiring.test.js > the modules are pure > core touches no storage, network or DOM
+ ✓ src/scenario-wiring.test.js > the modules are pure > view touches no storage, network or DOM
+ ✓ src/scenario-wiring.test.js > the modules are pure > the core has no CGPA arithmetic of its own and no copy of the grade scale
+ ✓ src/scenario-wiring.test.js > the modules are pure > the glue hands the core the app's own arithmetic
+ ✓ src/scenario-wiring.test.js > the modules are pure > plan scenarios use the roadmap's own placement check, not a second one
+ ✓ src/scenario-wiring.test.js > the modules are pure > no external service, no AI dependency
+ ✓ src/scenario-wiring.test.js > placement and structure > the Scenario Explorer is on the CGPA page above Insights and Course History
+ ✓ src/scenario-wiring.test.js > placement and structure > Plan Scenarios is on the Degree Roadmap page
+ ✓ src/scenario-wiring.test.js > placement and structure > both panels are labelled as hypothetical and not saved in their header
+ ✓ src/scenario-wiring.test.js > placement and structure > no new navigation tab
+ ✓ src/scenario-wiring.test.js > placement and structure > scripts load before app.js, view after core
+ ✓ src/scenario-wiring.test.js > placement and structure > is refreshed when records or the roadmap change
+ ✓ src/scenario-wiring.test.js > a message is never removed from under a button while it is being pressed > error lines are removed on a select change or on typing, never on the blur-time change of a text field
+ ✓ src/consistency.test.js > navigation > has exactly one sidebar tab per page, and every tab points at a real page
+ ✓ src/consistency.test.js > navigation > every [data-goto] shortcut points at a real page
+ ✓ src/consistency.test.js > navigation > the dashboard quick actions do not repeat a sidebar destination as a bare shortcut
+ ✓ src/consistency.test.js > navigation > shortcut labels name their destination
+ ✓ src/consistency.test.js > navigation > Settings has one page-level opener on the Deadline Tracker, hidden wherever the sidebar Settings is visible
+ ✓ src/consistency.test.js > navigation > the roadmap has a single "Add Semester" control
+ ✓ src/consistency.test.js > component consistency > card titles share one style in the final CSS layer
+ ✓ src/consistency.test.js > component consistency > index.html has no leftover decorative dot spans and no inline-styled footer or button row
+ ✓ src/consistency.test.js > component consistency > page footers carry one verification line; CGPA notes live on the CGPA page
+ ✓ src/consistency.test.js > component consistency > the CGPA summary comes before the course history, and the redundant ring is gone
+ ✓ src/consistency.test.js > component consistency > every page head sits outside the panels, as a sibling
+ ✓ src/consistency.test.js > component consistency > confirmation toasts are complete sentences
+ ✓ src/consistency.test.js > component consistency > the busy button state and the toast layering are defined once, in the final layer
+ ✓ src/consistency.test.js > regression safeguards > still has no streak markup and the Progress card hook
+ ✓ src/consistency.test.js > regression safeguards > keeps the parchment tokens
+ ✓ src/preferences-core.test.js > defaults and validation > has a default for every option, and every default is a valid option
+ ✓ src/preferences-core.test.js > defaults and validation > the defaults keep today's look (warm, comfortable, standard, 12-hour, Dec 13 style)
+ ✓ src/preferences-core.test.js > defaults and validation > sanitize keeps only known keys with valid, non-default values
+ ✓ src/preferences-core.test.js > defaults and validation > sanitize survives junk
+ ✓ src/preferences-core.test.js > defaults and validation > accepts inAppDays as a numeric string (older/edited data) but not arbitrary numbers
+ ✓ src/preferences-core.test.js > defaults and validation > resolve fills in defaults
+ ✓ src/preferences-core.test.js > withPref (sparse storage, pure) > stores a changed value and drops a value that returns to the default
+ ✓ src/preferences-core.test.js > withPref (sparse storage, pure) > ignores invalid keys and values without touching the rest
+ ✓ src/preferences-core.test.js > withPref (sparse storage, pure) > does not mutate its input
+ ✓ src/preferences-core.test.js > date display (display only) > mdy: year only when it is not the current year (as before)
+ ✓ src/preferences-core.test.js > date display (display only) > dmy: day first
+ ✓ src/preferences-core.test.js > date display (display only) > iso: always with the year, zero-padded
+ ✓ src/preferences-core.test.js > date display (display only) > weekday forms
+ ✓ src/preferences-core.test.js > date display (display only) > an unknown format falls back to the default; an invalid date gives an empty string
+ ✓ src/preferences-core.test.js > date display (display only) > formatting never changes the date it is given
+ ✓ src/preferences-core.test.js > time display > [0,0]
+ ✓ src/preferences-core.test.js > time display > [0,5]
+ ✓ src/preferences-core.test.js > time display > [9,5]
+ ✓ src/preferences-core.test.js > time display > [12,0]
+ ✓ src/preferences-core.test.js > time display > [13,30]
+ ✓ src/preferences-core.test.js > time display > [23,59]
+ ✓ src/preferences-core.test.js > time display > defaults to 12-hour for an unknown value
+ ✓ src/insights-wiring.test.js > one CGPA calculation > computeStats and the Insights history both use tallyCourses
+ ✓ src/insights-wiring.test.js > one CGPA calculation > the arithmetic (grade points times credits) exists once in app.js and not at all in the new modules
+ ✓ src/insights-wiring.test.js > one CGPA calculation > the grade scale is read from the app, not copied into the modules
+ ✓ src/insights-wiring.test.js > Insights only reads > the glue never assigns to state
+ ✓ src/insights-wiring.test.js > Insights only reads > the modules touch no storage, network or DOM
+ ✓ src/insights-wiring.test.js > Insights only reads > compare selections stay in memory (no persisted state)
+ ✓ src/insights-wiring.test.js > placement > lives inside the CGPA page, before Course History, with no new navigation tab
+ ✓ src/insights-wiring.test.js > placement > is a native disclosure with a heading, so it can be collapsed and read by assistive technology
+ ✓ src/insights-wiring.test.js > placement > the scripts load before app.js
+ ✓ src/insights-wiring.test.js > placement > is rebuilt whenever the CGPA or the roadmap is recalculated
+ ✓ src/compute.test.js > computeStats > counts F in GPA hours but not earned credits
+ ✓ src/compute.test.js > computeStats > treats P as earned credit without GPA hours
+ ✓ src/compute.test.js > computeStats > ignores I and W
+ ✓ src/compute.test.js > computeStats > excludes replaced retake originals
+ ✓ src/compute.test.js > computeStats > folds prior CGPA into quality points
+ ✓ src/compute.test.js > neededAverage > reports the term average required to hit a target
+ ✓ src/compute.test.js > neededAverage > flags an unreachable target
+ ✓ src/compute.test.js > helpers > normalizes legacy credit-total program ids
+ ✓ src/compute.test.js > helpers > looks up P/I/W grades
+ ✓ src/computestats-regression.test.js > computeStats: Cycle 10 versus now > the new source really contains the delegating version
+ ✓ src/computestats-regression.test.js > computeStats: Cycle 10 versus now > returns identical results (exactly, not approximately) on 5000 random record sets
+ ✓ src/computestats-regression.test.js > computeStats: Cycle 10 versus now > and on the empty record
+ ✓ src/focus-restore.test.js > focus-restore: selectors that find a control again after a re-render > an id wins and is escaped
+ ✓ src/focus-restore.test.js > focus-restore: selectors that find a control again after a re-render > without an id, up to two stable attributes inside the nearest identified container
+ ✓ src/focus-restore.test.js > focus-restore: selectors that find a control again after a re-render > quotes in attribute values cannot break out of the selector
+ ✓ src/focus-restore.test.js > focus-restore: selectors that find a control again after a re-render > returns an empty selector when nothing stable identifies the element
+ ✓ src/focus-restore.test.js > focus-restore: selectors that find a control again after a re-render > exposes a focusable selector that excludes disabled controls and includes textareas and links
+ ✓ src/no-streaks.test.js > no completion streaks > index.html has no streak wording or streak markup
+ ✓ src/no-streaks.test.js > no completion streaks > app.js has no streak wording or streak markup
+ ✓ src/no-streaks.test.js > no completion streaks > styles.css has no streak wording or streak markup
+ ✓ src/no-streaks.test.js > no completion streaks > dashboard.js has no streak wording or streak markup
+ ✓ src/no-streaks.test.js > no completion streaks > dashboard-core.js has no streak wording or streak markup
+ ✓ src/no-streaks.test.js > no completion streaks > progress.js has no streak wording or streak markup
+ ✓ src/no-streaks.test.js > no completion streaks > progress-core.js has no streak wording or streak markup
+ ✓ src/no-streaks.test.js > no completion streaks > brand-voice.js has no streak wording or streak markup
+ ✓ src/no-streaks.test.js > no completion streaks > onboarding.js has no streak wording or streak markup
+ ✓ src/no-streaks.test.js > no completion streaks > preferences.js has no streak wording or streak markup
+
+ Test Files  22 passed (22)
+      Tests  682 passed (682)
+   Start at  12:01:04
+   Duration  7.19s (transform 437ms, setup 0ms, collect 809ms, tests 1.15s, environment 4ms, prepare 1.62s)
+

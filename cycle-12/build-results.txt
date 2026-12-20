@@ -1,0 +1,9 @@
+dist/assets/index-C7dOpQwR.css  136.15 kB │ gzip: 26.40 kB
+✓ built in 142ms
+
+PWA v0.20.5
+mode      generateSW
+precache  29 entries (694.57 KiB)
+files generated
+  dist/sw.js
+  dist/workbox-9c191d2f.js

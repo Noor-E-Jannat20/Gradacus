@@ -6,7 +6,7 @@ const html = readFileSync('index.html', 'utf8');
 const strip = s => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
 const core = strip(readFileSync('insights-core.js', 'utf8'));
 const view = strip(readFileSync('insights-view.js', 'utf8'));
-const glue = app.slice(app.indexOf('/* ---------------- Academic Insights (Cycle 11)'), app.indexOf('// ---- What-if scenario'));
+const glue = app.slice(app.indexOf('/* ---------------- Academic Insights (Cycle 11)'), app.indexOf('/* ---------------- Scenario tools (Cycle 12)'));
 
 describe('one CGPA calculation', () => {
   it('computeStats and the Insights history both use tallyCourses', () => {

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Josefin+Sans:wght@700&family=Inter:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=4a5a4e76">
+<link rel="stylesheet" href="styles.css?v=d450b123">
 </head>
 <body>
 
@@ -238,15 +238,16 @@
           <div class="progress-summary-line"><div><div class="label">Completed Credits</div><div class="val" id="creditsEarned">0</div></div><div class="progress-track"><div class="progress-fill" id="gradFill" style="width:0%"></div></div><div class="progress-caption"><span id="gradPct">0%</span><span id="gradRemainText">-- credits remaining</span></div></div>
           <div class="stat-inline"><span>Estimated Courses Remaining <small>(estimate, at 3 credits each)</small></span><strong id="coursesLeft">--</strong></div>
       </div>
-      <div class="panel whatif-panel">
-          <h2>Grade Scenario</h2>
-          <p class="hint">Explore how a different course grade could affect your cumulative CGPA.</p>
-          <div class="field"><label for="wiCourse">Course</label><select id="wiCourse"></select></div>
-          <div class="field"><label for="wiGrade">Try a different grade</label><select id="wiGrade"></select></div>
-          <button class="btn full" id="wiBtn" type="button">Calculate</button>
-          <div class="wi-result" id="wiResult" aria-live="polite"></div>
-      </div>
     </div>
+    <section class="panel sc-panel" id="scGradePanel" aria-labelledby="scGradeTitle">
+      <div class="sc-head"><h2 id="scGradeTitle">Scenario Explorer</h2><span class="sc-chip">Hypothetical &middot; not saved</span></div>
+      <p class="sc-lead">Try grades, credits, a repeat or a proposed semester on a copy of your numbers. Your records are never changed, and scenarios disappear when you reload the page.</p>
+      <div id="scGuide"></div>
+      <div id="scGForm"></div>
+      <div id="scGSteps"></div>
+      <div id="scGResult"></div>
+      <div class="sc-actions"><button type="button" class="btn ghost" id="scGDiscard" hidden>Discard scenario</button></div>
+    </section>
     <details class="panel ins-panel" id="insightsPanel" open>
       <summary class="ins-summary"><h2 id="insTitle">Academic Insights</h2><span class="ins-teaser" id="insTeaser"></span></summary>
       <div class="ins-body" id="insightsBody" aria-labelledby="insTitle"></div>
@@ -317,6 +318,19 @@
       <div class="rm-track" id="rmTrack" role="group" aria-label="Degree roadmap"></div>
       <section class="rm-detail" id="rmDetail" aria-live="polite"></section>
     </div>
+    <section class="panel sc-panel" id="scPlanPanel" aria-labelledby="scPlanTitle">
+      <div class="sc-head"><h2 id="scPlanTitle">Plan Scenarios</h2><span class="sc-chip">Hypothetical &middot; not saved</span></div>
+      <p class="sc-lead">Try a change on a copy of your roadmap and compare it with the saved one. Nothing here changes your roadmap or registers you for anything. To make a change for real, use the Degree Roadmap above.</p>
+      <div id="spGuide"></div>
+      <h3>Try a change to your plan</h3>
+      <div id="spForm"></div>
+      <div id="spSteps"></div>
+      <div id="spResult"></div>
+      <div class="sc-actions"><button type="button" class="btn ghost" id="spDiscard" hidden>Discard scenario</button></div>
+      <h3>Check a prerequisite</h3>
+      <div id="spPreForm"></div>
+      <div id="spPreResult"></div>
+    </section>
   </div>
 
   <div id="page-deadlines" class="page-section">
@@ -370,9 +384,11 @@
 <script src="dashboard.js?v=07b6cf4d"></script>
 <script src="onboarding.js?v=5a346f6d"></script>
 <script src="plan-core.js?v=2f019ec8"></script>
+<script src="scenario-core.js?v=4e504059"></script>
+<script src="scenario-view.js?v=032b576e"></script>
 <script src="insights-core.js?v=1bf496f9"></script>
 <script src="insights-view.js?v=76f0bc36"></script>
 <script src="plan-view.js?v=2bf800d7"></script>
-<script src="app.js?v=3572a320"></script>
+<script src="app.js?v=b3be6864"></script>
 </body>
 </html>
