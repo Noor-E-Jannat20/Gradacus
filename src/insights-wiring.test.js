@@ -38,10 +38,10 @@ describe('Insights only reads', () => {
 });
 
 describe('placement', () => {
-  it('lives inside the CGPA page, before Course History, with no new navigation tab', () => {
+  it('lives inside the CGPA page, after Course History, with no new navigation tab', () => {
     const cg = html.slice(html.indexOf('id="page-cgpa"'));
     expect(cg.indexOf('id="insightsPanel"')).toBeGreaterThan(-1);
-    expect(cg.indexOf('id="insightsPanel"')).toBeLessThan(cg.indexOf('course-table-panel'));
+    expect(cg.indexOf('id="insightsPanel"')).toBeGreaterThan(cg.indexOf('course-table-panel'));
     expect((html.match(/class="nav-tab[ "]/g) || []).length).toBe(5);
   });
   it('is a native disclosure with a heading, so it can be collapsed and read by assistive technology', () => {

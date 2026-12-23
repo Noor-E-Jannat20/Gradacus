@@ -3600,3 +3600,12 @@ init();
   const _dl = window.dlRender; window.dlRender = function(){ _dl(); window.tbRefresh(); };
   window.tbRefresh();
 })();
+
+// CGPA page: shortcuts from Course History to the sections below it.
+document.querySelectorAll('[data-jump]').forEach(btn => btn.addEventListener('click', () => {
+  const target = document.getElementById(btn.dataset.jump);
+  if (!target) return;
+  if (target.tagName === 'DETAILS') target.open = true;
+  target.scrollIntoView({ block: 'start' });
+  if (target.tagName === 'INPUT') target.focus({ preventScroll: true });
+}));

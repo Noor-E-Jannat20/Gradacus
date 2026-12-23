@@ -2238,3 +2238,19 @@ html[data-density="compact"] #page-dashboard #dbSections{gap:10px}
 .px-dash-actions .btn{min-height:var(--hit)}
 .px-name .btn{min-height:var(--hit)}
 @media (max-width:560px){.px-arr{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- CGPA: Course History comes first ---------- */
+#page-cgpa .course-table-panel{margin-bottom:14px}
+#page-cgpa .course-table-panel .section-heading{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 18px}
+.cgpa-jump{display:flex;flex-wrap:wrap;gap:0 16px}
+.cgpa-jump button{min-height:32px;text-decoration:underline;text-underline-offset:3px}
+#priorCgpa,#scGradePanel,#insightsPanel{scroll-margin-top:80px}
+@media (max-width:560px){
+  #page-cgpa .cgpa-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  #page-cgpa .cgpa-summary .stat{padding:8px!important;grid-column:auto}
+}
+/* the card layout must not inherit the wide table's 700px minimum, which pushed Grade off screen */
+@media (max-width:720px){
+  #page-cgpa .course-table-panel>table{min-width:0;display:block;overflow:visible}
+  #page-cgpa #courseTable tr{min-width:0}
+}

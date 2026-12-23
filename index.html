@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Josefin+Sans:wght@700&family=Inter:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=285745fa">
+<link rel="stylesheet" href="styles.css?v=69503af9">
 </head>
 <body>
 
@@ -212,49 +212,14 @@
         <div class="val" id="statCourseCount">0</div>
       </div>
     </div>
-    <div class="cgpa-settings-row">
-        <div class="panel">
-          <h2>Degree Program</h2>
-          <div class="field">
-            <label for="program">Degree</label>
-            <select id="program">
-              <option value="136">CSE — 136 credits required</option>
-              <option value="124">CS — 124 credits required</option>
-            </select>
-            <div class="hint">Official curriculum: <a id="programLink" href="https://www.bracu.ac.bd/avilable-program/bachelor-science-computer-science-engineering-cse" target="_blank" rel="noopener noreferrer">BRACU CSE program page ↗</a></div>
-          </div>
-          <div class="field">
-            <label for="priorCgpa">Previous CGPA</label>
-            <input type="number" id="priorCgpa" step="0.01" min="0" max="4" placeholder="e.g. 3.42">
-          </div>
-          <div class="field">
-            <label for="priorCredits">Previously Completed Credits</label>
-            <input type="number" id="priorCredits" step="0.5" min="0" max="400" placeholder="e.g. 60">
-          </div>
-          <div class="hint">Enter the CGPA and credits you completed before the courses listed below. Leave both blank to build your CGPA from scratch using only your Course History.</div>
-          <div class="data-check" id="dataCheck" role="status" aria-live="polite" hidden></div>
-        </div>
-      <div class="panel cgpa-progress-panel">
-          <h2>Credit Progress</h2>
-          <div class="progress-summary-line"><div><div class="label">Completed Credits</div><div class="val" id="creditsEarned">0</div></div><div class="progress-track"><div class="progress-fill" id="gradFill" style="width:0%"></div></div><div class="progress-caption"><span id="gradPct">0%</span><span id="gradRemainText">-- credits remaining</span></div></div>
-          <div class="stat-inline"><span>Estimated Courses Remaining <small>(estimate, at 3 credits each)</small></span><strong id="coursesLeft">--</strong></div>
-      </div>
-    </div>
-    <section class="panel sc-panel" id="scGradePanel" aria-labelledby="scGradeTitle">
-      <div class="sc-head"><h2 id="scGradeTitle">Scenario Explorer</h2><span class="sc-chip">Hypothetical &middot; not saved</span></div>
-      <p class="sc-lead">Try grades, credits, a repeat or a proposed semester on a copy of your numbers. Your records are never changed, and scenarios disappear when you reload the page.</p>
-      <div id="scGuide"></div>
-      <div id="scGForm"></div>
-      <div id="scGSteps"></div>
-      <div id="scGResult"></div>
-      <div class="sc-actions"><button type="button" class="btn ghost" id="scGDiscard" hidden>Discard scenario</button></div>
-    </section>
-    <details class="panel ins-panel" id="insightsPanel" open>
-      <summary class="ins-summary"><h2 id="insTitle">Academic Insights</h2><span class="ins-teaser" id="insTeaser"></span></summary>
-      <div class="ins-body" id="insightsBody" aria-labelledby="insTitle"></div>
-    </details>
     <div class="panel course-table-panel">
-          <div class="section-heading"><h2>Course History</h2></div>
+          <div class="section-heading"><h2>Course History</h2>
+          <nav class="cgpa-jump" aria-label="Also on this page">
+            <button class="text-link" type="button" data-jump="priorCgpa">Degree and previous CGPA</button>
+            <button class="text-link" type="button" data-jump="scGradePanel">Scenario Explorer</button>
+            <button class="text-link" type="button" data-jump="insightsPanel">Academic Insights</button>
+          </nav>
+          </div>
           <table id="courseTable">
             <thead>
               <tr>
@@ -285,6 +250,47 @@
           </div>
 
         </div>
+    <div class="cgpa-settings-row">
+        <div class="panel">
+          <h2>Degree Program</h2>
+          <div class="field">
+            <label for="program">Degree</label>
+            <select id="program">
+              <option value="136">CSE — 136 credits required</option>
+              <option value="124">CS — 124 credits required</option>
+            </select>
+            <div class="hint">Official curriculum: <a id="programLink" href="https://www.bracu.ac.bd/avilable-program/bachelor-science-computer-science-engineering-cse" target="_blank" rel="noopener noreferrer">BRACU CSE program page ↗</a></div>
+          </div>
+          <div class="field">
+            <label for="priorCgpa">Previous CGPA</label>
+            <input type="number" id="priorCgpa" step="0.01" min="0" max="4" placeholder="e.g. 3.42">
+          </div>
+          <div class="field">
+            <label for="priorCredits">Previously Completed Credits</label>
+            <input type="number" id="priorCredits" step="0.5" min="0" max="400" placeholder="e.g. 60">
+          </div>
+          <div class="hint">Enter the CGPA and credits you completed before the courses in your Course History. Leave both blank to build your CGPA from scratch using only your Course History.</div>
+          <div class="data-check" id="dataCheck" role="status" aria-live="polite" hidden></div>
+        </div>
+      <div class="panel cgpa-progress-panel">
+          <h2>Credit Progress</h2>
+          <div class="progress-summary-line"><div><div class="label">Completed Credits</div><div class="val" id="creditsEarned">0</div></div><div class="progress-track"><div class="progress-fill" id="gradFill" style="width:0%"></div></div><div class="progress-caption"><span id="gradPct">0%</span><span id="gradRemainText">-- credits remaining</span></div></div>
+          <div class="stat-inline"><span>Estimated Courses Remaining <small>(estimate, at 3 credits each)</small></span><strong id="coursesLeft">--</strong></div>
+      </div>
+    </div>
+    <section class="panel sc-panel" id="scGradePanel" aria-labelledby="scGradeTitle">
+      <div class="sc-head"><h2 id="scGradeTitle">Scenario Explorer</h2><span class="sc-chip">Hypothetical &middot; not saved</span></div>
+      <p class="sc-lead">Try grades, credits, a repeat or a proposed semester on a copy of your numbers. Your records are never changed, and scenarios disappear when you reload the page.</p>
+      <div id="scGuide"></div>
+      <div id="scGForm"></div>
+      <div id="scGSteps"></div>
+      <div id="scGResult"></div>
+      <div class="sc-actions"><button type="button" class="btn ghost" id="scGDiscard" hidden>Discard scenario</button></div>
+    </section>
+    <details class="panel ins-panel" id="insightsPanel" open>
+      <summary class="ins-summary"><h2 id="insTitle">Academic Insights</h2><span class="ins-teaser" id="insTeaser"></span></summary>
+      <div class="ins-body" id="insightsBody" aria-labelledby="insTitle"></div>
+    </details>
   </div>
 
   <div id="page-planner" class="page-section">
@@ -388,8 +394,8 @@
 <script src="scenario-core.js?v=4e504059"></script>
 <script src="scenario-view.js?v=032b576e"></script>
 <script src="insights-core.js?v=1bf496f9"></script>
-<script src="insights-view.js?v=76f0bc36"></script>
+<script src="insights-view.js?v=c4cf2f8b"></script>
 <script src="plan-view.js?v=2bf800d7"></script>
-<script src="app.js?v=88e4ecb9"></script>
+<script src="app.js?v=fb240774"></script>
 </body>
 </html>
