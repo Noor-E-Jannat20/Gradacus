@@ -24,7 +24,7 @@
 
   function emptyNoRecords() {
     return '<div class="ins-empty"><p><b>Nothing to look back on yet.</b></p>' +
-      '<p>Add grades in Course History above, and list those courses in a semester of your Degree Roadmap. Your history builds here from those records.</p></div>';
+      '<p>Add grades in Course History below, and list those courses in a semester of your Degree Roadmap. Your history builds here from those records.</p></div>';
   }
   function emptyNoSemesters(h) {
     return '<div class="ins-empty"><p><b>Your grades are recorded, but not yet tied to a semester.</b></p>' +

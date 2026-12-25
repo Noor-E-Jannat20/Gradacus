@@ -1,0 +1,14 @@
+dist/insights-core.js            26.79 kB
+dist/onboarding.js               26.83 kB
+dist/index.html                  31.64 kB │ gzip:  8.01 kB
+dist/scenario-core.js            34.35 kB
+dist/app.js                     205.19 kB
+dist/assets/index-CpW_OUhT.css  127.59 kB │ gzip: 25.01 kB
+✓ built in 252ms
+
+PWA v0.20.5
+mode      generateSW
+precache  29 entries (707.53 KiB)
+files generated
+  dist/sw.js
+  dist/workbox-9c191d2f.js

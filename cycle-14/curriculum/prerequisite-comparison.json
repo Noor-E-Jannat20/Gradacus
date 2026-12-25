@@ -1,0 +1,455 @@
+{
+ "source": "https://cse.bracu.ac.bd/undergraduate/program",
+ "retrieved": "2026-10-11 19:43 UTC (stored copy of the page)",
+ "catalogue": {
+  "CSE110": {
+   "hp": [],
+   "sp": [],
+   "stated_none": true
+  },
+  "CSE111": {
+   "hp": [
+    "CSE110"
+   ],
+   "sp": []
+  },
+  "CSE220": {
+   "hp": [
+    "CSE111"
+   ],
+   "sp": []
+  },
+  "CSE221": {
+   "hp": [
+    "CSE220"
+   ],
+   "sp": []
+  },
+  "CSE230": {
+   "hp": [],
+   "sp": [],
+   "absent": true
+  },
+  "CSE250": {
+   "hp": [],
+   "sp": [
+    "PHY112"
+   ]
+  },
+  "CSE251": {
+   "hp": [
+    "CSE250"
+   ],
+   "sp": []
+  },
+  "CSE260": {
+   "hp": [
+    "CSE251"
+   ],
+   "sp": []
+  },
+  "CSE320": {
+   "hp": [],
+   "sp": [],
+   "stated_none": true
+  },
+  "CSE321": {
+   "hp": [
+    "CSE221"
+   ],
+   "sp": [
+    "CSE340"
+   ]
+  },
+  "CSE330": {
+   "hp": [
+    "MAT216"
+   ],
+   "sp": []
+  },
+  "CSE331": {
+   "hp": [
+    "CSE221"
+   ],
+   "sp": []
+  },
+  "CSE340": {
+   "hp": [
+    "CSE260"
+   ],
+   "sp": []
+  },
+  "CSE341": {
+   "hp": [],
+   "sp": [
+    "CSE340"
+   ],
+   "stated_none": true
+  },
+  "CSE350": {
+   "hp": [
+    "CSE251"
+   ],
+   "sp": []
+  },
+  "CSE360": {
+   "hp": [
+    "CSE341"
+   ],
+   "sp": []
+  },
+  "CSE370": {
+   "hp": [
+    "CSE221"
+   ],
+   "sp": []
+  },
+  "CSE400": {
+   "hp": [],
+   "sp": [],
+   "absent": true
+  },
+  "CSE420": {
+   "hp": [
+    "CSE321",
+    "CSE331",
+    "CSE340"
+   ],
+   "sp": []
+  },
+  "CSE421": {
+   "hp": [],
+   "sp": [
+    "CSE320"
+   ]
+  },
+  "CSE422": {
+   "hp": [
+    "CSE221"
+   ],
+   "sp": []
+  },
+  "CSE423": {
+   "hp": [
+    "MAT216"
+   ],
+   "sp": []
+  },
+  "CSE460": {
+   "hp": [
+    "CSE260"
+   ],
+   "sp": []
+  },
+  "CSE461": {
+   "hp": [
+    "CSE260",
+    "CSE341",
+    "CSE360"
+   ],
+   "sp": []
+  },
+  "CSE470": {
+   "hp": [
+    "CSE370"
+   ],
+   "sp": []
+  },
+  "CSE471": {
+   "hp": [
+    "CSE370"
+   ],
+   "sp": []
+  }
+ },
+ "variants": {
+  "CSE220": "Course page (marked \"Offered: Fall 2026 (current)\") and the Dec-2023 sequence-change notice: CSE111 AND CSE230.",
+  "CSE321": "Another stored copy of the list shows HP: CSE221, CSE340 (CSE340 as hard, not soft).",
+  "CSE423": "Another stored copy of the list shows HP: CSE221, CSE330, MAT216."
+ },
+ "comparison": [
+  {
+   "code": "CSE110",
+   "status": "MATCH",
+   "dataset": [],
+   "officialHard": [],
+   "officialSoft": []
+  },
+  {
+   "code": "CSE111",
+   "status": "MATCH",
+   "dataset": [
+    "CSE110"
+   ],
+   "officialHard": [
+    "CSE110"
+   ],
+   "officialSoft": []
+  },
+  {
+   "code": "CSE220",
+   "status": "MATCH",
+   "dataset": [
+    "CSE111"
+   ],
+   "officialHard": [
+    "CSE111"
+   ],
+   "officialSoft": []
+  },
+  {
+   "code": "CSE221",
+   "status": "MATCH",
+   "dataset": [
+    "CSE220"
+   ],
+   "officialHard": [
+    "CSE220"
+   ],
+   "officialSoft": []
+  },
+  {
+   "code": "CSE230",
+   "status": "official page silent -> UNKNOWN; dataset lists ['CSE111']",
+   "dataset": [
+    "CSE111"
+   ],
+   "officialHard": [],
+   "officialSoft": []
+  },
+  {
+   "code": "CSE250",
+   "status": "DIFFERENT",
+   "dataset": [
+    "PHY111"
+   ],
+   "officialHard": [],
+   "officialSoft": [
+    "PHY112"
+   ]
+  },
+  {
+   "code": "CSE251",
+   "status": "MATCH",
+   "dataset": [
+    "CSE250"
+   ],
+   "officialHard": [
+    "CSE250"
+   ],
+   "officialSoft": []
+  },
+  {
+   "code": "CSE260",
+   "status": "DIFFERENT",
+   "dataset": [
+    "CSE111"
+   ],
+   "officialHard": [
+    "CSE251"
+   ],
+   "officialSoft": []
+  },
+  {
+   "code": "CSE320",
+   "status": "DIFFERENT",
+   "dataset": [
+    "CSE221"
+   ],
+   "officialHard": [],
+   "officialSoft": []
+  },
+  {
+   "code": "CSE321",
+   "status": "MATCH (hard); official also lists a SOFT prerequisite the dataset lacks",
+   "dataset": [
+    "CSE221"
+   ],
+   "officialHard": [
+    "CSE221"
+   ],
+   "officialSoft": [
+    "CSE340"
+   ]
+  },
+  {
+   "code": "CSE330",
+   "status": "DIFFERENT",
+   "dataset": [
+    "CSE221",
+    "MAT216"
+   ],
+   "officialHard": [
+    "MAT216"
+   ],
+   "officialSoft": []
+  },
+  {
+   "code": "CSE331",
+   "status": "DIFFERENT",
+   "dataset": [
+    "CSE230"
+   ],
+   "officialHard": [
+    "CSE221"
+   ],
+   "officialSoft": []
+  },
+  {
+   "code": "CSE340",
+   "status": "MATCH",
+   "dataset": [
+    "CSE260"
+   ],
+   "officialHard": [
+    "CSE260"
+   ],
+   "officialSoft": []
+  },
+  {
+   "code": "CSE341",
+   "status": "DIFFERENT",
+   "dataset": [
+    "CSE260"
+   ],
+   "officialHard": [],
+   "officialSoft": [
+    "CSE340"
+   ]
+  },
+  {
+   "code": "CSE350",
+   "status": "MATCH",
+   "dataset": [
+    "CSE251"
+   ],
+   "officialHard": [
+    "CSE251"
+   ],
+   "officialSoft": []
+  },
+  {
+   "code": "CSE360",
+   "status": "MATCH",
+   "dataset": [
+    "CSE341"
+   ],
+   "officialHard": [
+    "CSE341"
+   ],
+   "officialSoft": []
+  },
+  {
+   "code": "CSE370",
+   "status": "MATCH",
+   "dataset": [
+    "CSE221"
+   ],
+   "officialHard": [
+    "CSE221"
+   ],
+   "officialSoft": []
+  },
+  {
+   "code": "CSE400",
+   "status": "official page silent -> UNKNOWN; dataset lists ['CSE370']",
+   "dataset": [
+    "CSE370"
+   ],
+   "officialHard": [],
+   "officialSoft": []
+  },
+  {
+   "code": "CSE420",
+   "status": "DIFFERENT",
+   "dataset": [
+    "CSE331"
+   ],
+   "officialHard": [
+    "CSE321",
+    "CSE331",
+    "CSE340"
+   ],
+   "officialSoft": []
+  },
+  {
+   "code": "CSE421",
+   "status": "dataset treats soft as hard",
+   "dataset": [
+    "CSE320"
+   ],
+   "officialHard": [],
+   "officialSoft": [
+    "CSE320"
+   ]
+  },
+  {
+   "code": "CSE422",
+   "status": "MATCH",
+   "dataset": [
+    "CSE221"
+   ],
+   "officialHard": [
+    "CSE221"
+   ],
+   "officialSoft": []
+  },
+  {
+   "code": "CSE423",
+   "status": "DIFFERENT",
+   "dataset": [
+    "CSE221"
+   ],
+   "officialHard": [
+    "MAT216"
+   ],
+   "officialSoft": []
+  },
+  {
+   "code": "CSE460",
+   "status": "MATCH",
+   "dataset": [
+    "CSE260"
+   ],
+   "officialHard": [
+    "CSE260"
+   ],
+   "officialSoft": []
+  },
+  {
+   "code": "CSE461",
+   "status": "DIFFERENT",
+   "dataset": [
+    "CSE341"
+   ],
+   "officialHard": [
+    "CSE260",
+    "CSE341",
+    "CSE360"
+   ],
+   "officialSoft": []
+  },
+  {
+   "code": "CSE470",
+   "status": "MATCH",
+   "dataset": [
+    "CSE370"
+   ],
+   "officialHard": [
+    "CSE370"
+   ],
+   "officialSoft": []
+  },
+  {
+   "code": "CSE471",
+   "status": "DIFFERENT",
+   "dataset": [
+    "CSE470"
+   ],
+   "officialHard": [
+    "CSE370"
+   ],
+   "officialSoft": []
+  }
+ ]
+}

@@ -1,0 +1,58 @@
+PASS  S0 the old single-grade panel is gone and the new one is labelled hypothetical
+PASS  S0 no sixth navigation tab
+PASS  G1 guidance names a specific record fact (CSE250 has no grade in the current semester)
+PASS  G1 its button opens the tool already pointed at CSE250
+PASS  G2 the scenario CGPA equals an independent calculation
+PASS  G2 it is labelled Hypothetical and "not your record"
+PASS  G2 the recorded CGPA is shown beside it and is unchanged
+PASS  G2 the saved record and the live records are untouched
+PASS  G2 the result carries a "does not say they will be" caution
+PASS  G3 explanation: records used, assumptions, rule, what is missing
+PASS  G3 names the previous record and the changed course
+PASS  G3 shows the assumption and the arithmetic
+PASS  G4 repeat + proposed course + different credits together equal the independent calculation
+PASS  G4 the proposed semester is reported on its own
+PASS  G4 every step is listed with a Remove button
+PASS  G4 the repeat is explained as replacing the earlier grade, even if lower
+PASS  G4 still nothing saved
+PASS  G5 invalid credits are refused inline with the reason, and no step is added
+PASS  G5 a missing grade is refused with a reason
+PASS  G5 the message goes away as soon as the field is corrected
+PASS  G6 removing a step updates the result immediately
+PASS  G7 a scenario survives moving between tabs
+PASS  G8 the scenario follows a change to the real records (recorded figure and scenario both update)
+PASS  G9 discarding clears every step and says the records were never changed
+PASS  G10 a reload discards scenarios
+PASS  E1 no console or page errors on the CGPA page (desktop)
+PASS  X1 a step whose course was deleted is flagged "Not applied", with the reason
+PASS  X2 no grades at all: says there is no recorded CGPA and still allows a proposed course
+PASS  X2 a proposed course alone gives a scenario CGPA and says nothing is recorded to compare with
+PASS  P0 the panel is labelled hypothetical and says it changes nothing
+PASS  P1 guidance is specific to the roadmap (names real courses and semesters)
+PASS  P2 leaving CSE250 out: the change is described and credits planned drop by 3
+PASS  P2 credits still not planned rise by 3
+PASS  P2 semester 5 shows 9 credits become 6
+PASS  P2 labelled hypothetical, saved roadmap named as unchanged
+PASS  P2 the saved roadmap and the overview are untouched
+PASS  P3 explanation lists records, assumptions (strictly earlier semester; no offering schedule), rule and what is missing
+PASS  P4 postponing a course that something later needs is refused with the roadmap's reason
+PASS  P5 postponing CSE331 to Semester 7 is described and applied
+PASS  P6 a course is added (CSE427 needs STA201, which is neither completed nor planned), and the gap appears under "Newly flagged"
+PASS  P7 where the plan ends is compared in words
+PASS  P8 the saved roadmap is still untouched after four steps
+PASS  P9 discarding clears the plan scenario
+PASS  Q1 prerequisite chain: CSE422 needs CSE221, which needs CSE220 (completed)
+PASS  Q2 it lists what is still to do in order and the earliest semester as a lower bound
+PASS  Q3 it says where each prerequisite stands (planned in a semester)
+PASS  Q4 a course with no listed prerequisites says the data cannot tell "none" from "not recorded"
+PASS  Q5 a completed course says it needs nothing
+PASS  Q6 a guidance button opens the matching tool (no change is made)
+PASS  E2 no console or page errors on the roadmap page (desktop)
+PASS  M1 the page does not scroll sideways at 390 px, and nothing overflows
+PASS  M2 every control in the scenario panel is at least 44 px tall
+PASS  M3 the result table turns into labelled cards
+PASS  E3 no console or page errors on the phone (CGPA page)
+PASS  M4 roadmap page: no sideways scroll, nothing overflowing, controls at least 44 px
+PASS  E4 no console or page errors on the phone (roadmap page)
+
+56 passed, 0 failed

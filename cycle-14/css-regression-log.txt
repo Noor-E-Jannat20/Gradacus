@@ -1,0 +1,83 @@
+== Batch 1 (194 dead declarations) vs baseline
+state                              elements  noise  diffs  pixel-diff
+cgpa.desk                              2143      0      0  identical
+cgpa.phone                             2406      0      0  identical
+dashboard-compact-larger.desk          2087      0      0  identical
+dashboard-compact-larger.phone         2349      0      0  identical
+dashboard-custom-layout.desk           2087      0      0  identical
+dashboard-custom-layout.phone          2349      0      0  identical
+dashboard.desk                         2087      0      0  identical
+dashboard.phone                        2349      0      0  identical
+deadlines.desk                         2087      0      0  identical
+deadlines.phone                        2349      0      0  identical
+links.desk                             2087      0      0  identical
+links.phone                            2349      0      0  identical
+new-deadline-dialog.desk               2159      0      0  identical
+new-deadline-dialog.phone              2423      0      0  identical
+planner.desk                           2181      0      0  identical
+planner.phone                          2444      0      0  identical
+profile-editor.desk                    2138      0      0  identical
+profile-editor.phone                   2401      0      0  identical
+settings.desk                          2381      0      0  identical
+settings.phone                         2652      0      0  identical
+signup.desk                             539      0      0  identical
+signup.phone                            550      0      0  identical
+welcome.desk                            539      0      0  identical
+welcome.phone                           550      0      0  identical
+TOTAL computed-style differences (excluding run-to-run noise): 0
+
+== Batches 1+2 (330 dead declarations) vs baseline
+state                              elements  noise  diffs  pixel-diff
+cgpa.desk                              2143      0      0  identical
+cgpa.phone                             2406      0      0  identical
+dashboard-compact-larger.desk          2087      0      0  identical
+dashboard-compact-larger.phone         2349      0      0  identical
+dashboard-custom-layout.desk           2087      0      0  identical
+dashboard-custom-layout.phone          2349      0      0  identical
+dashboard.desk                         2087      0      0  identical
+dashboard.phone                        2349      0      0  identical
+deadlines.desk                         2087      0      0  identical
+deadlines.phone                        2349      0      0  identical
+links.desk                             2087      0      0  identical
+links.phone                            2349      0      0  identical
+new-deadline-dialog.desk               2159      0      0  identical
+new-deadline-dialog.phone              2423      0      0  identical
+planner.desk                           2181      0      0  identical
+planner.phone                          2444      0      0  identical
+profile-editor.desk                    2138      0      0  identical
+profile-editor.phone                   2401      0      0  identical
+settings.desk                          2381      0      0  identical
+settings.phone                         2652      0      0  identical
+signup.desk                             539      0      0  identical
+signup.phone                            550      0      0  identical
+welcome.desk                            539      0      0  identical
+welcome.phone                           550      0      0  identical
+TOTAL computed-style differences (excluding run-to-run noise): 0
+
+== After dead-code removal (aligned; deleted elements listed) vs baseline
+state                               deleted  added  changed  pixel-diff  (deleted elements)
+cgpa.desk                                 6      0        0  identical  ['div#dbDial', 'div#dlViz', 'script']
+cgpa.phone                                6      0        0  identical  ['div#dbDial', 'div#dlViz', 'script']
+dashboard-compact-larger.desk             6      0        0  identical  ['div#dbDial', 'div#dlViz', 'script']
+dashboard-compact-larger.phone            6      0        0  identical  ['div#dbDial', 'div#dlViz', 'script']
+dashboard-custom-layout.desk              6      0        0  identical  ['div#dbDial', 'div#dlViz', 'script']
+dashboard-custom-layout.phone             6      0        0  identical  ['div#dbDial', 'div#dlViz', 'script']
+dashboard.desk                            6      0        0  identical  ['div#dbDial', 'div#dlViz', 'script']
+dashboard.phone                           6      0        0  identical  ['div#dbDial', 'div#dlViz', 'script']
+deadlines.desk                            6      0        0  identical  ['div#dbDial', 'div#dlViz', 'script']
+deadlines.phone                           6      0        0  identical  ['div#dbDial', 'div#dlViz', 'script']
+links.desk                                6      0        0  identical  ['div#dbDial', 'div#dlViz', 'script']
+links.phone                               6      0        0  identical  ['div#dbDial', 'div#dlViz', 'script']
+new-deadline-dialog.desk                  6      0        0  identical  ['div#dbDial', 'div#dlViz', 'script']
+new-deadline-dialog.phone                 6      0        0  identical  ['div#dbDial', 'div#dlViz', 'script']
+planner.desk                              6      0        0  identical  ['div#dbDial', 'div#dlViz', 'script']
+planner.phone                             6      0        0  identical  ['div#dbDial', 'div#dlViz', 'script']
+profile-editor.desk                       6      0        0  identical  ['div#dbDial', 'div#dlViz', 'script']
+profile-editor.phone                      6      0        0  identical  ['div#dbDial', 'div#dlViz', 'script']
+settings.desk                             6      0        0  identical  ['div#dbDial', 'div#dlViz', 'script']
+settings.phone                            6      0        0  identical  ['div#dbDial', 'div#dlViz', 'script']
+signup.desk                               6      0        0  identical  ['div#dbDial', 'div#dlViz', 'script']
+signup.phone                              6      0        0  identical  ['div#dbDial', 'div#dlViz', 'script']
+welcome.desk                              6      0        0  identical  ['div#dbDial', 'div#dlViz', 'script']
+welcome.phone                             6      0        0  identical  ['div#dbDial', 'div#dlViz', 'script']
+states with additions, style changes or pixel differences: 0

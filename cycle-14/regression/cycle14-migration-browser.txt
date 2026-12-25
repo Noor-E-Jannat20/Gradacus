@@ -1,0 +1,49 @@
+PASS  B0 setup: the account holds its own 3 courses and a different guest copy exists on the device
+PASS  M1 signing in to an account that has records opens the review dialog
+PASS  M2 the dialog says nothing has been changed
+PASS  M3 it shows a summary of both sides (3 vs 4 course records, previous CGPA)
+PASS  M4 new courses are listed and pre-selected, the differing one is not replaced by default
+PASS  M5 an identical course is recognised across spacing/case and listed as already in the account
+PASS  M6 what cannot be imported is named, not silently dropped
+PASS  M7 the dialog is a labelled modal and focus is inside it
+PASS  M8 nothing changed yet: cloud account and guest copy are exactly as before
+PASS  M9 Escape closes it without changing anything
+PASS  M10 it does not open again by itself for the same device copy
+PASS  M11 the device copy was left alone
+PASS  S1 Settings → Your data offers the review
+PASS  S2 the Settings dialog closes and the review opens
+PASS  C1 confirm step lists the exact changes
+PASS  C2 it says a recovery copy is kept and the device copy is not changed
+PASS  C3 still nothing written to the account
+PASS  C4 Back keeps the choices
+PASS  A1 after confirming, the account holds the imported course and the replaced one
+PASS  A2 the account's other records are untouched
+PASS  A3 the course that was not selected was not imported
+PASS  A4 the saved document still has only the known fields and a bumped revision
+PASS  A5 the result says it was saved
+PASS  A6 the device copy is byte-for-byte unchanged
+PASS  A7 a recovery copy of the account records from before the import is kept
+PASS  A8 the import is recorded for this device copy
+PASS  A9 the dashboard/records on screen already show the change
+PASS  A10 the downloadable recovery copy is the pre-import account state
+PASS  I1 reopening: PHY111 and MAT110 are now "same"; only the course left out is offered
+PASS  I2 with nothing selected, the dialog refuses to continue (nothing would change)
+PASS  I3 closing did not alter the account
+PASS  R0 the remaining course can be imported in a second run without duplicating anything
+PASS  R1 removal warns that the roadmap plan and previous CGPA exist only in the device copy
+PASS  R2 a download of the device copy is offered first
+PASS  R3 "Keep it" leaves the device copy in place
+PASS  R4 confirming removal deletes the device copy
+PASS  R4b ...and the account keeps exactly: 3 original (MAT110 replaced) + 2 imported
+PASS  R5 Settings no longer offers a review once there is no device copy
+PASS  E1 no console errors in the whole flow
+PASS  X1 while the server does not confirm, the dialog says "Saving" and not "Saved"
+PASS  X2 the device copy is untouched while unconfirmed, and no removal is offered yet
+PASS  X3 the import is kept on this device as an unconfirmed copy
+PASS  X4 the account in the cloud is still exactly the old one
+PASS  X5 when the connection returns, the save completes and the dialog updates
+PASS  Y1 after closing mid-import and signing in again, the guest copy is still there
+PASS  Y2 the records on screen are consistent (no duplicated course codes created by recovery)
+PASS  Y3 no console errors after interruption and recovery
+
+47/47 migration browser checks passed

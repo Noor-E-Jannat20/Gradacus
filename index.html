@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Josefin+Sans:wght@700&family=Inter:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=69503af9">
+<link rel="stylesheet" href="styles.css?v=e11d0973">
 </head>
 <body>
 
@@ -126,7 +126,6 @@
         <div class="db-message" id="dbMessage" hidden></div></div>
     </div>
     <div class="db-nudge" id="dbNudge" hidden></div>
-    <div class="db-dial" id="dbDial" aria-hidden="true" hidden></div>
     <!-- Cycle 13: the configurable sections. Each carries a data-dsec attribute naming it; preferences.js orders, hides and sizes them
          from state.prefs.dashboard. The contents are unchanged. The greeting block above, the profile nudge and "Your Progress, Your Pace" below are fixed. -->
     <div class="db-sections" id="dbSections">
@@ -212,14 +211,49 @@
         <div class="val" id="statCourseCount">0</div>
       </div>
     </div>
-    <div class="panel course-table-panel">
-          <div class="section-heading"><h2>Course History</h2>
-          <nav class="cgpa-jump" aria-label="Also on this page">
-            <button class="text-link" type="button" data-jump="priorCgpa">Degree and previous CGPA</button>
-            <button class="text-link" type="button" data-jump="scGradePanel">Scenario Explorer</button>
-            <button class="text-link" type="button" data-jump="insightsPanel">Academic Insights</button>
-          </nav>
+    <div class="cgpa-settings-row">
+        <div class="panel">
+          <h2>Degree Program</h2>
+          <div class="field">
+            <label for="program">Degree</label>
+            <select id="program">
+              <option value="136">CSE — 136 credits required</option>
+              <option value="124">CS — 124 credits required</option>
+            </select>
+            <div class="hint">Official curriculum: <a id="programLink" href="https://www.bracu.ac.bd/avilable-program/bachelor-science-computer-science-engineering-cse" target="_blank" rel="noopener noreferrer">BRACU CSE program page ↗</a></div>
           </div>
+          <div class="field">
+            <label for="priorCgpa">Previous CGPA</label>
+            <input type="number" id="priorCgpa" step="0.01" min="0" max="4" placeholder="e.g. 3.42">
+          </div>
+          <div class="field">
+            <label for="priorCredits">Previously Completed Credits</label>
+            <input type="number" id="priorCredits" step="0.5" min="0" max="400" placeholder="e.g. 60">
+          </div>
+          <div class="hint">Enter the CGPA and credits you completed before the courses listed below. Leave both blank to build your CGPA from scratch using only your Course History.</div>
+          <div class="data-check" id="dataCheck" role="status" aria-live="polite" hidden></div>
+        </div>
+      <div class="panel cgpa-progress-panel">
+          <h2>Credit Progress</h2>
+          <div class="progress-summary-line"><div><div class="label">Completed Credits</div><div class="val" id="creditsEarned">0</div></div><div class="progress-track"><div class="progress-fill" id="gradFill" style="width:0%"></div></div><div class="progress-caption"><span id="gradPct">0%</span><span id="gradRemainText">-- credits remaining</span></div></div>
+          <div class="stat-inline"><span>Estimated Courses Remaining <small>(estimate, at 3 credits each)</small></span><strong id="coursesLeft">--</strong></div>
+      </div>
+    </div>
+    <section class="panel sc-panel" id="scGradePanel" aria-labelledby="scGradeTitle">
+      <div class="sc-head"><h2 id="scGradeTitle">Scenario Explorer</h2><span class="sc-chip">Hypothetical &middot; not saved</span></div>
+      <p class="sc-lead">Try grades, credits, a repeat or a proposed semester on a copy of your numbers. Your records are never changed, and scenarios disappear when you reload the page.</p>
+      <div id="scGuide"></div>
+      <div id="scGForm"></div>
+      <div id="scGSteps"></div>
+      <div id="scGResult"></div>
+      <div class="sc-actions"><button type="button" class="btn ghost" id="scGDiscard" hidden>Discard scenario</button></div>
+    </section>
+    <details class="panel ins-panel" id="insightsPanel" open>
+      <summary class="ins-summary"><h2 id="insTitle">Academic Insights</h2><span class="ins-teaser" id="insTeaser"></span></summary>
+      <div class="ins-body" id="insightsBody" aria-labelledby="insTitle"></div>
+    </details>
+    <div class="panel course-table-panel">
+          <div class="section-heading"><h2>Course History</h2></div>
           <table id="courseTable">
             <thead>
               <tr>
@@ -250,47 +284,6 @@
           </div>
 
         </div>
-    <div class="cgpa-settings-row">
-        <div class="panel">
-          <h2>Degree Program</h2>
-          <div class="field">
-            <label for="program">Degree</label>
-            <select id="program">
-              <option value="136">CSE — 136 credits required</option>
-              <option value="124">CS — 124 credits required</option>
-            </select>
-            <div class="hint">Official curriculum: <a id="programLink" href="https://www.bracu.ac.bd/avilable-program/bachelor-science-computer-science-engineering-cse" target="_blank" rel="noopener noreferrer">BRACU CSE program page ↗</a></div>
-          </div>
-          <div class="field">
-            <label for="priorCgpa">Previous CGPA</label>
-            <input type="number" id="priorCgpa" step="0.01" min="0" max="4" placeholder="e.g. 3.42">
-          </div>
-          <div class="field">
-            <label for="priorCredits">Previously Completed Credits</label>
-            <input type="number" id="priorCredits" step="0.5" min="0" max="400" placeholder="e.g. 60">
-          </div>
-          <div class="hint">Enter the CGPA and credits you completed before the courses in your Course History. Leave both blank to build your CGPA from scratch using only your Course History.</div>
-          <div class="data-check" id="dataCheck" role="status" aria-live="polite" hidden></div>
-        </div>
-      <div class="panel cgpa-progress-panel">
-          <h2>Credit Progress</h2>
-          <div class="progress-summary-line"><div><div class="label">Completed Credits</div><div class="val" id="creditsEarned">0</div></div><div class="progress-track"><div class="progress-fill" id="gradFill" style="width:0%"></div></div><div class="progress-caption"><span id="gradPct">0%</span><span id="gradRemainText">-- credits remaining</span></div></div>
-          <div class="stat-inline"><span>Estimated Courses Remaining <small>(estimate, at 3 credits each)</small></span><strong id="coursesLeft">--</strong></div>
-      </div>
-    </div>
-    <section class="panel sc-panel" id="scGradePanel" aria-labelledby="scGradeTitle">
-      <div class="sc-head"><h2 id="scGradeTitle">Scenario Explorer</h2><span class="sc-chip">Hypothetical &middot; not saved</span></div>
-      <p class="sc-lead">Try grades, credits, a repeat or a proposed semester on a copy of your numbers. Your records are never changed, and scenarios disappear when you reload the page.</p>
-      <div id="scGuide"></div>
-      <div id="scGForm"></div>
-      <div id="scGSteps"></div>
-      <div id="scGResult"></div>
-      <div class="sc-actions"><button type="button" class="btn ghost" id="scGDiscard" hidden>Discard scenario</button></div>
-    </section>
-    <details class="panel ins-panel" id="insightsPanel" open>
-      <summary class="ins-summary"><h2 id="insTitle">Academic Insights</h2><span class="ins-teaser" id="insTeaser"></span></summary>
-      <div class="ins-body" id="insightsBody" aria-labelledby="insTitle"></div>
-    </details>
   </div>
 
   <div id="page-planner" class="page-section">
@@ -352,7 +345,6 @@
       <button class="btn" type="button" id="dlAddBtn">+ New Deadline</button>
       <button class="btn ghost dl-settings-btn" id="dlSetBtn" type="button"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>Settings</button>
     </div>
-    <div class="dl-viz" id="dlViz" hidden></div>
     <div class="grid dl-single">
       <div hidden><div class="panel" id="dlSummary"></div></div>
       <div><div class="panel"><div id="dlToolbar"></div><div id="dlContent"></div></div></div>
@@ -372,16 +364,13 @@
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="rubber-segment.js?v=c825fcf7"></script>
-<script src="comet-dial.js?v=066576af"></script>
-<script src="stroke-text.js?v=7bd61e23"></script>
 <script src="focus-restore.js?v=d09ffbc3"></script>
-<script src="curriculum-data.js?v=42ff7f24"></script>
-<script src="brand-voice.js?v=fce6cc69"></script>
+<script src="curriculum-data.js?v=5143040a"></script>
+<script src="brand-voice.js?v=fa0e6ec4"></script>
 <script src="integrity-core.js?v=d08d88b3"></script>
 <script src="persistence-core.js?v=8ea9d1f0"></script>
+<script src="migration-core.js?v=2cf9e231"></script>
 <script src="preferences-core.js?v=840ece4c"></script>
 <script src="progress-core.js?v=bcb70528"></script>
 <script src="preferences.js?v=9da55b1b"></script>
@@ -390,12 +379,13 @@
 <script src="dashboard-core.js?v=59de74a4"></script>
 <script src="dashboard.js?v=c6bb925b"></script>
 <script src="onboarding.js?v=5a346f6d"></script>
-<script src="plan-core.js?v=2f019ec8"></script>
+<script src="plan-core.js?v=a2c25313"></script>
 <script src="scenario-core.js?v=4e504059"></script>
 <script src="scenario-view.js?v=032b576e"></script>
 <script src="insights-core.js?v=1bf496f9"></script>
-<script src="insights-view.js?v=c4cf2f8b"></script>
-<script src="plan-view.js?v=2bf800d7"></script>
-<script src="app.js?v=fb240774"></script>
+<script src="insights-view.js?v=76f0bc36"></script>
+<script src="plan-view.js?v=47785cfb"></script>
+<script src="migration.js?v=553edfe4"></script>
+<script src="app.js?v=19c851dd"></script>
 </body>
 </html>

@@ -282,7 +282,7 @@ function pctx({ program = 'CSE', completed = [], sems = {}, current = 4, prior =
 const DONE = ['CSE110', 'CSE111', 'ENG101', 'MAT110', 'PHY111', 'CSE220'];
 
 describe('plan scenarios: leaving out and moving courses', () => {
-  const base = () => pctx({ completed: DONE, sems: { 4: ['CSE230', 'CSE260'], 5: ['CSE221', 'CSE250', 'CSE331'], 6: ['CSE320'] } });
+  const base = () => pctx({ completed: DONE, sems: { 4: ['CSE230', 'CSE260'], 5: ['CSE221', 'CSE250', 'CSE331'], 6: ['CSE370'] } });
   it('leaving a course out lowers what is planned and raises what is not planned yet, by its credits', () => {
     const r = S.planScenario(base(), { edits: [{ type: 'leave-out', id: 'CSE250' }] });
     const row = id => r.rows.find(x => x.id === id);
@@ -294,7 +294,7 @@ describe('plan scenarios: leaving out and moving courses', () => {
   });
   it('the saved plan is untouched, even when frozen', () => {
     const c = deepFreeze(base());
-    expect(() => S.planScenario(c, deepFreeze({ edits: [{ type: 'leave-out', id: 'CSE250' }, { type: 'move', id: 'CSE320', toSemId: 's5' }] }))).not.toThrow();
+    expect(() => S.planScenario(c, deepFreeze({ edits: [{ type: 'leave-out', id: 'CSE250' }, { type: 'move', id: 'CSE370', toSemId: 's5' }] }))).not.toThrow();
   });
   it('postponing a course moves it and keeps the credits planned the same', () => {
     const r = S.planScenario(base(), { edits: [{ type: 'move', id: 'CSE250', toSemId: 's6' }] });
@@ -304,27 +304,27 @@ describe('plan scenarios: leaving out and moving courses', () => {
     expect(r.changes[0].text).toBe('Move CSE250 from Semester 5 to Semester 6.');
   });
   it('postponing a course that something later needs is refused, with the roadmap\'s own reason', () => {
-    const r = S.planScenario(base(), { edits: [{ type: 'move', id: 'CSE221', toSemId: 's6' }] });    // CSE320 (sem 6) needs CSE221
+    const r = S.planScenario(base(), { edits: [{ type: 'move', id: 'CSE221', toSemId: 's6' }] });    // CSE370 (sem 6) needs CSE221
     expect(r.problems[0].reason).toBe('blocked');
-    expect(r.problems[0].message).toContain('CSE320');
+    expect(r.problems[0].message).toContain('CSE370');
     expect(r.active).toBe(false);
   });
   it('leaving out a prerequisite makes the course that needs it show a new warning', () => {
     const r = S.planScenario(base(), { edits: [{ type: 'leave-out', id: 'CSE221' }] });
-    expect(r.newIssues.some(i => i.type === 'prereq-unverified' && i.code === 'CSE320' && i.prereq === 'CSE221')).toBe(true);
+    expect(r.newIssues.some(i => i.type === 'prereq-unverified' && i.code === 'CSE370' && i.prereq === 'CSE221')).toBe(true);
   });
   it('a plan problem that the change removes is listed as resolved, and nothing new appears', () => {
-    const c = pctx({ completed: DONE, sems: { 5: ['CSE320'], 6: ['CSE221'], 7: [] } });                // CSE320 is planned before its prerequisite CSE221
-    expect(P.buildModel(c).issues.some(i => i.type === 'prereq-order' && i.code === 'CSE320')).toBe(true);
-    const r = S.planScenario(c, { edits: [{ type: 'move', id: 'CSE320', toSemId: 's7' }] });
+    const c = pctx({ completed: DONE, sems: { 5: ['CSE370'], 6: ['CSE221'], 7: [] } });                // CSE370 is planned before its prerequisite CSE221
+    expect(P.buildModel(c).issues.some(i => i.type === 'prereq-order' && i.code === 'CSE370')).toBe(true);
+    const r = S.planScenario(c, { edits: [{ type: 'move', id: 'CSE370', toSemId: 's7' }] });
     expect(r.problems).toEqual([]);
-    expect(r.resolvedIssues.some(i => i.type === 'prereq-order' && i.code === 'CSE320')).toBe(true);
+    expect(r.resolvedIssues.some(i => i.type === 'prereq-order' && i.code === 'CSE370')).toBe(true);
     expect(r.newIssues.some(i => i.severity === 'error')).toBe(false);
     expect(r.scenario.issueCounts.error).toBe(0);
   });
   it('a semester that is full refuses another course', () => {
-    const c = pctx({ completed: DONE, sems: { 5: ['CSE221', 'CSE230', 'CSE250', 'CSE260', 'CSE331'], 6: ['CSE320'] } });
-    const r = S.planScenario(c, { edits: [{ type: 'move', id: 'CSE320', toSemId: 's5' }] });
+    const c = pctx({ completed: DONE, sems: { 5: ['CSE221', 'CSE230', 'CSE250', 'CSE260', 'CSE331'], 6: ['CSE370'] } });
+    const r = S.planScenario(c, { edits: [{ type: 'move', id: 'CSE370', toSemId: 's5' }] });
     expect(r.problems[0].reason).toBe('full');
   });
   it('earlier semesters are history: nothing can be moved into or out of them', () => {
@@ -409,17 +409,18 @@ describe('prerequisite chains', () => {
   it('lists what is done and what is still needed, in an order where each follows its prerequisites', () => {
     const r = S.prerequisiteChain(pctx({ completed: ['CSE110'], sems: {} }), 'CSE221');
     expect(r.ok).toBe(true);
-    expect(r.nodes.map(n => [n.code, n.state])).toEqual([['CSE221', 'not-planned'], ['CSE220', 'not-planned'], ['CSE111', 'not-planned'], ['CSE110', 'done']]);
-    expect(r.order.map(n => n.code)).toEqual(['CSE111', 'CSE220']);
+    expect(r.nodes.map(n => [n.code, n.state])).toEqual([['CSE221', 'not-planned'], ['CSE220', 'not-planned'], ['CSE230', 'not-planned'], ['CSE110', 'done'], ['CSE111', 'not-planned']]);   // CSE220 needs CSE111 and CSE230
+    expect(r.order.map(n => n.code)).toEqual(['CSE111', 'CSE230', 'CSE220']);
   });
   it('the earliest semester counts one semester per step, never before the next semester', () => {
     const r = S.prerequisiteChain(pctx({ completed: ['CSE110'], current: 4 }), 'CSE221');
     expect(r.nodes.find(n => n.code === 'CSE111').earliest).toBe(5);
-    expect(r.nodes.find(n => n.code === 'CSE220').earliest).toBe(6);
-    expect(r.earliestSemester).toBe(7);
+    expect(r.nodes.find(n => n.code === 'CSE230').earliest).toBe(6);       // needs CSE111
+    expect(r.nodes.find(n => n.code === 'CSE220').earliest).toBe(7);       // needs CSE111 and CSE230
+    expect(r.earliestSemester).toBe(8);
   });
   it('a planned prerequisite shows its semester and moves the earliest semester accordingly', () => {
-    const r = S.prerequisiteChain(pctx({ completed: ['CSE110', 'CSE111'], sems: { 5: ['CSE220'] }, current: 4 }), 'CSE221');
+    const r = S.prerequisiteChain(pctx({ completed: ['CSE110', 'CSE111', 'CSE230'], sems: { 5: ['CSE220'] }, current: 4 }), 'CSE221');
     expect(r.nodes.find(n => n.code === 'CSE220')).toMatchObject({ state: 'planned', semester: 5 });
     expect(r.earliestSemester).toBe(6);
   });
@@ -497,11 +498,11 @@ describe('guidance: purposeful, specific, and only when the records point to it'
     expect(g.cgpa[0].preset).toEqual({ kind: 'proposed', code: 'CSE250', credits: 3 });
   });
   it('examine an arrangement: a prerequisite order error opens a move for that course', () => {
-    const plan = P.buildModel(pctx({ completed: DONE, sems: { 5: ['CSE320'], 6: ['CSE221'] } }));
+    const plan = P.buildModel(pctx({ completed: DONE, sems: { 5: ['CSE370'], 6: ['CSE221'] } }));
     const g = S.buildGuidance({ plan, invalid: [], ungradedCurrent: [] });
     const a = g.planner.find(x => x.kind === 'examine-arrangement');
-    expect(a.evidence).toBe('CSE320 is planned in Semester 5, but its prerequisite CSE221 is planned in Semester 6.');
-    expect(a.preset).toEqual({ type: 'move', id: 'CSE320' }); expect(a.tool).toBe('plan');
+    expect(a.evidence).toBe('CSE370 is planned in Semester 5, but its prerequisite CSE221 is planned in Semester 6.');
+    expect(a.preset).toEqual({ type: 'move', id: 'CSE370' }); expect(a.tool).toBe('plan');
   });
   it('a heavy semester opens "leave a course out" for that semester and says it is credits, not difficulty', () => {
     const plan = P.buildModel(pctx({ completed: DONE, sems: { 5: ['CSE221', 'CSE230', 'CSE250', 'CSE260', 'CSE331'] } }));
@@ -519,7 +520,7 @@ describe('guidance: purposeful, specific, and only when the records point to it'
     expect(a.evidence).toMatch(/^\d+ compulsory courses \(\d+ credits\) are not completed and not placed in any semester\./); expect(a.evidence).toContain('before Gradacus');
   });
   it('is ordered by purpose, capped per page, and has no duplicate ids', () => {
-    const plan = P.buildModel(pctx({ completed: DONE, sems: { 5: ['CSE320', 'CSE422', 'CSE230', 'CSE250', 'CSE260'], 6: ['CSE221'], 8: ['CSE331'] } }));
+    const plan = P.buildModel(pctx({ completed: DONE, sems: { 5: ['CSE370', 'CSE422', 'CSE230', 'CSE250', 'CSE260'], 6: ['CSE221'], 8: ['CSE331'] } }));
     const g = S.buildGuidance({ plan, invalid: [{ id: 'a', code: 'X' }], priorProblem: 'incomplete', ungradedCurrent: [{ id: 'u', code: 'U1' }] }, { perPage: 3 });
     expect(g.planner.length).toBeLessThanOrEqual(3); expect(g.cgpa.length).toBeLessThanOrEqual(3);
     const rank = { 'review-record': 0, 'explore-grades': 1, 'examine-arrangement': 2, 'review-prerequisite': 3, 'check-requirements': 4 };
@@ -527,7 +528,7 @@ describe('guidance: purposeful, specific, and only when the records point to it'
     expect(new Set(g.all.map(a => a.id)).size).toBe(g.all.length);
   });
   it('every action has a title, specific evidence and a tool; none is motivational or pressuring', () => {
-    const plan = P.buildModel(pctx({ completed: DONE, sems: { 5: ['CSE320', 'CSE422', 'CSE230', 'CSE250', 'CSE260'], 6: ['CSE221'], 8: ['CSE331'] } }));
+    const plan = P.buildModel(pctx({ completed: DONE, sems: { 5: ['CSE370', 'CSE422', 'CSE230', 'CSE250', 'CSE260'], 6: ['CSE221'], 8: ['CSE331'] } }));
     const g = S.buildGuidance({ plan, invalid: [{ id: 'a', code: 'X' }], priorProblem: 'incomplete', ungradedCurrent: [{ id: 'u', code: 'U1' }] });
     expect(g.all.length).toBeGreaterThanOrEqual(5);
     const banned = /\b(great|amazing|keep (it )?up|you can|you got|proud|don'?t give up|stay on track|behind|hurry|deadline|urgent|must|should|need to|catch up|falling|failing|struggl\w*|improve\w*|goal|streak)\b/i;

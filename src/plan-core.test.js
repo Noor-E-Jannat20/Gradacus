@@ -52,7 +52,7 @@ describe('credits: completed, in progress, planned, projected stay separate', ()
     expect(m.issues.some(i => i.type === 'already-completed' && i.code === 'CSE111')).toBe(true);
   });
   it('courses in earlier semesters are history: not planned, flagged only when no grade is recorded', () => {
-    const m = P.buildModel(ctxFor({ completed: ['CSE110'], sems: { 2: ['CSE110', 'CSE111'], 5: ['CSE220'] }, current: 4 }));
+    const m = P.buildModel(ctxFor({ completed: ['CSE110', 'CSE230'], sems: { 2: ['CSE110', 'CSE111'], 5: ['CSE220'] }, current: 4 }));    // CSE220 needs CSE111 and CSE230
     expect(m.credits.planned).toBe(3);
     expect(m.issues.filter(i => i.type === 'past-unrecorded').map(i => i.code)).toEqual(['CSE111']);
     expect(m.issues.some(i => i.type === 'prereq-order' || i.type === 'prereq-unverified')).toBe(false);
@@ -85,7 +85,8 @@ describe('prerequisites are read from the curriculum data and never invented', (
     expect(P.prereqStates(c, 'CSE111', 5).items.map(i => i.state)).toEqual(['done']);
     expect(P.prereqStates(c, 'CSE221', 6).items.map(i => i.state)).toEqual(['planned']);
     expect(P.prereqStates(c, 'CSE221', 5).items.map(i => i.state)).toEqual(['late']);
-    expect(P.prereqStates(c, 'CSE330', 7).items.map(i => i.state)).toEqual(['missing', 'planned']);
+    const c2 = ctxFor({ completed: ['CSE110'], sems: { 3: ['CSE230'], 5: ['CSE220'] }, current: 2 });          // CSE220 needs CSE111 (not placed) and CSE230 (planned)
+    expect(P.prereqStates(c2, 'CSE220', 5).items.map(i => i.state)).toEqual(['missing', 'planned']);
   });
   it('an empty list means "none listed", and a custom course with no list is "not known", not "none"', () => {
     const c = ctxFor({ customs: { CUST_1: { code: 'XYZ1', name: 'Own course', credits: 3, isCustom: true } } });
@@ -255,7 +256,7 @@ describe('incomplete planning information is highlighted, not hidden', () => {
 
 describe('what could I plan next', () => {
   it('suggests only courses whose listed prerequisites are completed or being taken now', () => {
-    const m = P.buildModel(ctxFor({ completed: ['CSE110', 'ENG101', 'MAT110'], sems: { 4: ['CSE111'], 5: [] }, current: 4 }));
+    const m = P.buildModel(ctxFor({ completed: ['CSE110', 'ENG101', 'MAT110', 'CSE230'], sems: { 4: ['CSE111'], 5: [] }, current: 4 }));
     const codes = m.suggestions.map(s => s.code);
     expect(codes).toContain('CSE220');            // CSE111 is in progress
     expect(codes).toContain('ENG102');            // ENG101 completed
@@ -264,7 +265,7 @@ describe('what could I plan next', () => {
     expect(codes).not.toContain('CSE111');        // already placed
   });
   it('ranks by how many courses a course unlocks (from the data), not by an assumed order', () => {
-    const m = P.buildModel(ctxFor({ completed: ['CSE110', 'CSE111', 'ENG101', 'MAT110'], sems: { 5: [] }, current: 4 }));
+    const m = P.buildModel(ctxFor({ completed: ['CSE110', 'CSE111', 'CSE230', 'ENG101', 'MAT110'], sems: { 5: [] }, current: 4 }));
     const u = m.suggestions.map(s => s.unlocks);
     expect(u).toEqual(u.slice().sort((a, b) => b - a));
     expect(m.suggestions[0].code).toBe('CSE220');

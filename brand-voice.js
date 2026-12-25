@@ -150,7 +150,7 @@
     adoptPending: 'Adding your records from this device to your account. They stay on this device until your account confirms it has them.',
     adoptSaved: 'Your records from this device have been added to your account.',
     adoptFailed: 'We couldn’t add your records from this device to your account yet. They are still saved on this device, and we’ll keep trying while this page is open.',
-    keptSeparate: 'This account already has saved records, so the records on this device were left as they are and not added. They remain on this device.',
+    keptSeparate: 'This account already has saved records, so the records on this device were left as they are and not added. They remain on this device, and you can review them in Settings.',
     guestUnreadable: 'We found records on this device that we couldn’t read. A copy has been kept aside so nothing is lost.',
     // Saved records exist but this version cannot read them. app.js blocks every save in this state.
     unreadableBanner: 'Your saved records are in a form this version can’t read, so saving is paused and they have not been changed. Please contact the site owner before making changes.',

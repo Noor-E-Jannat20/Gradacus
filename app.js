@@ -2087,7 +2087,7 @@ function renderPlannerSummary(){
     gradedCount: rmGradedCount(), priorCredits: Integrity.effectivePrior(state).usable ? Integrity.effectivePrior(state).credits : 0,
     programMismatch: String(state.program) !== expected
       ? `The CGPA page is set to the ${state.program}-credit degree, but this roadmap uses ${state.planner.program} (${expected} credits). Figures here follow the roadmap's program.` : '',
-    dataNote: meta.version ? `Curriculum data: version ${meta.version}, compiled from public BRACU pages. Confirm with advising.` : ''
+    dataNote: meta.version ? `Curriculum data: version ${meta.version}, compiled from public BRACU pages${meta.verification && meta.verification.checkedOn ? `; some prerequisites were re-checked against the department catalogue on ${meta.verification.checkedOn}, others have not been checked` : ''}. Confirm with advising.` : ''
   });
 }
 
@@ -2516,7 +2516,7 @@ async function enterApp(user){
   if (window.dlRender) dlRender();
   if (window.gradacusProfile) window.gradacusProfile.enter({ mode:'user' });
   if (draftConflict) openSyncChoice({ remote: draftConflict.remote, localJson: draftConflict.localJson, reason: 'draft' });
-  if (plan === 'keep-separate') showToast(Voice.SAVE.keptSeparate);
+  if (plan === 'keep-separate'){ if (!(window.gradacusMigration && window.gradacusMigration.offer())) showToast(Voice.SAVE.keptSeparate); }   // Cycle 14: the review dialog says it; the toast is only for when it is not opened (already reviewed)
   if (plan === 'already-synced') showToast(Voice.SAVE.alreadyAdopted);
   announceGuestRecovery();
 }
@@ -2679,66 +2679,6 @@ function items(){
 /* ---------- rendering ---------- */
 let sortOpen = false;
 function render(){ if (!state.deadlines) return; ensure(); if (D().prefs.view === 'timeline') D().prefs.view = 'list'; renderToolbar(); renderContent(); if (window.tbRefresh) window.tbRefresh(); }
-
-/* ---------- visual insights ---------- */
-function renderViz(){
-  const el = $('dlViz'); if (!el) return;
-  const now = Date.now(), items = D().items, act = items.filter(i => !i.completedAt);
-  if (!items.length){ el.innerHTML = ''; return; }
-  const DAYS = 7, today = sod(new Date());
-
-  /* 1. next-7-days workload (line chart: deadlines due per day) */
-  const over = act.filter(i => +due(i) < now).length;
-  const cols = [];
-  for (let k = 0; k < DAYS; k++){
-    const d = new Date(+today + k*DAY), key = dstr(d);
-    const its = act.filter(i => +due(i) >= now && dstr(due(i)) === key);
-    cols.push({ d, key, its });
-  }
-  const mx = Math.max(3, ...cols.map(c => c.its.length));
-  const nextN = cols.reduce((s, c) => s + c.its.length, 0);
-  const px = k => (k + .5) / DAYS * 100, py = n => 8 + (1 - n / mx) * 84;       /* shared % mapping for svg + html layers */
-  const P = cols.map((c, k) => [px(k) * 7, py(c.its.length)]);                    /* svg is 700 x 100 */
-  let path = `M${P[0][0]} ${P[0][1]}`;
-  for (let k = 1; k < P.length; k++){ const mxp = (P[k-1][0] + P[k][0]) / 2; path += ` C${mxp} ${P[k-1][1]} ${mxp} ${P[k][1]} ${P[k][0]} ${P[k][1]}`; }
-  const area = `${path} L${P[P.length-1][0]} 100 L${P[0][0]} 100 Z`;
-  const grid = [0, 1, 2, 3].map(g => `<line x1="0" x2="700" y1="${py(mx * g / 3)}" y2="${py(mx * g / 3)}"/>`).join('');
-  const tip = c => `${fmtDay(c.d, 'long', 'short')}: ${c.its.length} due` + (c.its.length ? ' - ' + c.its.map(i => i.title).join(', ') : '');
-  const lineChart = `<div class="vz-line">
-      <svg viewBox="0 0 700 100" preserveAspectRatio="none" aria-hidden="true">
-        <defs><linearGradient id="vzArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sb)" stop-opacity=".35"/><stop offset="1" style="stop-color:var(--sb)" stop-opacity="0"/></linearGradient>
-          <linearGradient id="vzStroke" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:var(--sb)"/><stop offset="1" style="stop-color:var(--sb-hi)"/></linearGradient></defs>
-        <g class="vz-grid">${grid}</g><path d="${area}" fill="url(#vzArea)"/><path d="${path}" class="vz-ln" stroke="url(#vzStroke)"/></svg>
-      ${cols.map((c, k) => `<button type="button" class="vz-pt ${k === 0 ? 'vz-today' : ''}" data-vday="${c.key}" title="${esc(tip(c))}" style="left:${px(k)}%;top:${py(c.its.length)}%"><span>${c.its.length}</span></button>`).join('')}
-    </div>
-    <div class="vz-xl">${cols.map((c, k) => `<div class="${k === 0 ? 'vz-today' : ''}"><b>${c.d.getDate()}</b><small>${k === 0 ? 'today' : WD[c.d.getDay()]}</small></div>`).join('')}</div>`;
-
-  /* 2. status breakdown */
-  const done = items.filter(i => i.completedAt);
-  const onTime = done.filter(i => +new Date(i.completedAt) <= +due(i)).length, late = done.length - onTime;
-  const started = act.filter(i => +due(i) >= now && prog(i) > 0).length;
-  const notStarted = act.filter(i => +due(i) >= now && prog(i) === 0).length;
-  const st = [['Done on time', onTime, 'var(--ok)'], ['Done late', late, 'var(--med)'], ['In progress', started, 'var(--sb)'], ['Not started', notStarted, 'var(--lo)'], ['Overdue', over, 'var(--hi)']].filter(s => s[1] > 0);
-  const all = st.reduce((s, x) => s + x[1], 0) || 1;
-  const pct = done.length ? Math.round(onTime / done.length * 100) : null;
-  // Plain facts about what the student has finished. No run lengths, no "best", nothing that rewards or
-  // punishes a day without activity (Cycle 7).
-  const latest = done.slice().sort((a, b) => +new Date(b.completedAt) - +new Date(a.completedAt))[0];
-  const lc = latest && course(latest.courseId);
-  const completedHtml = done.length
-    ? `<div class="vz-stat"><b>${done.length}</b><span>deadline${done.length === 1 ? '' : 's'} completed</span></div>
-       <div class="vz-last"><small>Most recent</small><b>${esc(latest.title || 'Untitled deadline')}</b><span>${lc ? esc(lc.code) + ' · ' : ''}${esc(fmtDate(new Date(latest.completedAt)))}</span></div>`
-    : `<div class="vz-empty">Deadlines you complete will be listed here, whenever you get to them.</div>`;
-
-  el.innerHTML = `<div class="panel vz-wide"><h2><span class="dot"></span>Next ${DAYS} days</h2>
-      <div class="vz-sub">${nextN} due${over ? ` · <b>${over} overdue</b>` : ''} · click a day to open it in the calendar</div>
-      ${lineChart}</div>
-    <div class="panel"><h2><span class="dot"></span>Completed</h2>${completedHtml}</div>
-    <div class="panel"><h2><span class="dot"></span>Status</h2>
-      <div class="vz-stat"><b>${pct === null ? '—' : pct + '%'}</b><span>completed on time</span></div>
-      <div class="vz-seg">${st.map(s => `<i style="flex:${s[1]};background:${s[2]}" title="${s[0]}: ${s[1]}"></i>`).join('')}</div>
-      <div class="vz-legend">${st.map(s => `<div><i style="background:${s[2]}"></i><span>${s[0]}</span><b>${s[1]}</b></div>`).join('')}</div></div>`;
-}
 
 function renderSummary(){
   const now = Date.now(), P = D().prefs;
@@ -3094,6 +3034,7 @@ function openSettings(){
       <p class="px-hint">${isGuest ? 'Guest records are stored only in this browser, on this device. Clearing browser data, or opening Gradacus on another device or browser, means they are not there. Create an account to keep them safe across devices.' : 'Your records are saved to your account and follow you to other devices. The saving status at the top tells you whether the latest changes are confirmed.'}</p>
       <p class="px-hint">The download is one file with your courses, grades, roadmap, deadlines, preferences and profile. It does not contain your password.</p>
       <button type="button" class="btn small" data-export>Download my records</button>
+      ${window.gradacusMigration ? window.gradacusMigration.settingsHtml() : ''}
       <fieldset class="px-group px-danger"><legend>${isGuest ? 'Remove records from this device' : 'Delete account'}</legend>
         ${isGuest
           ? '<p class="px-hint">Permanently removes the guest records stored in this browser. This cannot be undone. Download a copy first if you want one.</p><button type="button" class="btn small ghost" data-delguest>Remove records from this device</button>'
@@ -3244,12 +3185,6 @@ function init(){
   };
   document.addEventListener('click', e => { if (sortOpen && !e.target.closest('.dl-sortwrap')){ sortOpen = false; if (state.deadlines) renderToolbar(); } });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && sortOpen){ sortOpen = false; renderToolbar(); } });
-  $('dlViz').onclick = e => {
-    const c = e.target.closest('[data-vday]'); if (!c) return;
-    calSel = c.dataset.vday; calMonth = new Date(calSel + 'T00:00'); calMonth.setDate(1);
-    D().prefs.view = 'calendar'; saveState(); render();
-    $('dlContent').scrollIntoView({ behavior: smoothBehavior(), block:'start' });
-  };
   $('dlContent').onclick = e => {
     const del = e.target.closest('[data-del]');
     if (del){ e.stopPropagation(); if (!armed(del)) return; D().items = D().items.filter(o => o.id !== del.dataset.del); commit(); showToast('Deadline deleted.'); return; }
@@ -3600,12 +3535,3 @@ init();
   const _dl = window.dlRender; window.dlRender = function(){ _dl(); window.tbRefresh(); };
   window.tbRefresh();
 })();
-
-// CGPA page: shortcuts from Course History to the sections below it.
-document.querySelectorAll('[data-jump]').forEach(btn => btn.addEventListener('click', () => {
-  const target = document.getElementById(btn.dataset.jump);
-  if (!target) return;
-  if (target.tagName === 'DETAILS') target.open = true;
-  target.scrollIntoView({ block: 'start' });
-  if (target.tagName === 'INPUT') target.focus({ preventScroll: true });
-}));

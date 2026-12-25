@@ -208,7 +208,7 @@
         return {
           id, key, code: info ? info.code : id, name: info ? info.name : '', credits,
           lab: !!(info && info.lab), project: !!(info && info.project), isCustom: !!(info && info.isCustom),
-          completed: isDone, known: !!info, counts, prereqsKnown: ps.known, prereqs: ps.items
+          completed: isDone, known: !!info, counts, prereqsKnown: ps.known, prereqsConfirmedNone: !!(info && info.prereqsConfirmedNone && ps.items.length === 0), prereqs: ps.items
         };
       });
 

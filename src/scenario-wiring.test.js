@@ -60,10 +60,10 @@ describe('the modules are pure', () => {
 describe('placement and structure', () => {
   const cg = html.slice(html.indexOf('id="page-cgpa"'), html.indexOf('id="page-planner"'));
   const pl = html.slice(html.indexOf('id="page-planner"'), html.indexOf('id="page-deadlines"'));
-  it('the Scenario Explorer is on the CGPA page below Course History and above Insights', () => {
+  it('the Scenario Explorer is on the CGPA page above Insights and Course History', () => {
     expect(cg.indexOf('id="scGradePanel"')).toBeGreaterThan(-1);
     expect(cg.indexOf('id="scGradePanel"')).toBeLessThan(cg.indexOf('id="insightsPanel"'));
-    expect(cg.indexOf('id="scGradePanel"')).toBeGreaterThan(cg.indexOf('course-table-panel'));
+    expect(cg.indexOf('id="scGradePanel"')).toBeLessThan(cg.indexOf('course-table-panel'));
   });
   it('Plan Scenarios is on the Degree Roadmap page', () => { expect(pl).toContain('id="scPlanPanel"'); });
   it('both panels are labelled as hypothetical and not saved in their header', () => {

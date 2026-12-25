@@ -149,6 +149,7 @@
   const PQ_LABEL = { done: 'done', planned: 'planned', late: 'needed first', missing: 'not recorded' };
   function prereqChipsHtml(course) {
     if (!course.prereqsKnown) return `<span class="rm-pq note" title="Prerequisites for a custom course are not entered">Prerequisites not entered</span>`;
+    if (!course.prereqs.length && course.prereqsConfirmedNone) return `<span class="rm-pq note" title="The department's course catalogue states that this course has no prerequisites.">No prerequisites (department catalogue)</span>`;
     if (!course.prereqs.length) return `<span class="rm-pq note" title="The curriculum data lists none. That is not a guarantee that none exist.">No prerequisites listed</span>`;
     return course.prereqs.map(p => `<span class="rm-pq ${esc(p.state)}" title="${esc(p.name || p.code)}">${esc(p.code)} · ${esc(PQ_LABEL[p.state])}${p.semester ? ` (Sem ${p.semester})` : ''}</span>`).join('');
   }

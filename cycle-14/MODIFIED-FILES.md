@@ -1,0 +1,5 @@
+# Modified-file report (against the Cycle 13 deliverable, v17)
+**Modified:** `README.md`, `app.js`, `brand-voice.js`, `index.html`, `plan-core.js`, `plan-view.js`, `styles.css`, `src/data/curriculum.json`, `curriculum-data.js` (generated), `src/plan-core.test.js`, `src/scenario-core.test.js`.
+**Added:** `migration-core.js`, `migration.js`, `src/migration-core.test.js`, `src/cycle14-wiring.test.js`, `scripts/css-audit.mjs`, `scripts/css-dead-decls.mjs`, `scripts/css-remove-selectors.mjs`, `CYCLE-14-NOTES.md`, `cycle-14/` (reports, tools, tests, screenshots, logs).
+**Removed (proven obsolete, see TECH-DEBT-REPORT.md):** `comet-dial.js`, `stroke-text.js`, `src/cgpa.js`, `src/firebase.js`, `src/refresh.js`, `src/state.js`, `src/ui.js`, `src/util/escape.js`; in `app.js` the unreachable `renderViz()` and its click handler; in `index.html` `#dbDial`, `#dlViz` and the GSAP, ScrollTrigger, stroke-text and comet-dial script tags.
+**Unchanged:** `firestore.rules`, `firebase.json`, `rules-test/`, `persistence-core.js`, `integrity-core.js`, all earlier cycles' folders.
