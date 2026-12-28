@@ -1,0 +1,146 @@
+/* =====================================================================
+   Gradacus landing page (Cycle 15). Follows the supplied Gradacus_Landing_Page.html.
+
+   The page is a hand-composed canvas (pencil, rule, wordmark, tagline, books) that is scaled as one piece to fit the window.
+   Two canvases exist so the composition is never shrunk to an unreadable size: a landscape one (1366 x 768, exactly the
+   supplied design) and a portrait one (700 x 1460, the same pieces re-stacked) for tall screens. landing.js picks one and sets
+   --s, the scale.
+
+   Buttons and the sign-in dialog are NOT scaled with the picture: each action sits at a fixed point on the canvas but is
+   counter-scaled (1 / --s) so that it is always drawn at its real size and stays a comfortable touch target.
+
+   Self-contained: nothing here depends on styles.css (the app's own landing rules were removed from it in Cycle 15).
+   ===================================================================== */
+@font-face{font-family:'Gradacus Pirata';font-style:normal;font-weight:400;font-display:block;src:url(landing/fonts/pirata-one.woff2) format('woff2')}
+@font-face{font-family:'Gradacus Courier';font-style:normal;font-weight:400;font-display:block;src:url(landing/fonts/courier-prime.woff2) format('woff2')}
+
+#authOverlay{
+  --paper:#fef7e4;--maroon:#5d0000;--brown:#764628;--graphite:#634832;--cream:#fffbe9;
+  --lp-display:'Gradacus Pirata','Pirata One',serif;
+  --lp-text:'Gradacus Courier','Courier Prime','Courier New',monospace;
+  position:fixed;inset:0;z-index:20;overflow:hidden;background:var(--paper);color:var(--graphite);
+}
+#authOverlay [hidden]{display:none!important}
+/* styles.css sets font, colour and spacing on every h1/h2/h3 with !important; the landing headings take theirs back */
+#authOverlay .lp-title,#authOverlay .lp-dlg-title,#authOverlay .lp-about h3{font-family:var(--lp-display)!important;color:var(--maroon)!important;letter-spacing:0!important;text-transform:none!important;font-weight:400!important}
+#authOverlay .lp-title .pen{color:var(--cream)!important}
+#authOverlay .lp-field input{font:400 16px/1.3 var(--lp-text)!important;color:#000!important;background:var(--cream)!important;border:2px solid var(--graphite)!important;border-radius:0!important;box-shadow:none!important}
+#authOverlay .lp-field input:focus{border-color:var(--maroon)!important;box-shadow:none!important}
+#authOverlay .lp-field label{font:400 15px/1.3 var(--lp-text)!important;color:var(--graphite)!important;letter-spacing:0!important;text-transform:none!important}
+
+/* ---------- the canvas ---------- */
+#authOverlay .lp-stage{
+  --s:1;
+  position:absolute;left:50%;top:50%;width:1366px;height:768px;margin:-384px 0 0 -683px;
+  transform:scale(var(--s));transform-origin:50% 50%;overflow:hidden;
+  background:var(--paper) url(landing/background.webp) 0 0/1366px 768px no-repeat;
+}
+/* Portrait: anchored to the top and scaled by landing.js. On phones the scale follows the width and the page scrolls if the
+   screen is short; on tablets the whole canvas is fitted to the screen. */
+#authOverlay.lp-portrait{overflow-x:hidden;overflow-y:auto}
+#authOverlay .lp-stage.portrait{
+  top:0;width:700px;height:1460px;margin:0 0 0 -350px;transform-origin:50% 0;
+  background-size:auto 1460px;background-position:50% 0;
+}
+.lp-rule{position:absolute;left:326px;top:135.25px;width:1040px;height:4px;background:var(--graphite)}
+.lp-pencil{position:absolute;left:0;top:0;width:1366px;height:768px;pointer-events:none}
+.lp-sig{position:absolute;left:88px;top:661px;width:225px;height:69px}
+.lp-title{position:absolute;left:0;top:0;margin:0;font:400 169px/1 var(--lp-display);color:var(--maroon);white-space:nowrap}
+.lp-title span{position:absolute;transform-origin:0 0;display:block}
+.lp-title .pen{color:var(--cream)}
+.lp-tagline{position:absolute;left:354.5px;top:420.5px;margin:0;font:400 23.5px/32px var(--lp-text);color:#000;white-space:nowrap}
+.lp-books{position:absolute;left:711px;top:334px;width:552px;height:347px}
+
+.lp-stage.portrait .lp-tagline{font-size:26px;line-height:36px}
+.lp-stage.portrait .lp-books{left:74px;top:765px}
+
+/* ---------- actions ---------- */
+/* k is how many canvas pixels one real pixel is. 1/--s keeps an action at its real size; the caps stop it growing into
+   neighbouring artwork when the picture is small. */
+.lp-act{position:absolute;z-index:3;margin:0;--k:calc(1 / var(--s))}
+.lp-nav{right:30px;bottom:calc(768px - 117px);transform:scale(min(var(--k),1.9));transform-origin:100% 100%}
+.lp-stack{left:354.5px;top:575px;transform:scale(min(var(--k),1.12));transform-origin:0 0;display:flex;flex-direction:column;align-items:flex-start;gap:6px;}
+.lp-stage.portrait .lp-nav{bottom:calc(1460px - 117px)}
+.lp-stage.portrait .lp-stack{left:350px;top:auto;bottom:26px;transform:translateX(-50%) scale(min(var(--k),2.2));transform-origin:50% 100%;align-items:center;text-align:center}
+
+.lp-nav .lp-btn{padding:0 13px}
+.lp-stage.portrait .lp-nav{right:26px;transform:scale(min(var(--k),1.6))}
+.lp-row{display:flex;gap:8px;align-items:center;justify-content:flex-end}
+.lp-btn{
+  font:400 16px/1 var(--lp-text);color:var(--maroon);background:transparent;border:2px solid var(--graphite);border-radius:0;
+  min-height:44px;padding:0 16px;cursor:pointer;white-space:nowrap;letter-spacing:0;
+  transition:background-color .15s,border-color .15s,color .15s;
+}
+.lp-btn:hover{background:var(--cream);border-color:var(--maroon)}
+.lp-btn-solid{background:var(--maroon);border-color:var(--maroon);color:var(--cream)}
+.lp-btn-solid:hover{background:var(--brown);border-color:var(--brown);color:var(--cream)}
+.lp-btn:focus-visible,.lp-link:focus-visible,.lp-close:focus-visible,.lp-dialog a:focus-visible,.lp-dialog button:focus-visible,.lp-dialog input:focus-visible{outline:3px solid var(--maroon);outline-offset:3px}
+.lp-btn-solid:focus-visible{outline-color:var(--brown)}
+.lp-link{font:400 16px/1 var(--lp-text);color:var(--graphite);background:none;border:0;padding:0 2px;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.lp-link:hover{color:var(--maroon)}
+.lp-note,.lp-who{margin:0;font:400 14px/1.4 var(--lp-text);color:var(--graphite);max-width:30ch}
+.lp-who b{font-weight:400;color:var(--maroon);overflow-wrap:anywhere}
+
+/* signed in and returned to the welcome page: Continue / Sign out replace the sign-in buttons */
+#authOverlay.welcome-signed #authOpeners,#authOverlay.welcome-signed #guestBtn,#authOverlay.welcome-signed #guestNote{display:none}
+#authOverlay:not(.welcome-signed) .lp-who{display:none}
+
+/* ---------- dialogs ---------- */
+.lp-dialog{
+  --paper:#fef7e4;--maroon:#5d0000;--brown:#764628;--graphite:#634832;--cream:#fffbe9;
+  --lp-display:'Gradacus Pirata','Pirata One',serif;
+  --lp-text:'Gradacus Courier','Courier Prime','Courier New',monospace;
+  width:min(440px,calc(100vw - 24px));max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);
+  margin:auto;padding:0;border:2px solid var(--graphite);border-radius:0;background:var(--paper);color:var(--graphite);
+  box-shadow:0 18px 50px rgba(60,28,10,.35);overflow:hidden;
+  font:400 16px/1.5 var(--lp-text);
+}
+.lp-dialog.wide{width:min(660px,calc(100vw - 24px))}
+.lp-dialog::backdrop{background:rgba(52,24,8,.58)}
+/* the dialog's spine borrows the pencil's colours */
+.lp-dialog::before{content:'';position:absolute;left:0;top:0;bottom:0;width:18px;background:linear-gradient(90deg,var(--maroon) 0 3px,var(--brown) 3px 15px,var(--maroon) 15px 18px)}
+.lp-dlg{position:relative;max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);overflow-y:auto;padding:30px 28px 26px 46px}
+.lp-close{position:absolute;right:6px;top:6px;width:44px;height:44px;display:grid;place-items:center;background:none;border:0;color:var(--maroon);cursor:pointer;padding:0}
+.lp-close svg{width:20px;height:20px}
+.lp-close:hover{background:var(--cream)}
+.lp-dlg-title{margin:0 40px 4px 0;font:400 44px/1.05 var(--lp-display);color:var(--maroon)}
+.lp-dlg-sub{margin:0 0 20px;font-size:15px;line-height:1.5}
+.lp-dlg-sub b{font-weight:400;color:var(--maroon);display:block;margin-bottom:6px}
+.lp-field{margin:0 0 14px}
+.lp-field label{display:block;margin:0 0 4px;font-size:15px;color:var(--graphite)}
+.lp-field input{
+  display:block;width:100%;min-height:46px;padding:8px 12px;font:400 16px/1.3 var(--lp-text);color:#000;
+  background:var(--cream);border:2px solid var(--graphite);border-radius:0;
+}
+.lp-field input::placeholder{color:#7a6552;opacity:1}
+.lp-field input:focus{border-color:var(--maroon)}
+.lp-dialog .lp-btn{width:100%}
+.lp-error{min-height:1.4em;margin:10px 0 0;font-size:14px;line-height:1.4;color:#8a1c1c}
+.lp-error.ok{color:#2f5d2a}
+.lp-text-btn{font:inherit;font-size:15px;color:var(--maroon);background:none;border:0;padding:0 2px;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.lp-text-btn:hover{color:var(--brown)}
+.lp-forgot{margin:2px 0 0;text-align:center}
+.lp-switch{margin:0;text-align:center;font-size:15px}
+.lp-or{display:flex;align-items:center;gap:12px;margin:12px 0;font-size:14px}
+.lp-or::before,.lp-or::after{content:'';flex:1;height:2px;background:var(--graphite);opacity:.35}
+.lp-guest-note{margin:8px 0 0;text-align:center;font-size:14px}
+
+/* about dialog */
+.lp-about h3{margin:22px 0 4px;font:400 28px/1.1 var(--lp-display);color:var(--maroon)}
+.lp-about p{margin:0 0 10px;font-size:15px}
+.lp-about dl{margin:12px 0 0}
+.lp-about dt{margin:14px 0 0;font-size:16px;color:var(--maroon)}
+.lp-about dt span{color:var(--graphite);font-size:14px}
+.lp-about dd{margin:2px 0 0;font-size:15px}
+.lp-about ol{margin:10px 0 0;padding-left:22px}
+.lp-about li{margin:0 0 10px;font-size:15px}
+.lp-about li b{display:block;font-weight:400;color:var(--maroon)}
+.lp-about .lp-fine{margin-top:22px;padding-top:12px;border-top:2px solid var(--graphite);font-size:13px;line-height:1.5}
+
+@media (prefers-reduced-motion:no-preference){
+  html:not([data-motion="reduced"]) .lp-dialog[open]{animation:lp-in .18s ease-out}
+  html:not([data-motion="reduced"]) .lp-dialog[open]::backdrop{animation:lp-fade .18s ease-out}
+}
+@keyframes lp-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes lp-fade{from{opacity:0}to{opacity:1}}
+@media (max-width:420px){.lp-dlg{padding:26px 18px 22px 36px}.lp-dlg-title{font-size:38px}.lp-dialog::before{width:14px;background:linear-gradient(90deg,var(--maroon) 0 2px,var(--brown) 2px 12px,var(--maroon) 12px 14px)}}

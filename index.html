@@ -4,110 +4,103 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#6b4430">
-<!-- Primary SEO Meta Tags -->
-<title>Gradacus</title>
-<meta name="title" content="Gradacus" />
-<meta name="description" content="Calculate your BRACU CGPA, map out your CSE (136 credits) or CS (124 credits) degree roadmap, check prerequisites, and track academic deadlines with Gradacus." />
-<meta name="keywords" content="Gradacus, BRACU CGPA calculator, BRAC University CSE CGPA calculator, BRACU degree planner, BRACU course roadmap, BRAC University CS curriculum" />
-<meta name="author" content="Noor-E-Jannat" />
-<meta name="robots" content="index, follow" />
-<link rel="canonical" href="https://github.io" />
-
-<!-- Open Graph / Facebook / Messenger / WhatsApp Preview -->
-<meta property="og:type" content="website" />
-<meta property="og:url" content="https://github.io" />
-<meta property="og:site_name" content="Gradacus" />
-<meta property="og:title" content="Gradacus" />
-<meta property="og:description" content="A dedicated academic companion for BRAC University CSE and CS students. Calculate your CGPA, plan upcoming semesters, and track deadlines." />
-<meta property="og:image" content="https://github.io" />
-
-<!-- Twitter / X Preview -->
-<meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:url" content="https://github.io" />
-<meta property="twitter:title" content="Gradacus" />
-<meta property="twitter:description" content="Calculate your BRACU CGPA, plan your CSE/CS degree roadmap, and track academic deadlines." />
-<meta property="twitter:image" content="https://github.io" />
-
-<!-- Structured Data -->
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "WebApplication",
-  "name": "Gradacus",
-  "url": "https://github.io",
-  "description": "Academic planning tool, CGPA calculator, and degree roadmap planner for BRAC University CSE and CS students.",
-  "applicationCategory": "EducationalApplication",
-  "operatingSystem": "Web",
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "USD"
-  }
-}
-</script>
-
+<title>Gradacus — Academic Planning</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Josefin+Sans:wght@700&family=Inter:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=e11d0973">
+<link rel="stylesheet" href="styles.css?v=7b4fa8eb">
+<link rel="stylesheet" href="landing.css?v=da01f5dd">
 </head>
 <body>
 
 <div id="authOverlay">
-  <div class="landing-scroll">
-  <div class="landing-wrap">
-    <div class="landing-intro" role="region" aria-label="About Gradacus">
-      <h1 class="landing-title"><span id="landingStroke">Gradacus</span></h1>
-      <p class="landing-tagline">Measure your progress. Chart your course.<span class="landing-for">A dedicated academic companion for BRAC University CSE and CS students. Calculate your CGPA, chart your semesters, and keep track of important academic deadlines.</span><span class="scroll-hint">Explore what Gradacus offers &darr;</span></p>
+  <!-- Cycle 15: landing page after the supplied Gradacus_Landing_Page.html. The sign-in panel is a dialog opened by the buttons below. -->
+  <main class="lp-stage" id="lpStage">
+    <div class="lp-rule" aria-hidden="true"></div>
+    <svg class="lp-pencil" viewBox="0 0 1366 768" aria-hidden="true">
+    <rect x="256" y="2" width="70.5" height="618" fill="#5d0000"/>
+    <rect x="261.5" y="6" width="60.5" height="614" fill="#764628"/>
+    <path d="M256.5 619 L291.5 705 L326 619 Z" fill="#fffbe9"/>
+    <path d="M257 620 L291.3 704.5 M325.5 620 L291.7 704.5" stroke="#5d0000" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <ellipse cx="291.5" cy="619" rx="33.5" ry="39" fill="#fffbe9"/>
+    <path d="M291.5 705 L270.5 648 C267.5 631 278 621 291.5 621 C305 621 315.5 631 312.5 648 Z" fill="#634832"/>
+  </svg>
+    <img class="lp-sig" alt="" aria-hidden="true" src="landing/signature.png" width="225" height="69">
+    <h1 class="lp-title" aria-label="Gradacus"><span style="left:105.87px;top:233.69px;transform:scale(1.0805,1.0067)">G</span><span style="left:187.42px;top:235.82px;transform:scale(0.8377,0.9453)">R</span><span class="pen" style="left:263.36px;top:232.47px;transform:scale(0.8069,0.9676)">A</span><span style="left:326.43px;top:235.04px;transform:scale(0.9276,0.9836)">D</span><span style="left:397.41px;top:232.47px;transform:scale(0.8338,0.9676)">A</span><span style="left:457.74px;top:232.57px;transform:scale(0.9776,1.0144)">C</span><span style="left:527.00px;top:236.04px;transform:scale(0.8741,0.9836)">U</span><span style="left:591.18px;top:233.88px;transform:scale(1.0094,0.9938)">S</span></h1>
+    <p class="lp-tagline">A dedicated academic<br>companion for BRAC<br>University CSE and<br>CS students.</p>
+    <img class="lp-books" alt="A stack of old books beside an antique pocket watch" src="landing/books.webp" width="552" height="347">
+
+    <div class="lp-act lp-nav" role="group" aria-label="Account">
+      <div class="lp-row" id="authOpeners">
+        <button type="button" class="lp-btn" id="openLogin" aria-haspopup="dialog">Log In</button>
+        <button type="button" class="lp-btn lp-btn-solid" id="openSignup" aria-haspopup="dialog">Sign Up</button>
+      </div>
+      <div class="lp-row" id="welcomeResume" hidden>
+        <button type="button" class="lp-btn lp-btn-solid" id="welcomeContinueBtn">Continue to Gradacus</button>
+        <button class="lp-btn" id="welcomeSignOutBtn" type="button">Sign Out</button>
+      </div>
     </div>
 
-    <div class="auth-card" role="region" aria-label="Sign in">
-      <h2 class="auth-title"><span id="authHeading">Welcome back.</span></h2>
-      <p class="sub" id="authSub">Pick up wherever you left off.</p>
-      <div class="welcome-resume" id="welcomeResume" hidden>
-        <p class="wr-who">Signed in as <b id="welcomeEmail"></b></p>
-        <button class="btn full" id="welcomeContinueBtn" type="button">Continue to Gradacus</button>
-        <button class="btn ghost full" id="welcomeSignOutBtn" type="button">Sign Out</button>
-      </div>
-      <div class="signup-nudge" id="signupNudge">New to Gradacus? <button id="signupNudgeBtn" type="button">Create an account</button> to sync your academic records across devices.</div>
-      <div class="field">
+    <div class="lp-act lp-stack">
+      <button type="button" class="lp-btn" id="guestBtn" aria-describedby="guestNote">Continue without an account</button>
+      <p class="lp-note" id="guestNote">No account required. Your data stays on this device.</p>
+      <p class="lp-who">Signed in as <b id="welcomeEmail"></b></p>
+      <button type="button" class="lp-link" id="openAbout" aria-haspopup="dialog">What Gradacus offers</button>
+    </div>
+  </main>
+
+  <dialog class="lp-dialog" id="authDialog" aria-labelledby="authHeading" aria-describedby="authSub">
+    <div class="lp-dlg">
+      <button type="button" class="lp-close" id="authClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+      <h2 class="lp-dlg-title" id="authHeading">Welcome back.</h2>
+      <p class="lp-dlg-sub" id="authSub">Pick up wherever you left off.</p>
+      <div class="lp-field">
         <label for="authEmail">Email</label>
         <input type="text" id="authEmail" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="Enter your email">
       </div>
-      <div class="field">
+      <div class="lp-field">
         <label for="authPassword">Password</label>
         <input type="password" id="authPassword" autocomplete="current-password" placeholder="At least 6 characters">
       </div>
-      <button class="btn full" id="authSubmit">Log In</button>
-      <div class="auth-error" id="authError" role="alert"></div>
-      <div class="auth-forgot" id="authForgot"><button id="authForgotBtn" type="button">Forgot password?</button></div>
-      <div class="auth-switch">
-        <span id="authSwitchText">Don't have an account?</span>
-        <button id="authSwitchBtn">Create an account</button>
-      </div>
-      <div class="auth-or"><span>or</span></div>
-      <button class="btn ghost full" id="guestBtn" type="button">Continue without an account</button>
-      <p class="guest-note">No account required. Your data stays on this device.</p>
+      <button type="button" class="lp-btn lp-btn-solid" id="authSubmit">Log In</button>
+      <div class="lp-error" id="authError" role="alert"></div>
+      <div class="lp-forgot" id="authForgot"><button type="button" class="lp-text-btn" id="authForgotBtn">Forgot password?</button></div>
+      <p class="lp-switch"><span id="authSwitchText">Don't have an account?</span> <button type="button" class="lp-text-btn" id="authSwitchBtn">Create an account</button></p>
+      <div class="lp-or"><span>or</span></div>
+      <button type="button" class="lp-btn" id="guestBtnDialog">Continue without an account</button>
+      <p class="lp-guest-note">No account required. Your data stays on this device.</p>
     </div>
-  </div>
-    <section class="landing-features" aria-label="What Gradacus does">
-      <div class="lf-head">
-        <h2>Your academic toolkit, brought together.</h2>
-        <p>A dedicated academic companion for BRAC University CSE and CS students. Calculate your CGPA, chart your semesters, and keep track of important academic deadlines.</p>
-      </div>
-      <div class="lf-grid"><article class="lf-card"><span class="no">01</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><h3>Dashboard</h3><p class="lf-tag">A moment to take stock.</p><p class="d">Your academic standing, completed credits, current courses, and upcoming deadlines, brought together in one place.</p></article><article class="lf-card"><span class="no">02</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M8 16h2M12 16h2M16 12v4"/></svg><h3>CGPA Calculator</h3><p class="lf-tag">Know your bearings.</p><p class="d">Calculate your cumulative CGPA, monitor completed credits, and explore how future grades could affect your results.</p></article><article class="lf-card"><span class="no">03</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h6a3 3 0 010 6H8a3 3 0 000 6h11"/><circle cx="5" cy="4" r="1.5"/><path d="M17 13l3 3-3 3"/></svg><h3>Degree Roadmap</h3><p class="lf-tag">The road ahead.</p><p class="d">Organise upcoming courses, distribute your academic workload, and plan your remaining degree requirements.</p></article><article class="lf-card"><span class="no">04</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/></svg><h3>Deadline Tracker</h3><p class="lf-tag">Make room for what matters.</p><p class="d">Organise assignments, examinations, and academic deadlines. Track completion and, with an account, receive email reminders before important dates.</p></article><article class="lf-card"><span class="no">05</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg><h3>Reference Desk</h3><p class="lf-tag">Find your academic bearings.</p><p class="d">Access official university portals, program information, curriculum references, and degree plans.</p></article><article class="lf-card"><span class="no">06</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><h3>Cross-device Access</h3><p class="lf-tag">Your records, wherever you go.</p><p class="d">Open your academic space on supported devices when you use an account, or continue on this device without one.</p></article></div>
-      <div class="lf-steps">
-        <h2>Your journey, in three steps.</h2>
-        <ol>
-          <li><span class="n">1</span><div><b>Begin your academic space</b>Create an account to sync your academic records, or continue as a guest on this device.</div></li>
-          <li><span class="n">2</span><div><b>Record your progress</b>Enter previous grades and credits, then calculate your CGPA to see your current academic standing.</div></li>
-          <li><span class="n">3</span><div><b>Chart what comes next</b>Plan upcoming semesters, organise academic deadlines, and follow your progress at your own pace.</div></li>
-        </ol>
-      </div>
-      <p class="lf-foot">Gradacus is an independent tool and is not affiliated with or endorsed by BRAC University. Curricula change from time to time, so always confirm requirements with your advising sheet and official university pages.</p>
-    </section>
-  </div>
+  </dialog>
+
+  <dialog class="lp-dialog wide" id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="lp-dlg lp-about">
+      <button type="button" class="lp-close" id="aboutClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+      <h2 class="lp-dlg-title" id="aboutTitle">What Gradacus offers</h2>
+      <p class="lp-dlg-sub"><b>Measure your progress. Chart your course.</b> A dedicated academic companion for BRAC University CSE and CS students. Calculate your CGPA, chart your semesters, and keep track of important academic deadlines.</p>
+      <dl>
+        <dt>Dashboard <span>A moment to take stock.</span></dt>
+        <dd>Your academic standing, completed credits, current courses, and upcoming deadlines, brought together in one place.</dd>
+        <dt>CGPA Calculator <span>Know your bearings.</span></dt>
+        <dd>Calculate your cumulative CGPA, monitor completed credits, and explore how future grades could affect your results.</dd>
+        <dt>Degree Roadmap <span>The road ahead.</span></dt>
+        <dd>Organise upcoming courses, distribute your academic workload, and plan your remaining degree requirements.</dd>
+        <dt>Deadline Tracker <span>Make room for what matters.</span></dt>
+        <dd>Organise assignments, examinations, and academic deadlines. Track completion and, with an account, receive email reminders before important dates.</dd>
+        <dt>Reference Desk <span>Find your academic bearings.</span></dt>
+        <dd>Access official university portals, program information, curriculum references, and degree plans.</dd>
+        <dt>Cross-device Access <span>Your records, wherever you go.</span></dt>
+        <dd>Open your academic space on supported devices when you use an account, or continue on this device without one.</dd>
+      </dl>
+      <h3>Your journey, in three steps.</h3>
+      <ol>
+        <li><b>Begin your academic space</b>Create an account to sync your academic records, or continue as a guest on this device.</li>
+        <li><b>Record your progress</b>Enter previous grades and credits, then calculate your CGPA to see your current academic standing.</li>
+        <li><b>Chart what comes next</b>Plan upcoming semesters, organise academic deadlines, and follow your progress at your own pace.</li>
+      </ol>
+      <p class="lp-fine">Gradacus is an independent tool and is not affiliated with or endorsed by BRAC University. Curricula change from time to time, so always confirm requirements with your advising sheet and official university pages.</p>
+    </div>
+  </dialog>
 </div>
 
 
@@ -427,6 +420,7 @@
 <script src="insights-view.js?v=76f0bc36"></script>
 <script src="plan-view.js?v=47785cfb"></script>
 <script src="migration.js?v=553edfe4"></script>
-<script src="app.js?v=19c851dd"></script>
+<script src="app.js?v=50d723fd"></script>
+<script src="landing.js?v=f2dfe6c7"></script>
 </body>
 </html>

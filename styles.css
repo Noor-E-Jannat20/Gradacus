@@ -142,50 +142,9 @@
   .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
 
   /* ---- auth overlay / landing page ---- */
-  #authOverlay{
-    position:fixed; inset:0; z-index:20;
-    display:flex; justify-content:center;
-    padding:56px 24px;
-    background:
-      radial-gradient(ellipse 900px 500px at 15% -10%, rgba(107,68,48,0.18), transparent 60%),
-      radial-gradient(ellipse 800px 500px at 90% 10%, rgba(107,68,48,0.14), transparent 55%),
-      var(--parch);
-  }
-  .landing-wrap{
-    width:100%; display:grid; grid-template-columns:1.3fr 400px; gap:40px;
-  }
-
-  .auth-card{
-    width:100%; background:linear-gradient(180deg, var(--card-2), var(--card-2)); padding:32px 28px;
-    
-    justify-self:end;
-  }
-  .signup-nudge{
-    background:rgba(107,68,48,0.1); border:1px solid rgba(107,68,48,0.4); color:var(--ink);
-    border-radius:16px; padding:10px 12px; margin:0 0 18px; line-height:1.5;
-  }
-  .signup-nudge button{
-    background:none; border:none; color:var(--sb); cursor:pointer; text-underline-offset:3px; padding:0; font-family:inherit; font-size:inherit;
-  }
-  .signup-nudge button:hover{color:var(--sb);}
-  .auth-card .sub{ font-size:0.85rem; margin:0 0 22px;}
-  .auth-error{
-    color:var(--hi); font-size:0.8rem; margin-top:10px; min-height:1em;
-  }
-  .auth-error.ok{color:var(--ok);}
-  .auth-forgot{margin-top:14px; text-align:center;}
-  .auth-forgot button{
-    background:none; border:none; color:var(--muted); cursor:pointer; font-size:0.78rem; text-underline-offset:3px; padding:0; font-family:inherit;
-  }
   .load-banner{
     display:none; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
     border:1px solid var(--med); background:rgba(107,68,48,0.08); color:var(--med); padding:10px 14px; font-size:0.85rem; margin-bottom:20px;
-  }
-  .auth-switch{
-    margin-top:18px; text-align:center; font-size:0.82rem; color:var(--muted);
-  }
-  .auth-switch button{
-    background:none; border:none; color:var(--sb); cursor:pointer; font-size:0.82rem; text-underline-offset:3px; padding:0; font-family:inherit;
   }
   .user-bar .email{color:var(--ink); max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
   .sync-status{font-size:0.72rem; color:var(--muted); font-family:'Inter',monospace;}
@@ -426,16 +385,7 @@ header.hero{
 /* ---------- landing / auth ---------- */
 .feature-panel:hover{background:var(--card-2);color:inherit}
 .feature-panel:hover h3{color:var(--ink)}.feature-panel:hover p{color:var(--muted)}
-.auth-card::before{display:none}
-.auth-card h1{line-height:1.15}
-.auth-card input:focus{border-color:var(--sb)!important;box-shadow:0 0 0 3px rgba(107,68,48,.18)!important}
-.auth-card .btn:hover{border-color:var(--sb);color:#fff}
-.auth-card .btn.ghost:hover{background:rgba(255,255,255,.04);border-color:var(--muted)}
-.field label{font:400 .78rem var(--sans);letter-spacing:0;text-transform:none;color:var(--muted)}.auth-error.ok{color:var(--sb)!important}
-.signup-nudge button,.auth-forgot button,.auth-switch button{color:var(--sb);text-decoration:none;font-weight:500}
-.signup-nudge button:hover,.auth-forgot button:hover,.auth-switch button:hover{color:var(--ink)}
-.auth-or{display:flex;align-items:center;gap:12px;margin:18px 0 14px;color:var(--lo);font-size:.78rem}
-.auth-or::before,.auth-or::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--rule),transparent)}
+.field label{font:400 .78rem var(--sans);letter-spacing:0;text-transform:none;color:var(--muted)}
 .guest-note{margin:10px 0 0;color:var(--muted);font-size:.78rem;text-align:center;line-height:1.5}
 
 /* ================= responsive fit ================= */
@@ -483,8 +433,6 @@ header.hero{
    ========================================================= */
 /* StrokeText base (from React Bits) */
 /* landing sizing: let the viewBox set the height so the wordmark fills its box */
-.landing-title #landingStroke:empty{height:clamp(60px,10vw,110px)}
-.landing-title #landingStroke:empty::before{content:'Gradacus';font:500 clamp(2.8rem,10vw,5.5rem)/1.02 var(--serif);letter-spacing:-.035em;color:var(--ink)}
 
 /* Dashboard */
 .db-hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(18px,4vw,48px);align-items:center;margin-bottom:clamp(12px,2.5vw,20px)}
@@ -810,12 +758,6 @@ footer{padding-bottom:var(--s3)!important}
 .rm-detail-empty{padding:var(--s4) var(--s2)}
 
 /* ---------- landing / sign-in: everything above the fold ---------- */
-.landing-wrap{max-width:1180px;padding:0;gap:clamp(20px,4vw,56px);align-items:center;grid-template-columns:minmax(0,1.25fr) minmax(300px,380px)}
-.landing-intro .badge{margin-bottom:var(--s3)}
-.landing-title #landingStroke:empty::before{font-size:clamp(2.4rem,6vw,3.8rem)}
-.auth-card .badge{margin-bottom:var(--s2)}
-.signup-nudge{padding:var(--s2) var(--s3);margin:var(--s2) 0 var(--s3);font-size:.8rem}
-.auth-switch{margin-top:var(--s2)}
 .guest-note{margin-top:var(--s2)}
 
 /* long custom course names must not blow out the semester cards */
@@ -926,8 +868,6 @@ a{color:var(--sb);text-decoration-thickness:1px;text-underline-offset:3px}
 .dl-mbox{border-radius:2px!important;background:var(--card-2)!important;border-color:var(--rule)!important}
 
 /* Official sites and authentication: simple columns, no floating cards. */
-.auth-card h1{font-size:1.8rem!important;font-weight:900!important}
-.auth-or{color:var(--muted)!important}
 .toast{border-color:var(--ink)!important;background:var(--ink)!important;color:#fff!important}
 footer{border-top:1px solid var(--rule);padding-top:18px!important;margin-top:38px!important;color:var(--muted)!important}
 
@@ -1065,23 +1005,6 @@ tbody tr:hover td{background:rgba(255,255,255,.35)!important}
 .toast{background:var(--sb)!important;color:var(--on-sb)!important;border-radius:5px!important}
 
 /* ---------- landing ---------- */
-.landing-intro .landing-title{font:700 clamp(2.4rem,6vw,4.4rem)/1.05 var(--serif)!important;letter-spacing:.04em!important;text-transform:uppercase!important;margin:0!important;color:var(--sb-2)!important;position:relative;z-index:1}
-.landing-intro .landing-title #landingStroke{display:block;width:auto;height:auto}
-.landing-intro .landing-title span,.landing-intro .landing-title span::before,.landing-intro .landing-title span::after{color:var(--sb-2)!important;font:inherit!important;letter-spacing:inherit!important}
-.landing-intro .landing-title span::after,.landing-intro .landing-title::after,.landing-intro .landing-title::before{content:none!important;display:none!important}
-.landing-tagline{font:400 clamp(.95rem,1.5vw,1.15rem)/1.5 var(--type)!important;color:var(--ink)!important;margin:18px 0 0!important;max-width:none!important;position:relative;z-index:1}
-.auth-card{background:var(--sb)!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#f3e6d8!important;padding:clamp(24px,3.4vw,40px)!important;margin:0!important;max-width:none!important;display:flex;flex-direction:column;justify-content:center;border-top:0!important}
-.auth-card h1{font:700 1.25rem/1.2 var(--sans)!important;color:#fff!important;text-decoration:underline;text-underline-offset:5px;text-transform:uppercase!important;letter-spacing:.02em!important;margin:0 0 10px!important}
-.auth-card .sub,.auth-card .guest-note,.auth-card .auth-switch,.auth-card .signup-nudge{color:#e2cdb8!important}
-.auth-card label{color:#fff!important;font:700 .68rem var(--sans);letter-spacing:.06em;text-transform:uppercase}
-.auth-card input{background:#f3eadc!important;color:var(--ink)!important;border:0!important;border-radius:3px!important}
-.auth-card .btn{background:#8a6550!important;border-color:#8a6550!important;color:#fff!important}
-.auth-card .btn:hover{background:#9c735c!important}
-.auth-card .btn.ghost{background:transparent!important;border:1px solid rgba(255,255,255,.4)!important;color:#fff!important}
-.auth-card button:not(.btn){color:#f6dcc3!important;text-decoration:underline;background:none;border:0;cursor:pointer}
-.auth-card .auth-or span{background:var(--sb)!important;color:#d9c3ad!important}
-.auth-card .auth-error{color:#ffd0c4!important}
-.auth-card .signup-nudge{border:1px solid rgba(255,255,255,.25)!important;background:rgba(0,0,0,.12)!important;border-radius:4px!important}
 
 /* ---------- dashboard ---------- */
 .db-top{display:flex;justify-content:space-between;gap:20px;margin:0 0 14px}
@@ -1270,77 +1193,10 @@ tbody tr:hover td{background:rgba(255,255,255,.35)!important}
    Landing page: graph-paper redesign (compass + hourglass + features)
    Login card markup/styling is unchanged.
    ========================================================= */
-#authOverlay{
-  background-color:var(--parch-2)!important;
-  background-image:radial-gradient(circle,#eadfc2 2.5px,transparent 3px),linear-gradient(#eadfc2 1.5px,transparent 1.5px),linear-gradient(90deg,#eadfc2 1.5px,transparent 1.5px)!important;
-  background-size:90px 90px!important;
-  background-position:-44.25px -44.25px,0 0,0 0!important;
-  overflow-x:hidden;overflow-y:auto;align-items:flex-start!important;
-  padding:max(clamp(24px,5vw,64px),env(safe-area-inset-top)) clamp(20px,6vw,96px) max(clamp(24px,5vw,64px),env(safe-area-inset-bottom))!important;
-}
-#authOverlay .landing-scroll{width:100%;max-width:1400px;margin:0 auto;display:flex;flex-direction:column;gap:clamp(56px,8vw,112px)}
-#authOverlay .landing-wrap{
-  max-width:none!important;width:100%;margin:0!important;position:relative;
-  min-height:calc(100vh - clamp(48px,10vw,128px))!important;min-height:calc(100svh - clamp(48px,10vw,128px))!important;
-  background:none!important;border:0!important;box-shadow:none!important;
-  grid-template-columns:minmax(0,1.5fr) minmax(300px,.95fr)!important;
-  gap:clamp(24px,5vw,72px)!important;align-items:center!important;
-}
 /* left column: compass on top, wordmark in the middle, hourglass at the bottom; they stack, so they never overlap */
-#authOverlay .landing-intro{container-type:inline-size;display:flex!important;flex-direction:column!important;justify-content:flex-start;
-  align-items:flex-start!important;align-self:stretch!important;text-align:left!important;padding:0!important;min-height:0!important;position:relative}
-#authOverlay .landing-intro::before{content:'';flex:none;width:clamp(200px,24vw,400px);aspect-ratio:425/215;
-  margin:calc(-1*clamp(24px,5vw,64px)) 0 clamp(28px,min(4.5vw,6vh),80px) clamp(0px,2vw,36px);opacity:.85;pointer-events:none;
-  background:var(--art-compass) top/contain no-repeat}
-#authOverlay .landing-intro::after{content:'';flex:none;width:clamp(130px,min(15vw,21vh),250px);aspect-ratio:342/412;
-  margin:clamp(12px,min(2.5vw,3vh),40px) 0 0 clamp(60px,22%,320px);opacity:.85;pointer-events:none;
-  background:var(--art-hourglass) center/contain no-repeat}
-#authOverlay .landing-intro .landing-title{
-  font:700 clamp(2.6rem,7vw,6.5rem)/.95 var(--display)!important;
-  font-size:clamp(2.6rem,13cqw,9.5rem)!important;
-  letter-spacing:0!important;color:var(--sb)!important;margin:auto 0 clamp(12px,2vw,24px)!important;
-}
-#authOverlay .landing-intro .landing-title span,#authOverlay .landing-intro .landing-title span::before{color:var(--sb)!important}
-#authOverlay .landing-tagline{font-size:clamp(1rem,1.55vw,1.3rem)!important;font-weight:700!important;line-height:1.65!important;max-width:none!important;margin:0 0 auto!important;color:var(--sb)!important;letter-spacing:.03em}
-.landing-for{display:block;margin-top:clamp(14px,2vw,22px);font-size:inherit!important;font-weight:400!important;letter-spacing:inherit}
-.scroll-hint{display:block;margin-top:clamp(14px,2vw,22px);font-size:inherit!important;font-weight:400!important;text-transform:none!important;letter-spacing:inherit;opacity:.75}
-#authOverlay .auth-card{align-self:center}
-#authOverlay .landing-tagline .landing-for,#authOverlay .landing-tagline .scroll-hint{max-width:42ch}
 /* simpler login card: one way to switch modes instead of three, softer secondary text */
-#authOverlay .signup-nudge{display:none!important}
-#authOverlay .auth-card .sub{margin-bottom:18px!important}
-#authOverlay .auth-card input::placeholder{color:#7d6a5a!important;opacity:1}
-#authOverlay .auth-forgot{margin-top:10px!important}
-#authOverlay .auth-or{margin:14px 0 12px!important}
 
 /* ---- features section ---- */
-.landing-features{display:flex;flex-direction:column;gap:clamp(40px,6vw,72px);color:var(--sb)}
-.lf-head{text-align:center;max-width:62ch;margin:0 auto}
-.lf-head h2,.lf-steps h2{font:700 clamp(1.8rem,4.2vw,3rem)/1.05 var(--display)!important;text-transform:uppercase;margin:0 0 12px;color:var(--sb)!important;letter-spacing:0!important}
-.lf-head p,.lf-steps>p{margin:0;font-family:'Courier Prime','Courier New',monospace;font-size:clamp(.95rem,1.6vw,1.15rem);line-height:1.6}
-.lf-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,24px)}
-@media (max-width:980px){.lf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:600px){.lf-grid{grid-template-columns:minmax(0,1fr)}}
-.lf-card{background:rgba(254,249,232,.94);border:1.5px solid #8a6550;padding:clamp(20px,2.4vw,30px);position:relative}
-.lf-card .no{position:absolute;top:14px;right:18px;font:700 .9rem var(--display);opacity:.45;letter-spacing:.06em}
-.lf-card svg{width:34px;height:34px;color:var(--sb);margin-bottom:14px;display:block}
-.lf-card h3{font:700 clamp(1.2rem,2vw,1.55rem)/1.1 var(--display)!important;text-transform:uppercase;margin:0 0 4px;color:var(--sb)!important;letter-spacing:0!important}
-.lf-card .lf-tag{font-family:'Courier Prime','Courier New',monospace;font-weight:700;font-size:.9rem;margin:0 0 10px;color:#8a6550}
-.lf-card p.d{margin:0;font-family:'Courier Prime','Courier New',monospace;font-size:.95rem;line-height:1.6}
-.lf-steps{text-align:center}
-.lf-steps ol{list-style:none;margin:clamp(20px,3vw,32px) 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:clamp(16px,3vw,36px);text-align:left}
-.lf-steps li{display:flex;gap:14px;align-items:flex-start;font-family:'Courier Prime','Courier New',monospace;font-size:.95rem;line-height:1.55}
-.lf-steps li b{display:block;font:700 1.1rem var(--display)!important;text-transform:uppercase;margin-bottom:2px}
-.lf-steps .n{flex:none;width:38px;height:38px;border-radius:50%;background:#6b4430;color:var(--parch-2);display:grid;place-items:center;font:700 1rem var(--display)}
-.lf-foot{text-align:center;font-family:'Courier Prime','Courier New',monospace;font-size:.82rem;opacity:.75;padding-bottom:8px}
-
-@media (max-width:860px){
-  #authOverlay .landing-wrap{grid-template-columns:minmax(0,1fr)!important;max-width:520px!important;margin:0 auto!important;min-height:0!important;gap:28px!important}
-  #authOverlay .landing-intro::before{width:60vw;margin-left:-6vw}
-  #authOverlay .landing-intro::after{display:none}
-  #authOverlay .landing-tagline{margin-bottom:0!important}
-  #authOverlay .landing-intro .landing-title{margin-top:12px!important}
-}
 
 /* ---------- dashboard: the CGPA leads; the student's own direction sits beside it ---------- */
 .db-top{align-items:flex-start}
@@ -1391,10 +1247,6 @@ button.tb-bell:focus-visible,button.tb-avatar:focus-visible,.tb-item:focus-visib
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* welcome page shown to a signed-in user */
-.welcome-resume{display:flex;flex-direction:column;gap:10px;margin:14px 0 4px}
-.welcome-resume[hidden]{display:none!important}
-.welcome-resume .wr-who{margin:0 0 4px;font-size:.85rem;overflow-wrap:anywhere}
-#authOverlay.welcome-signed .field,#authOverlay.welcome-signed #authSubmit,#authOverlay.welcome-signed .auth-error,#authOverlay.welcome-signed .auth-forgot,#authOverlay.welcome-signed .auth-switch,#authOverlay.welcome-signed .auth-or,#authOverlay.welcome-signed #guestBtn,#authOverlay.welcome-signed .guest-note,#authOverlay.welcome-signed .signup-nudge{display:none!important}
 
 /* =========================================================
    Onboarding (welcome + three short stages), profile editor and dashboard personalisation
@@ -1542,7 +1394,6 @@ fieldset[aria-invalid="true"] .ob-choice-body{border-color:#b5483c}
 #mainContent:focus{outline:none}
 button.side-settings{width:100%;background:none;border:0;text-align:left;font-family:inherit;cursor:pointer;border-radius:4px}
 button.side-settings:hover{color:#fff}
-.auth-card h2.auth-title{font:700 1.25rem/1.2 var(--sans)!important;color:#fff!important;text-decoration:underline;text-underline-offset:5px;text-transform:uppercase!important;letter-spacing:.02em!important;margin:0 0 10px!important}
 .dl-err{margin:10px 0 0;padding:8px 12px;border:1px solid var(--hi);border-left-width:4px;border-radius:4px;background:#f8e4dd;color:#7a2a20;font-size:.82rem;font-weight:600}
 [aria-invalid="true"]{border-color:var(--hi)!important}
 .dl-mbox:focus,#dlMTitle:focus{outline:none}
@@ -1655,7 +1506,7 @@ h3.rm-sum-title{font-family:var(--sans)!important;font-size:.78rem!important;fon
    ===================================================================== */
 .panel,.stat,.db-you{border-radius:var(--r-sm)!important;border:1px solid var(--rule)!important;box-shadow:var(--shadow-sm)!important}
 .btn,.icon-btn,.toast{border-radius:var(--r-sm)!important}
-.dl-mbox,.ob-card,.auth-card{border-radius:var(--r-md)!important;border:1px solid var(--rule)!important;box-shadow:var(--shadow-lg)!important}
+.dl-mbox,.ob-card{border-radius:var(--r-md)!important;border:1px solid var(--rule)!important;box-shadow:var(--shadow-lg)!important}
 .rm-modal,.dl-modal{background:var(--scrim)!important}
 input:focus,select:focus,textarea:focus{border-color:var(--sb)!important;box-shadow:var(--focus-ring)!important}
 
@@ -1712,7 +1563,7 @@ input[type=number],input[type=text],input[type=password],input[type=email],texta
 
 /* Keyboard focus: the same visible ring on every control in the page and in dialogs */
 .main-col :is(button,a,[role="button"],summary):focus-visible,
-.dl-mbox :is(button,a,summary):focus-visible,.ob-card :is(button,a):focus-visible,.auth-card :is(button,a):focus-visible,
+.dl-mbox :is(button,a,summary):focus-visible,.ob-card :is(button,a):focus-visible,
 .tb-pop :is(button,a):focus-visible{outline:2px solid var(--sb);outline-offset:2px}
 
 /* Loading: a button that is working keeps its size and shows a small ring (used by Log In / Create Account) */

@@ -1,0 +1,79 @@
+PASS  G1 guest: status says saved locally only after the browser stored it
+PASS  G1 guest: edit is in device storage
+PASS  G2 invalid credits are not stored
+PASS  G2 invalid credits are flagged on the field
+PASS  G2 the reason is shown
+PASS  G2 leaving the field puts the last valid value back
+PASS  G2 credits above the limit are not stored
+PASS  G3 previous CGPA of 9 is not stored
+PASS  G3 it does not change the CGPA
+PASS  G3 the reason is shown
+PASS  G3 leaving the field restores the last valid value
+PASS  G3 previous credits alone are reported as incomplete, not silently ignored
+PASS  G3 valid previous record is stored and the notice clears
+PASS  G4 a change made in another tab appears here instead of being overwritten later
+PASS  G4 and the student is told
+PASS  G5 export: guest records are downloadable
+PASS  G5 export contains no credentials
+PASS  G6 removing device records clears graded work
+PASS  A1 new account: saved is shown only when the server confirmed
+PASS  A1 the account document has revision 1 and a writer id
+PASS  A2 an edit is saved once, revision 2
+PASS  A3 reload: records come back
+PASS  A3 reload: opening the app writes nothing when nothing changed
+PASS  A4 offline: never says saved
+PASS  A4 offline: says it could not save / is waiting
+PASS  A4 offline: the unconfirmed edit is kept on this device
+PASS  A4 back online: the edit is saved and confirmed
+PASS  A4 the device copy is removed once the server confirmed
+PASS  A5 a lost answer is reported as not saved
+PASS  A5 the retry recognises its own write: no duplicate, no conflict
+PASS  A6 closing mid-save while offline: server still has the old records
+PASS  A6 next visit: the kept edit is offered back and then saved
+PASS  A6 the student is told it was restored
+PASS  C1 stale tab: a conflict dialog opens instead of saving
+PASS  C1 nothing was written by the stale tab
+PASS  C1 status says saving is paused
+PASS  C1 the dialog states what is discarded
+PASS  C1 this tab's version can be downloaded before choosing
+PASS  C2 deciding later keeps saving paused with a banner
+PASS  C2 further edits while paused are still not written
+PASS  C3 keep the saved version: this tab now shows the other tab's data
+PASS  C3 and the account was not changed by choosing
+PASS  C3 saving works again
+PASS  C3 a later edit saves normally on top of it
+PASS  C4 t2 (stale after t1 saved) hits a conflict
+PASS  C4 keep this page's version: it is saved on top, as an explicit choice
+PASS  C5 an idle tab picks up the newer account records
+PASS  S1 expired permission: status asks to sign in again, not "saved"
+PASS  S1 a banner explains and offers sign-in
+PASS  S1 the edit is kept on this device
+PASS  S2 session ended: the sign-in screen says what was kept
+PASS  S2 signing back in restores and saves the kept edit
+PASS  S3 choosing to sign out with unsaved changes leaves nothing behind on the device
+PASS  S3 and the discarded edit does not come back
+PASS  M1 device records were moved into the new account
+PASS  M1 the account records which device copy was moved
+PASS  M1 the device copy is removed only after the server confirmed
+PASS  M2 interrupted move: the account is not given a second copy
+PASS  M2 the already-moved device copy is removed and the student told
+PASS  M3 an account that already has records is never overwritten by the device copy
+PASS  M3 the device copy stays where it is
+PASS  U1 unreadable saved records: banner shown
+PASS  U1 nothing is written over them
+PASS  R1[device] account changed since the unsaved edit: the student is asked, nothing is overwritten
+PASS  R1[device] no "later" escape and no writes while the choice is open
+PASS  R1[device] the kept edit is saved on top of the newer records, by explicit choice
+PASS  R1[device] the device copy is gone afterwards
+PASS  R1[saved] account changed since the unsaved edit: the student is asked, nothing is overwritten
+PASS  R1[saved] no "later" escape and no writes while the choice is open
+PASS  R1[saved] the unsaved edit is dropped and the account records stay as they were
+PASS  R1[saved] the device copy is gone afterwards
+PASS  D1 account export contains the records and no credentials or email
+PASS  D2 wrong password: nothing is deleted and the student is told
+PASS  D3 right password: the records and the sign-in are both gone
+PASS  D3 nothing was written back afterwards
+PASS  D3 the sign-in screen confirms the deletion
+PASS  D3 no kept copy remains on the device
+
+77 passed, 0 failed; page errors: 0

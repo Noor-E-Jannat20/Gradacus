@@ -1,0 +1,282 @@
+[
+ [
+  "S0 the old single-grade panel is gone and the new one is labelled hypothetical",
+  true,
+  ""
+ ],
+ [
+  "S0 no sixth navigation tab",
+  true,
+  ""
+ ],
+ [
+  "G1 guidance names a specific record fact (CSE250 has no grade in the current semester)",
+  true,
+  "Worth looking at\nTry grades for this semester\u2019s courses\nCSE250 is in your current semester with no grade recorded yet, so it is not in your CGPA.\nTry grades"
+ ],
+ [
+  "G1 its button opens the tool already pointed at CSE250",
+  true,
+  ""
+ ],
+ [
+  "G2 the scenario CGPA equals an independent calculation",
+  true,
+  "('3.34', 'Hypothetical\\nNot saved. Not your record.\\n\\nCGPA in this scenario: 3.34 \u25b2 higher by 0.03 than your recorded 3.31\\n\\nRecorded figures compared with the hypothetical ')"
+ ],
+ [
+  "G2 it is labelled Hypothetical and \"not your record\"",
+  true,
+  ""
+ ],
+ [
+  "G2 the recorded CGPA is shown beside it and is unchanged",
+  true,
+  ""
+ ],
+ [
+  "G2 the saved record and the live records are untouched",
+  true,
+  ""
+ ],
+ [
+  "G2 the result carries a \"does not say they will be\" caution",
+  true,
+  ""
+ ],
+ [
+  "G3 explanation: records used, assumptions, rule, what is missing",
+  true,
+  "How this was worked out\nHypothetical\nRecords used\nYour previous record: CGPA 3.2"
+ ],
+ [
+  "G3 names the previous record and the changed course",
+  true,
+  ""
+ ],
+ [
+  "G3 shows the assumption and the arithmetic",
+  true,
+  ""
+ ],
+ [
+  "G4 repeat + proposed course + different credits together equal the independent calculation",
+  true,
+  "('3.29', 'Hypothetical Not saved. Not your record.  CGPA in this scenario: 3.29 \u25bc lower by 0.02 than your recorded 3.31  Proposed semester (1 course, 4 credits): GPA 3.30 on its own.  Recorded figures compared ')"
+ ],
+ [
+  "G4 the proposed semester is reported on its own",
+  true,
+  "Hypothetical Not saved. Not your record.  CGPA in this scenario: 3.29 \u25bc lower by 0.02 than your recorded 3.31  Proposed semester (1 course, 4 credits): GPA 3.30 on its own.  Recorded figures compared with the hypothetical scenario Measure\tRecorded\tIn this scenario (hypothetical)\tDifference CGPA\t3.31"
+ ],
+ [
+  "G4 every step is listed with a Remove button",
+  true,
+  "CSE250: no grade yet \u2192 A\nRemove\nRepeat CSE110: A- \u2192 B\nRemove\nProposed CSE422: 4 credits, B+\nRemove\nPHY111: 3 \u2192 4 credits\nRemove"
+ ],
+ [
+  "G4 the repeat is explained as replacing the earlier grade, even if lower",
+  true,
+  ""
+ ],
+ [
+  "G4 still nothing saved",
+  true,
+  ""
+ ],
+ [
+  "G5 invalid credits are refused inline with the reason, and no step is added",
+  true,
+  ""
+ ],
+ [
+  "G5 a missing grade is refused with a reason",
+  true,
+  ""
+ ],
+ [
+  "G5 the message goes away as soon as the field is corrected",
+  true,
+  ""
+ ],
+ [
+  "G6 removing a step updates the result immediately",
+  true,
+  ""
+ ],
+ [
+  "G7 a scenario survives moving between tabs",
+  true,
+  ""
+ ],
+ [
+  "G8 the scenario follows a change to the real records (recorded figure and scenario both update)",
+  true,
+  ""
+ ],
+ [
+  "G9 discarding clears every step and says the records were never changed",
+  true,
+  ""
+ ],
+ [
+  "G10 a reload discards scenarios",
+  true,
+  ""
+ ],
+ [
+  "E1 no console or page errors on the CGPA page (desktop)",
+  true,
+  "[]"
+ ],
+ [
+  "X1 a step whose course was deleted is flagged \"Not applied\", with the reason",
+  true,
+  "A course that is no longer in your history: no grade yet \u2192 A\nNot applied: That course is no longer in your Course History, so this step was left out.\nRemove"
+ ],
+ [
+  "X2 no grades at all: says there is no recorded CGPA and still allows a proposed course",
+  true,
+  ""
+ ],
+ [
+  "X2 a proposed course alone gives a scenario CGPA and says nothing is recorded to compare with",
+  true,
+  ""
+ ],
+ [
+  "P0 the panel is labelled hypothetical and says it changes nothing",
+  true,
+  ""
+ ],
+ [
+  "P1 guidance is specific to the roadmap (names real courses and semesters)",
+  true,
+  "Worth looking at\nExamine the order of CSE331\nCSE331 is planned in Semester 5, but its prerequisite CSE221 is planned in Semester 5.\nTry a change\nReview the prerequisites of CSE260\nCSE260 lists CSE251 as a prerequisite, and CSE251 is neither completed in your records nor planned.\nLook at prerequisite"
+ ],
+ [
+  "P2 leaving CSE250 out: the change is described and credits planned drop by 3",
+  true,
+  "Hypothetical Not saved. Your roadmap is unchanged. What this scenario changes Leave CSE250 out of Semester 5 (3 credits). Saved roadmap compared with the hypothetical scenario Measure\tSaved roadmap\tIn this scenario (hypothetical)\tDifference Credits completed (from your records)\t51 credits\t51 credits\t= the same Credits in progress or planned\t18 credits\t15 credits\t\u25bc lower by 3 Credits reached if the"
+ ],
+ [
+  "P2 credits still not planned rise by 3",
+  true,
+  ""
+ ],
+ [
+  "P2 semester 5 shows 9 credits become 6",
+  true,
+  ""
+ ],
+ [
+  "P2 labelled hypothetical, saved roadmap named as unchanged",
+  true,
+  ""
+ ],
+ [
+  "P2 the saved roadmap and the overview are untouched",
+  true,
+  ""
+ ],
+ [
+  "P3 explanation lists records, assumptions (strictly earlier semester; no offering schedule), rule and what is missing",
+  true,
+  "How this was worked out\nHypothetical\nRecords used\nCredits completed: 51 of 136 (Course History plus any previous credits you entered).\nYour saved roadmap: 6 courses in Semesters 4 to 6.\nCourse credits"
+ ],
+ [
+  "P4 postponing a course that something later needs is refused with the roadmap's reason",
+  true,
+  "Leave CSE250 out of its semester\nRemove\nMove CSE221 to Semester 6\nNot applied: CSE331 needs CSE221 first, and CSE331 is planned in Semester 5. Choose a semester before Semester 5 for CSE221, or move CSE331 later.\nRemove"
+ ],
+ [
+  "P5 postponing CSE331 to Semester 7 is described and applied",
+  true,
+  ""
+ ],
+ [
+  "P6 a course is added (CSE427 needs STA201, which is neither completed nor planned), and the gap appears under \"Newly flagged\"",
+  true,
+  " planned). A completed course is never counted as planned. A course is only moved or added where the roadmap\u2019s own prerequisite check allows it. What is missing or left out Previous credits (24) are a number, not a course list, so some courses shown as \"not placed\" may already be done. The data states no elective requirement. \"Other credits\" is the degree total minus the listed compulsory credits."
+ ],
+ [
+  "P7 where the plan ends is compared in words",
+  true,
+  ""
+ ],
+ [
+  "P8 the saved roadmap is still untouched after four steps",
+  true,
+  ""
+ ],
+ [
+  "P9 discarding clears the plan scenario",
+  true,
+  ""
+ ],
+ [
+  "Q1 prerequisite chain: CSE422 needs CSE221, which needs CSE220 (completed)",
+  true,
+  "From the curriculum data Looked up, not saved.  CSE422 Artificial Intelligence (3 credits)  What it needs CSE422 Artificial Intelligence Not placed in any semester CSE221 Algorithms Planned \u00b7 Semester 5 CSE220 Data Structures Completed Still to do, in this order CSE221 Algorithms (Planned \u00b7 Semester 5)  Earliest semester: Semester 6, if the prerequisites are taken one semester after another. This "
+ ],
+ [
+  "Q2 it lists what is still to do in order and the earliest semester as a lower bound",
+  true,
+  "From the curriculum data Looked up, not saved.  CSE422 Artificial Intelligence (3 credits)  What it needs CSE422 Artificial Intelligence Not placed in any semester CSE221 Algorithms Planned \u00b7 Semester 5 CSE220 Data Structures Completed Still to do, in this order CSE221 Algorithms (Planned \u00b7 Semester 5)  Earliest semester: Semester 6, if the prerequisites are taken one semester after another. This is a lower bound, not a promise: it assumes every course is offered every semester.  How this was worked out From the curriculum data Records used Prerequisites listed in the curriculum data (version 2026-12-24), followed back through every course that needs another. Your completed courses and your saved roadmap, to say which prerequisites are done, planned or not placed. Assumptions A prerequisite must be completed or in a strictly earlier semester (the data lists no co-requisites). Every course is assumed available every semester (the data has no offering schedule), so the earliest semester is a lower bound, not a promise. Courses taken before Gradacus without a code cannot be recognised, so one shown as \"not placed\" may already be done. Rule applied Earliest semester = one after the latest of its prerequisites\u2019 earliest semesters, and never earlier than Semester 5 (the next semester after your current one). What is missing Nothing is missing for this calculation."
+ ],
+ [
+  "Q3 it says where each prerequisite stands (planned in a semester)",
+  true,
+  "From the curriculum data Looked up, not saved.  CSE422 Artificial Intelligence (3 credits)  What it needs CSE422 Artificial Intelligence Not placed in any semester CSE221 Algorithms Planned \u00b7 Semester 5 CSE220 Data Structures Completed Still to do, in this order CSE221 Algorithms (Planned \u00b7 Semester 5)  Earliest semester: Semester 6, if the prerequisites are taken one semester after another. This "
+ ],
+ [
+  "Q4 a course with no listed prerequisites says the data cannot tell \"none\" from \"not recorded\"",
+  true,
+  ""
+ ],
+ [
+  "Q5 a completed course says it needs nothing",
+  true,
+  ""
+ ],
+ [
+  "Q6 a guidance button opens the matching tool (no change is made)",
+  true,
+  "spCourse"
+ ],
+ [
+  "E2 no console or page errors on the roadmap page (desktop)",
+  true,
+  "[]"
+ ],
+ [
+  "M1 the page does not scroll sideways at 390 px, and nothing overflows",
+  true,
+  "{'sw': 390, 'iw': 390, 'controls': [['Try grades', 44], ['scKind', 44], ['scCode', 44], ['scCredits', 44], ['scGrade', 44], ['scAddBtn', 44], ['Remove', 44], ['Remove', 44], ['scGDiscard', 44]], 'over': 0, 'stacked': 'block'}"
+ ],
+ [
+  "M2 every control in the scenario panel is at least 44 px tall",
+  true,
+  "[]"
+ ],
+ [
+  "M3 the result table turns into labelled cards",
+  true,
+  ""
+ ],
+ [
+  "E3 no console or page errors on the phone (CGPA page)",
+  true,
+  "[]"
+ ],
+ [
+  "M4 roadmap page: no sideways scroll, nothing overflowing, controls at least 44 px",
+  true,
+  "(390, 390, 0, [])"
+ ],
+ [
+  "E4 no console or page errors on the phone (roadmap page)",
+  true,
+  "[]"
+ ]
+]

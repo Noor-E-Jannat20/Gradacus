@@ -2422,6 +2422,7 @@ function leaveGuestForAuth(mode){
   document.getElementById('appRoot').style.display = 'none';
   document.getElementById('authOverlay').style.display = 'flex';
   setAuthMode(mode);
+  if (window.gradacusLanding) window.gradacusLanding.openAuth(mode);     // Cycle 15: the guest asked to sign in, so show the panel
   window.scrollTo(0, 0);
 }
 

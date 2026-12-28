@@ -1,0 +1,402 @@
+{
+ "results": [
+  [
+   "G1 guest: status says saved locally only after the browser stored it",
+   true,
+   ""
+  ],
+  [
+   "G1 guest: edit is in device storage",
+   true,
+   ""
+  ],
+  [
+   "G2 invalid credits are not stored",
+   true,
+   3
+  ],
+  [
+   "G2 invalid credits are flagged on the field",
+   true,
+   ""
+  ],
+  [
+   "G2 the reason is shown",
+   true,
+   ""
+  ],
+  [
+   "G2 leaving the field puts the last valid value back",
+   true,
+   "3"
+  ],
+  [
+   "G2 credits above the limit are not stored",
+   true,
+   ""
+  ],
+  [
+   "G3 previous CGPA of 9 is not stored",
+   true,
+   ""
+  ],
+  [
+   "G3 it does not change the CGPA",
+   true,
+   ""
+  ],
+  [
+   "G3 the reason is shown",
+   true,
+   ""
+  ],
+  [
+   "G3 leaving the field restores the last valid value",
+   true,
+   ""
+  ],
+  [
+   "G3 previous credits alone are reported as incomplete, not silently ignored",
+   true,
+   ""
+  ],
+  [
+   "G3 valid previous record is stored and the notice clears",
+   true,
+   ""
+  ],
+  [
+   "G4 a change made in another tab appears here instead of being overwritten later",
+   true,
+   ""
+  ],
+  [
+   "G4 and the student is told",
+   true,
+   ""
+  ],
+  [
+   "G5 export: guest records are downloadable",
+   true,
+   ""
+  ],
+  [
+   "G5 export contains no credentials",
+   true,
+   ""
+  ],
+  [
+   "G6 removing device records clears graded work",
+   true,
+   ""
+  ],
+  [
+   "A1 new account: saved is shown only when the server confirmed",
+   true,
+   ""
+  ],
+  [
+   "A1 the account document has revision 1 and a writer id",
+   true,
+   1
+  ],
+  [
+   "A2 an edit is saved once, revision 2",
+   true,
+   [
+    2,
+    1
+   ]
+  ],
+  [
+   "A3 reload: records come back",
+   true,
+   ""
+  ],
+  [
+   "A3 reload: opening the app writes nothing when nothing changed",
+   true,
+   [
+    2,
+    2
+   ]
+  ],
+  [
+   "A4 offline: never says saved",
+   true,
+   "Couldn\u2019t save changes"
+  ],
+  [
+   "A4 offline: says it could not save / is waiting",
+   true,
+   "Couldn\u2019t save changes"
+  ],
+  [
+   "A4 offline: the unconfirmed edit is kept on this device",
+   true,
+   ""
+  ],
+  [
+   "A4 back online: the edit is saved and confirmed",
+   true,
+   "All changes saved"
+  ],
+  [
+   "A4 the device copy is removed once the server confirmed",
+   true,
+   ""
+  ],
+  [
+   "A5 a lost answer is reported as not saved",
+   true,
+   "Couldn\u2019t save changes"
+  ],
+  [
+   "A5 the retry recognises its own write: no duplicate, no conflict",
+   true,
+   [
+    4,
+    3
+   ]
+  ],
+  [
+   "A6 closing mid-save while offline: server still has the old records",
+   true,
+   ""
+  ],
+  [
+   "A6 next visit: the kept edit is offered back and then saved",
+   true,
+   "All changes saved"
+  ],
+  [
+   "A6 the student is told it was restored",
+   true,
+   ""
+  ],
+  [
+   "C1 stale tab: a conflict dialog opens instead of saving",
+   true,
+   ""
+  ],
+  [
+   "C1 nothing was written by the stale tab",
+   true,
+   ""
+  ],
+  [
+   "C1 status says saving is paused",
+   true,
+   "Saving paused: review needed"
+  ],
+  [
+   "C1 the dialog states what is discarded",
+   true,
+   ""
+  ],
+  [
+   "C1 this tab's version can be downloaded before choosing",
+   true,
+   ""
+  ],
+  [
+   "C2 deciding later keeps saving paused with a banner",
+   true,
+   ""
+  ],
+  [
+   "C2 further edits while paused are still not written",
+   true,
+   ""
+  ],
+  [
+   "C3 keep the saved version: this tab now shows the other tab's data",
+   true,
+   ""
+  ],
+  [
+   "C3 and the account was not changed by choosing",
+   true,
+   ""
+  ],
+  [
+   "C3 saving works again",
+   true,
+   "All changes saved"
+  ],
+  [
+   "C3 a later edit saves normally on top of it",
+   true,
+   ""
+  ],
+  [
+   "C4 t2 (stale after t1 saved) hits a conflict",
+   true,
+   ""
+  ],
+  [
+   "C4 keep this page's version: it is saved on top, as an explicit choice",
+   true,
+   "B+"
+  ],
+  [
+   "C5 an idle tab picks up the newer account records",
+   true,
+   "B+"
+  ],
+  [
+   "S1 expired permission: status asks to sign in again, not \"saved\"",
+   true,
+   "Sign in again to save"
+  ],
+  [
+   "S1 a banner explains and offers sign-in",
+   true,
+   ""
+  ],
+  [
+   "S1 the edit is kept on this device",
+   true,
+   ""
+  ],
+  [
+   "S2 session ended: the sign-in screen says what was kept",
+   true,
+   "Your session ended. Changes made since the last confirmed save were kept on this device. Sign in to the same account to be offered them again."
+  ],
+  [
+   "S2 signing back in restores and saves the kept edit",
+   true,
+   "All changes saved"
+  ],
+  [
+   "S3 choosing to sign out with unsaved changes leaves nothing behind on the device",
+   true,
+   ""
+  ],
+  [
+   "S3 and the discarded edit does not come back",
+   true,
+   ""
+  ],
+  [
+   "M1 device records were moved into the new account",
+   true,
+   ""
+  ],
+  [
+   "M1 the account records which device copy was moved",
+   true,
+   ""
+  ],
+  [
+   "M1 the device copy is removed only after the server confirmed",
+   true,
+   ""
+  ],
+  [
+   "M2 interrupted move: the account is not given a second copy",
+   true,
+   ""
+  ],
+  [
+   "M2 the already-moved device copy is removed and the student told",
+   true,
+   "Your records from this device were already in your account, so the copy on this device was removed."
+  ],
+  [
+   "M3 an account that already has records is never overwritten by the device copy",
+   true,
+   ""
+  ],
+  [
+   "M3 the device copy stays where it is",
+   true,
+   ""
+  ],
+  [
+   "U1 unreadable saved records: banner shown",
+   true,
+   ""
+  ],
+  [
+   "U1 nothing is written over them",
+   true,
+   ""
+  ],
+  [
+   "R1[device] account changed since the unsaved edit: the student is asked, nothing is overwritten",
+   true,
+   ""
+  ],
+  [
+   "R1[device] no \"later\" escape and no writes while the choice is open",
+   true,
+   ""
+  ],
+  [
+   "R1[device] the kept edit is saved on top of the newer records, by explicit choice",
+   true,
+   [
+    "D",
+    4
+   ]
+  ],
+  [
+   "R1[device] the device copy is gone afterwards",
+   true,
+   ""
+  ],
+  [
+   "R1[saved] account changed since the unsaved edit: the student is asked, nothing is overwritten",
+   true,
+   ""
+  ],
+  [
+   "R1[saved] no \"later\" escape and no writes while the choice is open",
+   true,
+   ""
+  ],
+  [
+   "R1[saved] the unsaved edit is dropped and the account records stay as they were",
+   true,
+   ""
+  ],
+  [
+   "R1[saved] the device copy is gone afterwards",
+   true,
+   ""
+  ],
+  [
+   "D1 account export contains the records and no credentials or email",
+   true,
+   ""
+  ],
+  [
+   "D2 wrong password: nothing is deleted and the student is told",
+   true,
+   "That password isn\u2019t right. Nothing was deleted."
+  ],
+  [
+   "D3 right password: the records and the sign-in are both gone",
+   true,
+   ""
+  ],
+  [
+   "D3 nothing was written back afterwards",
+   true,
+   ""
+  ],
+  [
+   "D3 the sign-in screen confirms the deletion",
+   true,
+   "Your account and its saved records were deleted."
+  ],
+  [
+   "D3 no kept copy remains on the device",
+   true,
+   ""
+  ]
+ ],
+ "errors": []
+}

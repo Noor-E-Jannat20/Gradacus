@@ -1,0 +1,100 @@
+PASS  D1 new guest: default dashboard order, nothing hidden
+PASS  D2 new guest: no preferences are stored at all (defaults are the absence of a choice)
+PASS  D3 default layout: tiles span the row, Current Semester and Upcoming Deadlines sit side by side
+PASS  D4 the entry point reads "Customise this page"
+PASS  D5 no console errors on load
+PASS  S1 "Customise this page" opens Settings
+PASS  S2 settings are grouped under four plain headings
+PASS  S3 each of the seven sections has a labelled checkbox and two named move buttons
+PASS  S4 move and Restore controls are at least 44 px
+PASS  S5 the settings explain the effect (records are not changed)
+PASS  S6 Restore default arrangement is disabled while the layout is already the default
+PASS  S7 the preview shows the same rows as the default dashboard
+PASS  S8 the display name is shown and changed through the profile editor, not a second field
+PASS  H1 hiding Grade Overview hides it on the dashboard, instantly, without a reload
+PASS  H2 the hidden section is removed from the accessibility tree (hidden attribute)
+PASS  H3 the choice is saved to the guest record (state.prefs.dashboard)
+PASS  H4 Quick Access, now without a partner, widens to a full row (no half-empty row)
+PASS  H4 the preview follows
+PASS  H5 focus stays on the checkbox the student used
+PASS  H6 the change is announced in a live region
+PASS  H7 the way back says something is hidden
+PASS  H8 hiding a section changed no academic record
+PASS  H9 the greeting, notice area and "Your Progress, Your Pace" are untouched
+PASS  M1 keyboard Enter on "Move Upcoming deadlines up" reorders the dashboard
+PASS  M2 focus stays on the same control after the list redraws
+PASS  M3 the move is announced with its new position
+PASS  M4 the button label updates to the new position
+PASS  M5 the arrangement now reads as custom
+PASS  M6 pressing Space twice more moves it up two places (4 -> 3 -> 2)
+PASS  M7 DOM (reading / Tab) order matches visual order
+PASS  M8 the first section's Up button is disabled
+PASS  R1 "Planning first" puts deadlines and semester first, side by side
+PASS  R2 choosing an arrangement keeps what is hidden
+PASS  R3 the selected arrangement stays checked and focused
+PASS  R4 "Results first" order
+PASS  P1 reload: the arrangement and the hidden section come back
+PASS  P2 reload: nothing else about the records changed
+PASS  X1 density compact applies (existing preference still works)
+PASS  X2 Restore default arrangement: default order, nothing hidden
+PASS  X3 it removes the layout from storage but keeps the density choice
+PASS  X4 it announces itself, and focus goes somewhere sensible (not lost to the page)
+PASS  L1 six sections can be hidden
+PASS  L2 the last visible section's checkbox is disabled, with an explanation
+PASS  L3 the greeting is still there with every configurable section but one hidden
+PASS  F0 recognition can still be switched off and hides "Your Progress, Your Pace" (existing feature intact)
+PASS  F1 "Reset preferences to defaults" asks for confirmation first, then clears every preference including the layout
+PASS  F2 after the reset: default order, nothing hidden, density default, recognition back on
+PASS  F3 the reset changed no academic record
+PASS  N1 "Change display name" closes Settings and opens the profile editor with the current name
+PASS  E1 no console errors during the guest customisation flow
+PASS  V1 invalid stored layout (every section hidden): sanitised to a valid layout, all sections present, no errors
+PASS  V1 invalid stored layout (unknown ids and duplicates): sanitised to a valid layout, all sections present, no errors
+PASS  V1 invalid stored layout (dashboard is a string): sanitised to a valid layout, all sections present, no errors
+PASS  V1 invalid stored layout (dashboard is an array): sanitised to a valid layout, all sections present, no errors
+PASS  V1 invalid stored layout (prefs is not an object): sanitised to a valid layout, all sections present, no errors
+PASS  V2 fixed parts cannot be hidden through stored data (pace follows the recognition setting only)
+PASS  W1 1366px, default: no horizontal scroll, sections sized by the layout rules
+PASS  W1 1366px, planning-first: no horizontal scroll, sections sized by the layout rules
+PASS  W1 1366px, sparse: no horizontal scroll, sections sized by the layout rules
+PASS  W1 1366px, compact+larger+custom: no horizontal scroll, sections sized by the layout rules
+PASS  W1 1366px, single: no horizontal scroll, sections sized by the layout rules
+PASS  W1 1024px, default: no horizontal scroll, sections sized by the layout rules
+PASS  W1 1024px, planning-first: no horizontal scroll, sections sized by the layout rules
+PASS  W1 1024px, sparse: no horizontal scroll, sections sized by the layout rules
+PASS  W1 1024px, compact+larger+custom: no horizontal scroll, sections sized by the layout rules
+PASS  W1 1024px, single: no horizontal scroll, sections sized by the layout rules
+PASS  W1 820px, default: no horizontal scroll, sections sized by the layout rules
+PASS  W1 820px, planning-first: no horizontal scroll, sections sized by the layout rules
+PASS  W1 820px, sparse: no horizontal scroll, sections sized by the layout rules
+PASS  W1 820px, compact+larger+custom: no horizontal scroll, sections sized by the layout rules
+PASS  W1 820px, single: no horizontal scroll, sections sized by the layout rules
+PASS  W1 768px, default: no horizontal scroll, sections sized by the layout rules
+PASS  W1 768px, planning-first: no horizontal scroll, sections sized by the layout rules
+PASS  W1 768px, sparse: no horizontal scroll, sections sized by the layout rules
+PASS  W1 768px, compact+larger+custom: no horizontal scroll, sections sized by the layout rules
+PASS  W1 768px, single: no horizontal scroll, sections sized by the layout rules
+PASS  W1 390px, default: no horizontal scroll, sections sized by the layout rules
+PASS  W1 390px, planning-first: no horizontal scroll, sections sized by the layout rules
+PASS  W1 390px, sparse: no horizontal scroll, sections sized by the layout rules
+PASS  W1 390px, compact+larger+custom: no horizontal scroll, sections sized by the layout rules
+PASS  W1 390px, single: no horizontal scroll, sections sized by the layout rules
+PASS  W1 320px, default: no horizontal scroll, sections sized by the layout rules
+PASS  W1 320px, planning-first: no horizontal scroll, sections sized by the layout rules
+PASS  W1 320px, sparse: no horizontal scroll, sections sized by the layout rules
+PASS  W1 320px, compact+larger+custom: no horizontal scroll, sections sized by the layout rules
+PASS  W1 320px, single: no horizontal scroll, sections sized by the layout rules
+PASS  W2 phone, larger text: the Settings dialog does not scroll sideways
+PASS  W3 phone: move buttons stay 44 px and visible
+PASS  Q1 reduced motion preference still applies after reload
+PASS  Q2 simple greeting preference still selected in Settings, and the greeting still carries the name
+PASS  A1 new account: default dashboard, no stored preferences
+PASS  A2 account wording: saved to your account
+PASS  A3 the layout is saved inside the account document (no new collection)
+PASS  A3b it holds the new order and the hidden section
+PASS  A3c the account document still has only the known fields (rules would reject new ones)
+PASS  A4 another device/tab on the same account shows the same arrangement
+PASS  A5 reload while signed in: layout restored from the account
+PASS  A6 no console errors in account mode
+
+98/98 browser checks passed

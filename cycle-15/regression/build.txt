@@ -1,0 +1,22 @@
+dist/assets/courier-prime-BvvlWihO.woff2   18.12 kB
+dist/preferences.js                        18.59 kB
+dist/migration.js                          19.32 kB
+dist/scenario-view.js                      19.49 kB
+dist/persistence-core.js                   20.53 kB
+dist/plan-core.js                          21.97 kB
+dist/insights-view.js                      22.39 kB
+dist/insights-core.js                      26.79 kB
+dist/onboarding.js                         26.83 kB
+dist/index.html                            32.29 kB │ gzip:  8.64 kB
+dist/scenario-core.js                      34.35 kB
+dist/assets/books-DHDTXZam.webp            66.12 kB
+dist/app.js                               205.32 kB
+dist/assets/index-C-hCoA4_.css            124.01 kB │ gzip: 24.68 kB
+✓ built in 232ms
+
+PWA v0.20.5
+mode      generateSW
+precache  35 entries (812.72 KiB)
+files generated
+  dist/sw.js
+  dist/workbox-9c191d2f.js

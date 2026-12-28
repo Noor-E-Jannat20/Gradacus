@@ -68,6 +68,7 @@ classic scripts, which load in the order listed in `index.html`.
 | Dashboard | `dashboard-core.js` | `dashboard.js` |
 | Preferences, dashboard layout | `preferences-core.js` | `preferences.js` |
 | Guest-to-account import | `migration-core.js` | `migration.js` |
+| Landing page and sign-in dialog | | `landing.js`, `landing.css`, `landing/` (images, fonts) |
 | Degree roadmap | `plan-core.js` | `plan-view.js` |
 | Scenario exploration | `scenario-core.js` | `scenario-view.js` |
 | Insights | `insights-core.js` | `insights-view.js` |

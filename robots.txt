@@ -1,3 +1,0 @@
-User-agent: *
-Allow: /
-Sitemap: https://noor-e-jannat20.github.io/Gradacus/sitemap.xml

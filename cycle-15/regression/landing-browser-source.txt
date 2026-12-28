@@ -1,0 +1,61 @@
+PASS  P1 the panel is not open on arrival: no dialog open, no sign-in field on screen
+PASS  P2 the wordmark is the page heading with the accessible name "Gradacus"
+PASS  P3 both landing fonts load from the project (Pirata One for the wordmark, Courier Prime for text)
+PASS  P4 the wordmark is actually drawn in Pirata One (not a fallback)
+PASS  P5 the tagline is the one in the supplied design
+PASS  P6 small buttons: Log In and Sign Up at the top right, above the rule
+PASS  P7 buttons are drawn at real size: at least 44 px tall at 1366 px
+PASS  P8 "Continue without an account" and "What Gradacus offers" are present
+PASS  P9 keyboard: the first Tab stop is Log In, then Sign Up, then Continue without an account
+PASS  P10 the images are the supplied ones, from files, not inlined
+PASS  D1 Log In opens the panel as a modal dialog
+PASS  D2 it is the log-in form, named and described
+PASS  D3 focus moves to the email field
+PASS  D4 the page behind cannot be reached: focus only visits the dialog (BODY = the browser handing focus to its own toolbar, once per cycle)
+PASS  D5 the service-unavailable message (no Firebase here) is shown in the panel, not lost
+PASS  D6 Escape closes it, and focus returns to the Log In button
+PASS  D7 the typed password is cleared when the panel closes
+PASS  D8 Sign Up opens the same panel in sign-up mode
+PASS  D9 inside the panel, "Log in" switches mode without closing it
+PASS  D10 the close button closes it and focus returns to Sign Up
+PASS  D11 clicking outside the panel closes it
+PASS  D12 clicking inside the panel does not close it
+PASS  D13 "What Gradacus offers" keeps all six features, the three steps and the disclaimer
+PASS  D14 it carries the brand statement
+PASS  D15 it closes with Escape and focus returns to its button
+PASS  D16 with reduced motion requested, the panel appears without animation
+PASS  G1 "Continue without an account" inside the panel enters guest mode and leaves nothing open or inert
+PASS  G2 the app is interactive afterwards (clicking a navigation tab shows that page)
+PASS  G3 a guest who chooses to sign in from inside the app sees the panel already open, in log-in mode
+PASS  G4 the landing "Continue without an account" button enters the app directly
+PASS  A1 signing up from the panel closes it, enters the app, and nothing is left inert
+PASS  A2 the app responds to clicks (Settings opened)
+PASS  W1 "Return to Welcome Page" shows the landing page with Continue and Sign Out, not Log In / Sign Up
+PASS  W2 it says who is signed in
+PASS  W3 focus is on Continue to Gradacus
+PASS  W4 Continue returns to the app
+PASS  O1 Sign Out returns to the landing page with the sign-in buttons back and no panel open
+PASS  O2 logging back in works from the panel
+PASS  O3 a wrong password keeps the panel open and shows the message there
+PASS  L1 1366x768: no overflow, nothing clipped or colliding, every action reachable
+PASS  L1 1920x1080: no overflow, nothing clipped or colliding, every action reachable
+PASS  L1 1440x900: no overflow, nothing clipped or colliding, every action reachable
+PASS  L1 1280x720: no overflow, nothing clipped or colliding, every action reachable
+PASS  L1 1024x768: no overflow, nothing clipped or colliding, every action reachable
+PASS  L1 800x600: no overflow, nothing clipped or colliding, every action reachable
+PASS  L1 768x1024: no overflow, nothing clipped or colliding, every action reachable
+PASS  L1 1024x1366: no overflow, nothing clipped or colliding, every action reachable
+PASS  L1 414x896: no overflow, nothing clipped or colliding, every action reachable
+PASS  L1 390x844: no overflow, nothing clipped or colliding, every action reachable
+PASS  L1 375x667: no overflow, nothing clipped or colliding, every action reachable
+PASS  L1 360x740: no overflow, nothing clipped or colliding, every action reachable
+PASS  L1 320x568: no overflow, nothing clipped or colliding, every action reachable
+PASS  L1 844x390: no overflow, nothing clipped or colliding, every action reachable
+PASS  L1 667x375: no overflow, nothing clipped or colliding, every action reachable
+PASS  L2 390x844: the sign-in panel fits the screen, its close button is reachable, and its last button is reachable by scrolling inside it
+PASS  L2 320x568: the sign-in panel fits the screen, its close button is reachable, and its last button is reachable by scrolling inside it
+PASS  L2 844x390: the sign-in panel fits the screen, its close button is reachable, and its last button is reachable by scrolling inside it
+PASS  L2 667x375: the sign-in panel fits the screen, its close button is reachable, and its last button is reachable by scrolling inside it
+PASS  E1 no page errors anywhere
+
+59/59 landing browser checks passed
